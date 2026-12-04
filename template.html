@@ -105,6 +105,25 @@ code.i{font:13.5px var(--mono);background:var(--code-bg);border:1px solid var(--
 .box.say li{margin:4px 0}
 mark{background:var(--chg);padding:0 2px}
 table.tasks td:first-child{font-weight:600}
+.needs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.need{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.need h4{margin:0;font-size:17px}
+.need p{margin:3px 0;font-size:14.5px}
+.need .how{color:var(--muted);font-size:13.5px}
+.need .ok{font-weight:600;color:var(--accent)}
+.ladder{margin:14px 0}
+.rung{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;align-items:stretch}
+.rung .q,.rung .ans{border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:#fff}
+.rung .q{font-size:15.5px}
+.rung small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.num{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;font:700 13px/22px system-ui;margin-right:8px}
+.ans > b{display:block;font-size:15.5px}
+.ans span{display:block;font-size:14.5px;margin-top:2px}
+.ans.no{background:var(--no-soft);border-color:#f3c4bf}
+.ans.mid{background:var(--warn-soft);border-color:#f0dc9a}
+.ans.yes{background:var(--ok-soft);border-color:#bfe0c2}
+.arrow{color:var(--accent);font-weight:700;font-size:14px;padding:4px 0 4px 18px}
+@media (max-width:820px){.needs{grid-template-columns:1fr}.rung{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -185,15 +204,37 @@ table.tasks td:first-child{font-weight:600}
 <tr class="gl"><td><b>justify</b>, <b>reason</b></td><td>Begründung, meist über den Attributtyp</td><td><a href="#typen">Typen</a></td></tr>
 </table></div>
 
-<h2 id="typen">Attributtypen <small>entscheidet fast alles</small></h2>
-<div class="tip">Der dtype sagt, wie Python eine Spalte <b>speichert</b>, nicht was die Zahlen <b>bedeuten</b>. <code class="i">origin</code> ist als 1, 2, 3 gespeichert und trotzdem eine Kategorie.</div>
-<div class="types">
-  <div class="type"><h4>Nominal</h4><p>Kategorien ohne Reihenfolge, auch als Zahlencode.</p><div class="ex">origin (1 USA, 2 Europe, 3 Japan), season, Race, sex, color, car_name</div></div>
-  <div class="type"><h4>Ordinal</h4><p>Kategorien mit Reihenfolge, Abstände nicht definiert.</p><div class="ex">small/medium/large, weathersit, Schulnoten, education, quality</div></div>
-  <div class="type"><h4>Metrisch diskret</h4><p>Zählwerte, nur ganze Zahlen.</p><div class="ex">cylinders, cnt (Anzahl), Anzahl Kinder</div></div>
-  <div class="type"><h4>Metrisch stetig</h4><p>Messwerte. Intervall: kein echter Nullpunkt (°C, Jahr). Verhältnis: echter Nullpunkt (Gewicht).</p><div class="ex">weight, displacement, horsepower, acceleration, age</div></div>
+<h2 id="typen">Attributtypen <small>welche Kennzahl ist erlaubt?</small></h2>
+<div class="tip"><b>Merksatz:</b> Ob in der Spalte Text oder Zahlen stehen, entscheidet <b>nicht</b>. Es zählt, was du mit den Werten tun darfst: zählen, sortieren oder rechnen.</div>
+
+<div class="needs">
+  <div class="need"><h4>Modus</h4><p class="how">= häufigster Wert</p><p>Braucht nur <b>Zählen</b>.</p><p class="ok">geht immer</p></div>
+  <div class="need"><h4>Median, Quartile</h4><p class="how">= mittlerer Wert nach dem Sortieren</p><p>Braucht eine <b>Reihenfolge</b>.</p><p class="ok">ab ordinal</p></div>
+  <div class="need"><h4>Mittelwert, Std</h4><p class="how">= alles addieren, durch n teilen</p><p>Braucht <b>gleich große Schritte</b> zwischen den Werten.</p><p class="ok">nur metrisch</p></div>
 </div>
-<div class="tip"><b>Schnelltest:</b> Ergibt 2,5 als Wert einen Sinn? Nein, dann ist es eine Kategorie. Wenige verschiedene Werte in <code class="i">df.nunique()</code> deuten auf einen Code hin, dann die Beschreibung des Datensatzes lesen.</div>
+
+<div class="ladder">
+  <div class="rung"><div class="q"><span class="num">1</span>Kann man die Werte sinnvoll <b>sortieren</b>?<small>Ist "white" mehr als "red"? Ist Japan (3) mehr als USA (1)?</small></div>
+    <div class="ans no"><b>Nein → nominal</b><span>nur <b>Modus</b></span><small>color, origin, car_name, sex, Race</small></div></div>
+  <div class="arrow">Ja ↓</div>
+  <div class="rung"><div class="q"><span class="num">2</span>Ist ein <b>Schritt überall gleich groß</b>?<small>Ist quality 5 → 6 genauso viel besser wie 8 → 9? Das legt jeder Experte anders fest.</small></div>
+    <div class="ans mid"><b>Nein → ordinal</b><span><b>Modus, Median, Quartile</b></span><small>quality, small/medium/large, Schulnoten, weathersit</small></div></div>
+  <div class="arrow">Ja ↓</div>
+  <div class="rung"><div class="q"><span class="num">3</span>Gezählt oder gemessen?<small>Ganze Zahlen aus Zählen oder Kommazahlen aus Messen</small></div>
+    <div class="ans yes"><b>Metrisch</b><span><b>Mittelwert, Median</b>, Quartile, Std, Varianz, CV. Modus nur bei wenigen verschiedenen Werten aussagekräftig.</span><small>gezählt (diskret): cylinders, cnt. Gemessen (stetig): alcohol, weight, displacement</small></div></div>
+</div>
+
+<div style="overflow-x:auto"><table>
+<tr><th>Spalte</th><th>Werte</th><th>Typ</th><th>Lagemaße</th><th>Warum</th></tr>
+<tr><td><b>color</b></td><td>red, white</td><td>nominal</td><td>Modus</td><td>Keine Reihenfolge. Man kann nur zählen, welche Farbe häufiger ist.</td></tr>
+<tr><td><b>origin</b></td><td>1, 2, 3</td><td>nominal</td><td>Modus</td><td>Die Zahlen sind nur Etiketten für USA, Europe, Japan. Ein Mittelwert von 1,57 bedeutet nichts.</td></tr>
+<tr><td><b>quality</b></td><td>3 bis 9</td><td>ordinal</td><td>Modus, Median</td><td>7 ist besser als 5, also sortierbar. Ob jeder Punkt gleich viel bedeutet, ist nicht festgelegt, deshalb kein Mittelwert.</td></tr>
+<tr><td><b>cylinders</b></td><td>3, 4, 5, 6, 8</td><td>metrisch diskret</td><td>Modus, Median, Mittelwert</td><td>Eine Anzahl: ein Zylinder mehr ist immer gleich viel mehr.</td></tr>
+<tr><td><b>alcohol</b></td><td>8,0 bis 14,9</td><td>metrisch stetig</td><td>Mittelwert, Median</td><td>Ein Messwert mit gleichen Abständen. Der Modus geht auch, sagt aber wenig: es gibt 111 verschiedene Werte.</td></tr>
+</table></div>
+<div class="tip"><b>Schnelltest im Notebook:</b> <code class="i">df.nunique()</code> zeigt, wie viele verschiedene Werte eine Spalte hat. Wenige Werte (2 bis 10) heißt oft Kategorie oder Skala. Dann in der Beschreibung des Datensatzes nachlesen, was die Werte bedeuten.</div>
+<div class="tip"><b>In die Antwort schreiben:</b> nicht nur die Zahl, sondern auch, warum du etwas <b>nicht</b> rechnest. Zum Beispiel: "quality is ordinal: the scores have an order, but the distances between them are not defined, so only mode and median are meaningful."</div>
+
 <div style="overflow-x:auto"><table>
 <tr><th>Methode</th><th>nominal</th><th>ordinal</th><th>metrisch</th></tr>
 <tr><td>Modus, Häufigkeiten</td><td class="y">ja</td><td class="y">ja</td><td class="y">ja <span style="font-weight:400;color:var(--muted)">(stetig: wenig Aussage)</span></td></tr>
