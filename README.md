@@ -1,0 +1,8 @@
+# Statistik-Kochbuch für Python
+
+One static page (`index.html`): a guide from exam question to recipe, attribute types, 14 tested
+Python recipes for descriptive statistics, probability, hypothesis tests and regression.
+
+`index.html` is generated: `python3 build.py <Klausur-Kochbuch.md>` fills `template.html` with the
+code blocks of the Markdown cookbook, which are tested against the course datasets. Edit text and
+layout in `template.html`, code in the Markdown, then rebuild. Never edit `index.html` by hand.
