@@ -13,7 +13,7 @@
   --code-bg:#f7f8fa; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;
 }
 *{box-sizing:border-box}
-html{scroll-padding-top:110px}
+html{scroll-padding-top:120px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 a{color:var(--accent)}
 header.top{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 6px rgba(0,0,0,.04)}
@@ -21,10 +21,10 @@ header.top{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px so
 .brand{font-weight:700;font-size:17px;white-space:nowrap}
 .brand span{color:var(--accent)}
 nav.main{display:flex;gap:4px;flex-wrap:wrap}
-nav.main a{padding:5px 10px;border-radius:7px;text-decoration:none;color:var(--ink);font-size:14px}
+nav.main a{padding:5px 7px;border-radius:7px;text-decoration:none;color:var(--ink);font-size:14px}
 nav.main a:hover{background:var(--accent-soft)}
-#q{margin-left:auto;padding:7px 11px;border:1px solid var(--line);border-radius:8px;font-size:14px;min-width:220px}
-.chips{max-width:1080px;margin:0 auto;padding:0 18px 9px;display:flex;gap:5px;flex-wrap:wrap}
+#q{margin-left:auto;padding:7px 11px;border:1px solid var(--line);border-radius:8px;font-size:13.5px;width:200px;padding:4px 9px}
+.chips{max-width:1080px;margin:0 auto;padding:0 18px 9px;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
 .chips a{font:600 12px/1 var(--mono);padding:5px 7px;border-radius:6px;background:var(--accent-soft);color:var(--accent);text-decoration:none}
 .chips a:hover{background:var(--accent);color:#fff}
 main{max-width:1080px;margin:0 auto;padding:22px 18px 80px}
@@ -102,16 +102,16 @@ code.i{font:13.5px var(--mono);background:var(--code-bg);border:1px solid var(--
   <div class="bar">
     <div class="brand">Statistik-Kochbuch <span>Python</span></div>
     <nav class="main">
-      <a href="#guide">Wegweiser</a><a href="#typen">Attributtypen</a><a href="#rezepte">Rezepte</a>
+      <a href="#guide">Wegweiser</a><a href="#begriffe">Begriffe</a><a href="#beispiel">Beispiel</a><a href="#typen">Typen</a><a href="#rezepte">Rezepte</a>
       <a href="#deutung">Deutung</a><a href="#fehler">Fehler</a><a href="#suche">Suchen</a>
     </nav>
-    <input id="q" type="search" placeholder="Suchen: crosstab, t-test, boxplot ..." autocomplete="off">
   </div>
   <div class="chips">
     <a href="#R0">R0 Start</a><a href="#R1">R1 Überblick</a><a href="#R2">R2 Lage</a><a href="#R3">R3 Streuung</a>
     <a href="#R4">R4 Häufigkeit</a><a href="#R5">R5 Kreuztabelle</a><a href="#R6">R6 2D-Hist.</a><a href="#R7">R7 Korrelation</a>
     <a href="#R8">R8 Wahrsch.</a><a href="#R9">R9 Stichproben</a><a href="#R10">R10 t-Test 1</a><a href="#R11">R11 t-Test 2</a>
     <a href="#R12">R12 ANOVA</a><a href="#R13">R13 Regression</a>
+    <input id="q" type="search" placeholder="Suche: crosstab, t-test ..." autocomplete="off">
   </div>
 </header>
 
@@ -130,6 +130,72 @@ code.i{font:13.5px var(--mono);background:var(--code-bg);border:1px solid var(--
 
 <h2 id="guide">Wegweiser <small>klick dich zur Lösung</small></h2>
 <div class="card" id="guidebox"></div>
+
+
+<h2 id="begriffe">Aufgabentext entschlüsseln <small>englische Formulierung, Bedeutung, Rezept</small></h2>
+<div style="overflow-x:auto"><table>
+<tr><th>In der Aufgabe steht</th><th>Das heißt</th><th>Rezept</th></tr>
+<tr class="gl"><td><b>useful and meaningful</b>, <b>think about attribute types</b></td><td>Nur was zum Typ passt, und begründen, was nicht geht</td><td><a href="#typen">Typen</a></td></tr>
+<tr class="gl"><td><b>measures of central tendency</b></td><td>Lagemaße: Mittelwert, Median, Modus</td><td><a href="#R2">R2</a></td></tr>
+<tr class="gl"><td><b>measures of dispersion</b>, <b>spread</b>, <b>variability</b></td><td>Streuung</td><td><a href="#R3">R3</a></td></tr>
+<tr class="gl"><td><b>sample formula (not population)</b></td><td><code class="i">ddof=1</code></td><td><a href="#R3">R3</a></td></tr>
+<tr class="gl"><td><b>absolute / relative frequency</b></td><td>Anzahl / Anteil</td><td><a href="#R4">R4</a></td></tr>
+<tr class="gl"><td><b>cumulated</b>, <b>cumulative</b></td><td>aufsummiert, <code class="i">cumulative=True</code></td><td><a href="#R4">R4</a></td></tr>
+<tr class="gl"><td><b>binning</b>, <b>no binning</b></td><td>Klassen bilden / jeder Wert ein eigener Balken</td><td><a href="#R4">R4</a></td></tr>
+<tr class="gl"><td><b>quartiles</b>, <b>five number summary</b>, <b>IQR</b></td><td>Q1, Median, Q3, Abstand Q3 - Q1</td><td><a href="#R2">R2, R3</a></td></tr>
+<tr class="gl"><td><b>outlier</b></td><td>Ausreißer, Punkte außerhalb der Whisker im Boxplot</td><td><a href="#R2">R2</a></td></tr>
+<tr class="gl"><td><b>crosstab</b>, <b>contingency table</b></td><td>Kreuztabelle</td><td><a href="#R5">R5</a></td></tr>
+<tr class="gl"><td><b>conditional</b>, <b>distributed within each</b></td><td>Anteile innerhalb jeder Gruppe, <code class="i">normalize='index'</code></td><td><a href="#R5">R5</a></td></tr>
+<tr class="gl"><td><b>covariance</b>, <b>correlation</b>, <b>relationship</b></td><td>Zusammenhang zweier Spalten</td><td><a href="#R7">R7</a></td></tr>
+<tr class="gl"><td><b>with / without replacement</b></td><td><code class="i">random.choices</code> / <code class="i">random.sample</code></td><td><a href="#R8">R8</a></td></tr>
+<tr class="gl"><td><b>seed</b>, <b>reproducible</b></td><td>gleiche Zufallszahlen bei jedem Lauf: <code class="i">random.seed(...)</code></td><td><a href="#R8">R8</a></td></tr>
+<tr class="gl"><td><b>odds</b>, <b>expected value</b></td><td>p / (1 - p); Mittel der Würfelseiten</td><td><a href="#R8">R8</a></td></tr>
+<tr class="gl"><td><b>PDF</b>, <b>CDF</b>, <b>percentage taller than</b></td><td>Normalverteilung: Kurve / Anteil bis zu einem Wert</td><td><a href="#R8">R8</a></td></tr>
+<tr class="gl"><td><b>sampling distribution</b>, <b>sampling variability</b></td><td>viele Stichproben ziehen, ihre Kennzahlen vergleichen</td><td><a href="#R9">R9</a></td></tr>
+<tr class="gl"><td><b>law of large numbers</b>, <b>central limit theorem</b></td><td>laufender Mittelwert / Mittelwerte werden glockenförmig</td><td><a href="#R9">R9</a></td></tr>
+<tr class="gl"><td><b>null hypothesis (H0)</b>, <b>alternative (H1)</b></td><td>H0: kein Unterschied, H1: es gibt einen</td><td><a href="#R10">R10 bis R12</a></td></tr>
+<tr class="gl"><td><b>significance level α</b>, <b>significantly different</b></td><td>p &lt; α heißt signifikant</td><td><a href="#R10">R10 bis R12</a></td></tr>
+<tr class="gl"><td><b>two-sided</b>, <b>one-sided</b></td><td><code class="i">alternative=</code> im Test</td><td><a href="#R10">R10</a></td></tr>
+<tr class="gl"><td><b>F-test</b>, <b>equal variance</b>, <b>Student</b>, <b>Welch</b></td><td>Varianzen prüfen, dann den passenden t-Test</td><td><a href="#R11">R11</a></td></tr>
+<tr class="gl"><td><b>manual calculation</b></td><td>Formel Schritt für Schritt, mit dem Paket vergleichen</td><td><a href="#R12">R10, R12</a></td></tr>
+<tr class="gl"><td><b>coefficient of determination</b></td><td>R², Anteil erklärter Varianz</td><td><a href="#R13">R13</a></td></tr>
+<tr class="gl"><td><b>interpret</b>, <b>explain</b></td><td>1 bis 2 Sätze mit Zahl und Bezug zur Frage</td><td><a href="#deutung">Deutung</a></td></tr>
+<tr class="gl"><td><b>compare</b></td><td>beide Werte nebeneinander und ein Satz, was auffällt</td><td><a href="#deutung">Deutung</a></td></tr>
+<tr class="gl"><td><b>justify</b>, <b>reason</b></td><td>Begründung, meist über den Attributtyp</td><td><a href="#typen">Typen</a></td></tr>
+</table></div>
+
+<h2 id="beispiel">Beispiel: eine Aufgabe von vorne bis hinten</h2>
+<div class="card">
+  <div class="tip" style="margin-top:0"><i>Calculate all useful and meaningful measures of central tendency (mean, median, mode) for car_name, origin and displacement (think about attribute types). Calculate the quartiles and plot a Boxplot for acceleration.</i></div>
+  <ol>
+    <li><b>Daten laden:</b> den Ladecode aus der Aufgabe kopieren, dazu die Imports aus <a href="#R0">R0</a>. Dann <a href="#R1">R1</a> für den Überblick.</li>
+    <li><b>Zerlegen:</b> tun = <i>calculate, plot</i>. Spalten = car_name, origin, displacement, acceleration. Fachbegriff "central tendency" ins Suchfeld oben tippen, führt zu <a href="#R2">R2</a>. Wink = "meaningful": nicht alles ist sinnvoll.</li>
+    <li><b>Typen hinschreiben</b> (Markdown-Zelle): car_name nominal (Text), origin nominal (Codes 1 bis 3), displacement und acceleration metrisch stetig.</li>
+    <li><b>Wegweiser:</b> "Eine Spalte beschreiben", dann den Typ. Nominal: nur Modus. Metrisch: Mittelwert und Median, dazu Quartile und Boxplot.</li>
+    <li><b>Rezept kopieren</b> und die gelben Zeilen ändern. Fertig sieht die Zelle so aus:</li>
+  </ol>
+  <div class="codebox"><pre><code># car_name, origin: nominal -&gt; only the mode
+print(&#x27;car_name mode:&#x27;, df[&#x27;car_name&#x27;].mode().tolist())
+print(&#x27;origin mode  :&#x27;, df[&#x27;origin&#x27;].mode().tolist())
+
+# displacement: metric -&gt; mean and median
+x = df[&#x27;displacement&#x27;]
+print(&#x27;mean:&#x27;, x.mean(), &#x27; median:&#x27;, x.median())
+
+# acceleration: quartiles and boxplot
+a = df[&#x27;acceleration&#x27;]
+print(&#x27;quartiles:&#x27;, a.quantile([0.25, 0.5, 0.75]).tolist())
+fig = px.box(df, y=&#x27;acceleration&#x27;,
+             title=&#x27;Boxplot of acceleration&#x27;)
+fig.update_layout(yaxis_title=&#x27;Acceleration (s, 0 to 60 mph)&#x27;)
+fig.show()</code></pre></div>
+  <div class="box say"><b class="t">Antwort (Markdown-Zelle)</b><ul>
+    <li>car_name is nominal (text), so only the mode is meaningful: "ford pinto" (6 of 398 cars). With 305 different names it says little. Mean and median cannot be calculated.</li>
+    <li>origin is nominal: the numbers 1 to 3 are labels for USA, Europe and Japan. The mode is 1 (USA, 249 cars). A mean of 1.57 would have no meaning.</li>
+    <li>displacement is metric: mean 193.4, median 148.5. The mean is higher than the median, so the distribution is right-skewed.</li>
+    <li>acceleration: Q1 = 13.8 s, median = 15.5 s, Q3 = 17.2 s. The boxplot shows a few outliers on both sides (below 8.8 s and above 22.2 s).</li>
+  </ul></div>
+</div>
 
 <h2 id="typen">Attributtypen <small>entscheidet fast alles</small></h2>
 <div class="tip">Der dtype sagt, wie Python eine Spalte <b>speichert</b>, nicht was die Zahlen <b>bedeuten</b>. <code class="i">origin</code> ist als 1, 2, 3 gespeichert und trotzdem eine Kategorie.</div>
@@ -676,6 +742,7 @@ q.addEventListener('input', () => {
     const ok = words.every(w => hay.includes(w));
     s.classList.toggle('hidden', !ok); if (ok) hits++;
   });
+  document.querySelectorAll('tr.gl').forEach(r => r.classList.toggle('hidden', !words.every(w => r.textContent.toLowerCase().includes(w))));
   nohit.classList.toggle('hidden', hits > 0);
   if (words.length) document.getElementById('rezepte').scrollIntoView();
 });

@@ -16,7 +16,7 @@ HERE = Path(__file__).parent
 
 def main(md_path: str) -> None:
     md = Path(md_path).read_text(encoding="utf-8")
-    parts = re.split(r"^### (R\d+)[^\n]*$", md, flags=re.M)
+    parts = re.split(r"^### ((?:R|B)\d+)[^\n]*$", md, flags=re.M)
     blocks = {parts[i]: re.findall(r"```python\n(.*?)```", parts[i + 1], re.S)
               for i in range(1, len(parts), 2)}
 
@@ -29,7 +29,7 @@ def main(md_path: str) -> None:
         code = html.escape(blocks[rid][idx].rstrip("\n"))
         return f'<div class="codebox"><pre><code>{code}</code></pre></div>'
 
-    page = re.sub(r"<!--CODE (R\d+) (\d+)-->", fill, page)
+    page = re.sub(r"<!--CODE ((?:R|B)\d+) (\d+)-->", fill, page)
     missing = [(r, i) for r, bl in blocks.items() for i in range(len(bl)) if (r, i) not in used]
     if missing:
         sys.exit(f"code blocks not placed on the page: {missing}")
