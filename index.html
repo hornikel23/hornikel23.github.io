@@ -32,7 +32,7 @@ h1{font-size:28px;margin:6px 0 4px}
 h2{font-size:22px;margin:42px 0 12px;padding-top:4px}
 h2 small{font-weight:400;color:var(--muted);font-size:15px;margin-left:8px}
 .lead{color:var(--muted);margin:0 0 18px}
-.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0 6px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 6px}
 .step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 13px}
 .step b{display:block;color:var(--accent);font-size:13px;letter-spacing:.03em;text-transform:uppercase}
 .step p{margin:4px 0 0;font-size:14.5px}
@@ -95,6 +95,16 @@ code.i{font:13.5px var(--mono);background:var(--code-bg);border:1px solid var(--
 #nohit{color:var(--muted)}
 @media (max-width:820px){header.top{position:static}html{scroll-padding-top:10px}.recipe{scroll-margin-top:10px}.steps{grid-template-columns:1fr 1fr}.types{grid-template-columns:1fr 1fr}#q{min-width:0;width:100%}.rhead .cc{margin-left:0}}
 @media print{header.top{position:static}.copy,#q,.chips,#guide{display:none}.card{break-inside:avoid}}
+.chips a.k{background:var(--accent);color:#fff}
+.chips a.all{background:#fff;border:1px solid var(--line)}
+.rid.k{background:#7a5d00}
+.kcard blockquote{margin:12px 0;background:var(--warn-soft);border-left:4px solid var(--chg-edge);padding:10px 14px;border-radius:8px;font-style:italic}
+.kcard blockquote p{margin:0}
+.box.typ{background:var(--accent-soft)} .box.typ b.t{color:var(--accent)}
+.box.say ul{margin-top:4px}
+.box.say li{margin:4px 0}
+mark{background:var(--chg);padding:0 2px}
+table.tasks td:first-child{font-weight:600}
 </style>
 </head>
 <body>
@@ -102,34 +112,146 @@ code.i{font:13.5px var(--mono);background:var(--code-bg);border:1px solid var(--
   <div class="bar">
     <div class="brand">Statistik-Kochbuch <span>Python</span></div>
     <nav class="main">
-      <a href="#guide">Wegweiser</a><a href="#begriffe">Begriffe</a><a href="#beispiel">Beispiel</a><a href="#typen">Typen</a><a href="#rezepte">Rezepte</a>
-      <a href="#deutung">Deutung</a><a href="#fehler">Fehler</a><a href="#suche">Suchen</a>
+      <a href="#aufgaben">Aufgaben</a><a href="#begriffe">Begriffe</a><a href="#typen">Typen</a><a href="#guide">Wegweiser</a><a href="#rezepte">Werkzeugkasten</a><a href="#fehler">Fehler</a><a href="#suche">Suchen</a>
     </nav>
   </div>
   <div class="chips">
-    <a href="#R0">R0 Start</a><a href="#R1">R1 Überblick</a><a href="#R2">R2 Lage</a><a href="#R3">R3 Streuung</a>
-    <a href="#R4">R4 Häufigkeit</a><a href="#R5">R5 Kreuztabelle</a><a href="#R6">R6 2D-Hist.</a><a href="#R7">R7 Korrelation</a>
-    <a href="#R8">R8 Wahrsch.</a><a href="#R9">R9 Stichproben</a><a href="#R10">R10 t-Test 1</a><a href="#R11">R11 t-Test 2</a>
-    <a href="#R12">R12 ANOVA</a><a href="#R13">R13 Regression</a>
+    <a href="#K1" class="k">K1 Diagramme einer Spalte</a><a href="#K2" class="k">K2 Lagemaße</a><a href="#aufgaben" class="all">Alle Aufgabentypen</a>
     <input id="q" type="search" placeholder="Suche: crosstab, t-test ..." autocomplete="off">
   </div>
 </header>
 
 <main>
 <h1>Statistik-Kochbuch für Python</h1>
-<p class="lead">Jede Aufgabe läuft gleich ab. Du musst nicht programmieren können, nur das richtige Rezept finden und die <span class="legend"># &lt;-</span> Zeilen anpassen. Alle Rezepte sind mit echten Datensätzen getestet.</p>
+<p class="lead">Jede Aufgabe läuft gleich ab: Aufgabentyp in der Liste finden, die Zelle der Karte kopieren, nur die <span class="legend"># &lt;-</span> Zeilen anpassen. Der Code folgt dem Stil von code-campus und ist mit den echten Datensätzen getestet.</p>
 
 <div class="steps">
-  <div class="step"><b>1 Start</b><p>Start-Zelle <a href="#R0">R0</a> ausführen, dann Überblick <a href="#R1">R1</a>.</p></div>
-  <div class="step"><b>2 Typ</b><p>Für jede Spalte der Aufgabe den <a href="#typen">Attributtyp</a> hinschreiben.</p></div>
-  <div class="step"><b>3 Frage</b><p>Im <a href="#guide">Wegweiser</a> klicken, er nennt das Rezept.</p></div>
-  <div class="step"><b>4 Rezept</b><p>Kopieren, nur die gelben Zeilen ändern, ausführen.</p></div>
-  <div class="step"><b>5 Deuten</b><p>Zahl mit <code class="i">print</code>, Diagramm beschriften, 1 bis 2 Sätze Deutung.</p></div>
+  <div class="step"><b>1 Laden</b><p>Ladecode aus der Aufgabe ausführen. Fehlt er: <a href="#R0">R0</a>.</p></div>
+  <div class="step"><b>2 Typ finden</b><p>In der <a href="#aufgaben">Liste</a> die Formulierung der Aufgabe suchen.</p></div>
+  <div class="step"><b>3 Zelle</b><p>Zelle der Karte kopieren, nur die gelben Zeilen ändern.</p></div>
+  <div class="step"><b>4 Antwort</b><p>Grüne Sätze in eine Markdown-Zelle, eigene Zahlen einsetzen.</p></div>
 </div>
 <div class="tip"><b>Zeitregel:</b> Nach 10 Minuten ohne Fortschritt die Deutung in Worten hinschreiben und zur nächsten Aufgabe gehen. Die richtige Begründung bringt auch ohne Code Punkte.</div>
 
-<h2 id="guide">Wegweiser <small>klick dich zur Lösung</small></h2>
-<div class="card" id="guidebox"></div>
+
+<h2 id="aufgaben">Aufgabentypen <small>was steht in der Aufgabe?</small></h2>
+<div style="overflow-x:auto"><table class="tasks">
+<tr><th>In der Aufgabe steht</th><th>Hier gelöst</th></tr>
+<tr class="gl"><td>frequency distribution, histogram, bar chart, pie chart, absolute frequency, relative frequency, cumulated, binning</td><td><a href="#K1"><b>K1</b> Diagramme einer Spalte</a></td></tr>
+<tr class="gl"><td>measures of central tendency, mean, median, mode, quartiles, boxplot, meaningful, attribute types</td><td><a href="#K2"><b>K2</b> Lagemaße: Modus, Median, Mittelwert, Quartile</a></td></tr>
+<tr class="gl"><td>measures of dispersion, range, IQR, variance, standard deviation, CV</td><td><a href="#R3">R3 Streuung</a></td></tr>
+<tr class="gl"><td>crosstab, contingency table, conditional, within each</td><td><a href="#R5">R5 Kreuztabelle</a></td></tr>
+<tr class="gl"><td>2D histogram</td><td><a href="#R6">R6 2D-Histogramm</a></td></tr>
+<tr class="gl"><td>covariance, correlation, Pearson, Spearman, scatter plot</td><td><a href="#R7">R7 Korrelation</a></td></tr>
+<tr class="gl"><td>random, die, odds, probability, PDF, CDF, normal distribution</td><td><a href="#R8">R8 Wahrscheinlichkeit</a></td></tr>
+<tr class="gl"><td>sample, sampling distribution, law of large numbers, central limit theorem</td><td><a href="#R9">R9 Stichproben</a></td></tr>
+<tr class="gl"><td>test the hypothesis that the mean is ..., one-sample t-test</td><td><a href="#R10">R10 t-Test, eine Stichprobe</a></td></tr>
+<tr class="gl"><td>two groups significantly different, F-test, Student, Welch</td><td><a href="#R11">R11 t-Test, zwei Gruppen</a></td></tr>
+<tr class="gl"><td>ANOVA, more than two groups</td><td><a href="#R12">R12 ANOVA</a></td></tr>
+<tr class="gl"><td>linear regression, formula, coefficient of determination</td><td><a href="#R13">R13 Regression</a></td></tr>
+</table></div>
+
+<h2 id="karten">Aufgabenkarten <small>eine Zelle pro Aufgabentyp, im code-campus-Stil</small></h2>
+<section class="card recipe kcard" id="K1" data-k="frequency distribution, histogram, bar chart, pie chart, absolute frequency, relative frequency, cumulated, binning">
+  <div class="rhead"><span class="rid k">K1</span><h3>Diagramme einer Spalte</h3></div>
+<blockquote>
+<p>Generate the following plots (think about attribute types, title, labeling of the axes): Histogram, absolute frequency: origin. Bar chart, absolute frequency, no binning: weight. Histogram, absolute frequency, automatic binning: weight. Histogram, relative frequency, cumulated: horsepower. Pie chart, relative frequency: cylinders.</p>
+</blockquote>
+<div class="box typ"><b class="t">Typ-Check</b><ul>
+<li>origin ist nominal (Codes): erst in Namen übersetzen, sonst zeigt die Achse Werte wie 1,5</li>
+<li>weight und horsepower sind metrisch: Histogramm. "No binning" heißt: jeder Wert ein eigener Balken</li>
+<li>cylinders ist diskret mit wenigen Werten: Torte geht</li>
+<li><strong>Welcher Teil der Zelle:</strong> Histogramm absolut → Teil 1 (Kategorie) oder Teil 3 (Zahl), "no binning" → Teil 2, "relative, cumulated" → Teil 4, "pie chart" → Teil 5</li>
+</ul></div>
+<div class="codebox"><pre><code class="language-python">import plotly.express as px
+
+# 1) Histogram, absolute, nominal: origin
+names = {1: 'USA', 2: 'Europe', 3: 'Japan'}    # &lt;-
+df['origin_name'] = df['origin'].map(names)    # &lt;-
+fig = px.histogram(df, x='origin_name')        # &lt;-
+fig.update_layout(title='Number of cars per origin',
+                  xaxis_title_text='Origin',
+                  yaxis_title_text='Absolute Frequency')
+fig.show()
+
+# 2) Bar chart, absolute, no binning: weight
+counts = df['weight'].value_counts().reset_index()  # &lt;-
+fig = px.bar(counts, x='weight', y='count')    # &lt;-
+fig.update_layout(title='Weight without binning',
+                  xaxis_title_text='Weight (lbs)',
+                  yaxis_title_text='Absolute Frequency')
+fig.show()
+
+# 3) Histogram, absolute, automatic binning: weight
+fig = px.histogram(df, x='weight')             # &lt;-
+fig.update_layout(title='Weight with automatic binning',
+                  xaxis_title_text='Weight (lbs)',
+                  yaxis_title_text='Absolute Frequency')
+fig.show()
+
+# 4) Histogram, relative, cumulated: horsepower
+fig = px.histogram(df, x='horsepower',         # &lt;-
+                   histnorm='percent', cumulative=True)
+fig.update_layout(title='Cumulated relative frequency',
+                  xaxis_title_text='Horsepower',
+                  yaxis_title_text='Relative Frequency [%]')
+fig.show()
+
+# 5) Pie chart, relative: cylinders
+fig = px.pie(df, names='cylinders')            # &lt;-
+fig.update_traces(textinfo='percent+label')
+fig.update_layout(title='Share of cars per number of cylinders')
+fig.show()
+</code></pre></div>
+<div class="box say"><b class="t">Antwort</b><ul>
+<li>origin: Most cars come from the USA (249), followed by Japan (79) and Europe (70).</li>
+<li>weight without binning: almost every weight occurs only once (351 different values for 398 cars), so the chart shows no pattern. Metric variables with many values need binning.</li>
+<li>weight with automatic binning: the distribution is right-skewed. Many cars weigh between 2,000 and 3,000 lbs (47 %), fewer heavy cars go up to 5,140 lbs.</li>
+<li>horsepower, cumulated: 50 % of the cars have at most 93.5 hp, 62 % at most 100 hp and 89 % at most 150 hp. The 6 missing values are not included.</li>
+<li>cylinders: half of the cars have 4 cylinders (51.3 %), followed by 8 (25.9 %) and 6 (21.1 %). 3 and 5 cylinders are rare (1.0 % and 0.8 %).</li>
+</ul></div>
+<div class="box warn"><b class="t">Achtung</b>Kommt bei Teil 2 ein Fehler mit <code>'count'</code>, ist pandas älter: dann <code>x='index', y='weight'</code>.</div>
+</section>
+
+<section class="card recipe kcard" id="K2" data-k="measures of central tendency, mean, median, mode, quartiles, boxplot, meaningful, attribute types">
+  <div class="rhead"><span class="rid k">K2</span><h3>Lagemaße: Modus, Median, Mittelwert, Quartile</h3></div>
+<blockquote>
+<p>Calculate all useful and meaningful measures of central tendency (mean, median, mode) for car_name, origin and displacement (think about attribute types). Calculate the quartiles and plot a Boxplot for acceleration.</p>
+</blockquote>
+<div class="box typ"><b class="t">Typ-Check</b><ul>
+<li>car_name ist nominal (Text): nur Modus</li>
+<li>origin ist nominal (Codes 1 bis 3): nur Modus, der Mittelwert der Codes ist sinnlos</li>
+<li>displacement und acceleration sind metrisch: Mittelwert, Median, Quartile, Boxplot</li>
+<li><strong>Was gezeigt werden soll:</strong> dass du weißt, was du <mark>nicht</mark> rechnest, und warum</li>
+</ul></div>
+<div class="codebox"><pre><code class="language-python">import statistics
+from scipy import stats
+import plotly.express as px
+
+# nominal: only the mode
+print('Mode car_name:', statistics.mode(df['car_name']))  # &lt;-
+print('Mode origin:', statistics.mode(df['origin']))      # &lt;-
+
+# metric: mean and median
+print('Mean displacement:', statistics.mean(df['displacement']))      # &lt;-
+print('Median displacement:', statistics.median(df['displacement']))  # &lt;-
+
+# quartiles and boxplot
+print('Quartiles:', stats.mstats.mquantiles(
+      df['acceleration'], prob=[0.25, 0.5, 0.75]))     # &lt;-
+fig = px.box(df, y='acceleration')                     # &lt;-
+fig.update_layout(title='Boxplot of acceleration',
+                  yaxis_title_text='Acceleration (s)')
+fig.show()
+</code></pre></div>
+<div class="box say"><b class="t">Antwort</b><ul>
+<li>car_name is nominal (text), so only the mode is meaningful: "ford pinto" (6 of 398 cars). With 305 different names it says little. Mean and median cannot be calculated.</li>
+<li>origin is nominal: the numbers 1 to 3 are labels for USA, Europe and Japan. The mode is 1 (USA, 249 cars). A mean of 1.57 would have no meaning.</li>
+<li>displacement is metric: mean 193.4, median 148.5. The mean is higher than the median, so the distribution is right-skewed.</li>
+<li>acceleration: Q1 = 13.8 s, median = 15.5 s, Q3 = 17.2 s. The boxplot shows a few outliers on both sides (below 8.8 s and above 22.2 s).</li>
+</ul></div>
+<div class="box warn"><b class="t">Achtung</b><code>statistics.mean</code> gibt <code>nan</code>, wenn die Spalte Lücken hat (horsepower). Dann <code>df['horsepower'].dropna()</code> einsetzen.</div>
+</section>
 
 
 <h2 id="begriffe">Aufgabentext entschlüsseln <small>englische Formulierung, Bedeutung, Rezept</small></h2>
@@ -164,39 +286,6 @@ code.i{font:13.5px var(--mono);background:var(--code-bg);border:1px solid var(--
 <tr class="gl"><td><b>justify</b>, <b>reason</b></td><td>Begründung, meist über den Attributtyp</td><td><a href="#typen">Typen</a></td></tr>
 </table></div>
 
-<h2 id="beispiel">Beispiel: eine Aufgabe von vorne bis hinten</h2>
-<div class="card">
-  <div class="tip" style="margin-top:0"><i>Calculate all useful and meaningful measures of central tendency (mean, median, mode) for car_name, origin and displacement (think about attribute types). Calculate the quartiles and plot a Boxplot for acceleration.</i></div>
-  <ol>
-    <li><b>Daten laden:</b> den Ladecode aus der Aufgabe kopieren, dazu die Imports aus <a href="#R0">R0</a>. Dann <a href="#R1">R1</a> für den Überblick.</li>
-    <li><b>Zerlegen:</b> tun = <i>calculate, plot</i>. Spalten = car_name, origin, displacement, acceleration. Fachbegriff "central tendency" ins Suchfeld oben tippen, führt zu <a href="#R2">R2</a>. Wink = "meaningful": nicht alles ist sinnvoll.</li>
-    <li><b>Typen hinschreiben</b> (Markdown-Zelle): car_name nominal (Text), origin nominal (Codes 1 bis 3), displacement und acceleration metrisch stetig.</li>
-    <li><b>Wegweiser:</b> "Eine Spalte beschreiben", dann den Typ. Nominal: nur Modus. Metrisch: Mittelwert und Median, dazu Quartile und Boxplot.</li>
-    <li><b>Rezept kopieren</b> und die gelben Zeilen ändern. Fertig sieht die Zelle so aus:</li>
-  </ol>
-  <div class="codebox"><pre><code># car_name, origin: nominal -&gt; only the mode
-print(&#x27;car_name mode:&#x27;, df[&#x27;car_name&#x27;].mode().tolist())
-print(&#x27;origin mode  :&#x27;, df[&#x27;origin&#x27;].mode().tolist())
-
-# displacement: metric -&gt; mean and median
-x = df[&#x27;displacement&#x27;]
-print(&#x27;mean:&#x27;, x.mean(), &#x27; median:&#x27;, x.median())
-
-# acceleration: quartiles and boxplot
-a = df[&#x27;acceleration&#x27;]
-print(&#x27;quartiles:&#x27;, a.quantile([0.25, 0.5, 0.75]).tolist())
-fig = px.box(df, y=&#x27;acceleration&#x27;,
-             title=&#x27;Boxplot of acceleration&#x27;)
-fig.update_layout(yaxis_title=&#x27;Acceleration (s, 0 to 60 mph)&#x27;)
-fig.show()</code></pre></div>
-  <div class="box say"><b class="t">Antwort (Markdown-Zelle)</b><ul>
-    <li>car_name is nominal (text), so only the mode is meaningful: "ford pinto" (6 of 398 cars). With 305 different names it says little. Mean and median cannot be calculated.</li>
-    <li>origin is nominal: the numbers 1 to 3 are labels for USA, Europe and Japan. The mode is 1 (USA, 249 cars). A mean of 1.57 would have no meaning.</li>
-    <li>displacement is metric: mean 193.4, median 148.5. The mean is higher than the median, so the distribution is right-skewed.</li>
-    <li>acceleration: Q1 = 13.8 s, median = 15.5 s, Q3 = 17.2 s. The boxplot shows a few outliers on both sides (below 8.8 s and above 22.2 s).</li>
-  </ul></div>
-</div>
-
 <h2 id="typen">Attributtypen <small>entscheidet fast alles</small></h2>
 <div class="tip">Der dtype sagt, wie Python eine Spalte <b>speichert</b>, nicht was die Zahlen <b>bedeuten</b>. <code class="i">origin</code> ist als 1, 2, 3 gespeichert und trotzdem eine Kategorie.</div>
 <div class="types">
@@ -216,7 +305,12 @@ fig.show()</code></pre></div>
 <tr><td>Test, Vergleich</td><td>Kreuztabelle</td><td>Kreuztabelle</td><td>t-Test, ANOVA, Regression</td></tr>
 </table></div>
 
-<h2 id="rezepte">Rezepte <small>gelbe Zeilen anpassen, Rest so lassen</small></h2>
+<h2 id="guide">Wegweiser <small>wenn keine Karte passt</small></h2>
+<div class="card" id="guidebox"></div>
+
+
+<h2 id="rezepte">Werkzeugkasten <small>einzelne Bausteine für Sonderfälle</small></h2>
+<div class="chips" style="padding:0 0 6px;margin:0"><a href="#R0">R0 Start</a><a href="#R1">R1 Überblick</a><a href="#R2">R2 Lage</a><a href="#R3">R3 Streuung</a><a href="#R4">R4 Häufigkeit</a><a href="#R5">R5 Kreuztabelle</a><a href="#R6">R6 2D-Hist.</a><a href="#R7">R7 Korrelation</a><a href="#R8">R8 Wahrsch.</a><a href="#R9">R9 Stichproben</a><a href="#R10">R10 t-Test 1</a><a href="#R11">R11 t-Test 2</a><a href="#R12">R12 ANOVA</a><a href="#R13">R13 Regression</a></div>
 <p id="nohit" class="hidden">Kein Rezept passt zur Suche.</p>
 
 <section class="card recipe" id="R0" data-k="start import laden load csv excel ucimlrepo fetch pip install">
@@ -719,7 +813,7 @@ function hl(line) {
   return `<span class="l${chg ? ' chg' : ''}">${code}${cm || (code ? '' : ' ')}</span>`;
 }
 document.querySelectorAll('pre > code').forEach(c => {
-  const raw = c.textContent;
+  const raw = c.textContent.replace(/\n$/, '');
   c.innerHTML = raw.split('\n').map(hl).join('');
   const btn = document.createElement('button');
   btn.className = 'copy'; btn.textContent = 'Kopieren';
