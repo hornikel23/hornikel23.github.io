@@ -25,21 +25,21 @@ import pandas as pd
 cars = None
 for r in ['R0','R1','R2','R3','R4','R5','R6','R7','R8']:
     for i, b in enumerate(blocks(r)):
-        if r == 'R2' and "df['size']" in b:
-            ns['df']['size'] = ['small','medium','large','medium'] * 99 + ['small','large'][:398-396]
+        if r == 'R2' and "data['size']" in b:
+            ns['data']['size'] = ['small','medium','large','medium'] * 99 + ['small','large'][:398-396]
         run(b, f'{r}.{i}')
-cars_df = ns['df']
+cars_df = ns['data']
 # R9 adult
 from ucimlrepo import fetch_ucirepo
-ns['df'] = fetch_ucirepo(id=2).data.features
+ns['data'] = fetch_ucirepo(id=2).data.features
 for i, b in enumerate(blocks('R9')): run(b, f'R9.{i}')
 # R10 coins
-ns['df'] = pd.read_csv('euroweight.dat.txt', sep='\t', header=None, index_col=0, names=['Weight','Batch'])
+ns['data'] = pd.read_csv('euroweight.dat.txt', sep='\t', header=None, index_col=0, names=['Weight','Batch'])
 for i, b in enumerate(blocks('R10')): run(b, f'R10.{i}')
 # R11 ricci
 import arff
 with open('data/ricci.arff') as f: d = arff.load(f)
-ns['df'] = pd.DataFrame(d['data'], columns=[a[0] for a in d['attributes']])
+ns['data'] = pd.DataFrame(d['data'], columns=[a[0] for a in d['attributes']])
 for i, b in enumerate(blocks('R11')): run(b, f'R11.{i}')
 # run ttest again after minority block
 run(blocks('R11')[0].split('# 1) F-Test')[1].join(['# 1) F-Test','']) if False else
@@ -47,13 +47,13 @@ run(blocks('R11')[0].split('# 1) F-Test')[1].join(['# 1) F-Test','']) if False e
 # R12 student performance
 import openml
 ds = openml.datasets.get_dataset(43098)
-ns['df'], *_ = ds.get_data(dataset_format='dataframe', target=None)
+ns['data'], *_ = ds.get_data(dataset_format='dataframe', target=None)
 for i, b in enumerate(blocks('R12')): run(b, f'R12.{i}')
 # R13 cars
-ns['df'] = cars_df
+ns['data'] = cars_df
 for i, b in enumerate(blocks('R13')): run(b, f'R13.{i}')
 # K cards on cars
 from ucimlrepo import fetch_ucirepo as f2
-c2 = f2(id=9); ns['df'] = c2.data.features.join(c2.data.ids)
+c2 = f2(id=9); ns['data'] = c2.data.features.join(c2.data.ids)
 for k in sorted(x for x in sections if x.startswith('K')):
     for i, b in enumerate(re.findall(r'```python\n(.*?)```', sections[k], re.S)): run(b, f'{k}.{i}')

@@ -12,6 +12,9 @@ above the instructions is folded away and only read for data set, unit, alpha, s
 its own list (`ACT`), not only from the term tables. Test bed: the 29 green box texts of code-campus as the browser
 copies them (formulas arrive one character per line; `taskLines` glues them back).
 
+Code conventions (Tim, 2026-12-05): the table is called `data`, as on code-campus, never `df`; a column name goes straight
+into the brackets (`x = data['Weight'].dropna()`), no extra `col = ...` line.
+
 Each recipe has a collapsed "Worum geht's" block: the terms of its code-campus page in German with the English name,
 one-line explanations and the matching green box. Written from the code-campus pages themselves (read 2026-12-05),
 not from general knowledge; they live only in `template.html`.

@@ -273,31 +273,31 @@ nav.main a[class]::before{content:"";display:inline-block;width:7px;height:7px;b
 <div class="codebox"><pre><code class="language-python">import plotly.express as px
 
 # 1) Histogram, absolute, nominal: origin
-names = {1: 'USA', 2: 'Europe', 3: 'Japan'}    # &lt;-
-df['origin_name'] = df['origin'].map(names)    # &lt;-
-fig = px.histogram(df, x='origin_name')        # &lt;-
+names = {1: 'USA', 2: 'Europe', 3: 'Japan'}      # &lt;-
+data['origin_name'] = data['origin'].map(names)  # &lt;-
+fig = px.histogram(data, x='origin_name')        # &lt;-
 fig.update_layout(title='Number of cars per origin',
                   xaxis_title_text='Origin',
                   yaxis_title_text='Absolute Frequency')
 fig.show()
 
 # 2) Bar chart, absolute, no binning: weight
-counts = df['weight'].value_counts().reset_index()  # &lt;-
-fig = px.bar(counts, x='weight', y='count')    # &lt;-
+counts = data['weight'].value_counts().reset_index()  # &lt;-
+fig = px.bar(counts, x='weight', y='count')           # &lt;-
 fig.update_layout(title='Weight without binning',
                   xaxis_title_text='Weight (lbs)',
                   yaxis_title_text='Absolute Frequency')
 fig.show()
 
 # 3) Histogram, absolute, automatic binning: weight
-fig = px.histogram(df, x='weight')             # &lt;-
+fig = px.histogram(data, x='weight')  # &lt;-
 fig.update_layout(title='Weight with automatic binning',
                   xaxis_title_text='Weight (lbs)',
                   yaxis_title_text='Absolute Frequency')
 fig.show()
 
 # 4) Histogram, relative, cumulated: horsepower
-fig = px.histogram(df, x='horsepower',         # &lt;-
+fig = px.histogram(data, x='horsepower',  # &lt;-
                    histnorm='percent', cumulative=True)
 fig.update_layout(title='Cumulated relative frequency',
                   xaxis_title_text='Horsepower',
@@ -305,7 +305,7 @@ fig.update_layout(title='Cumulated relative frequency',
 fig.show()
 
 # 5) Pie chart, relative: cylinders
-fig = px.pie(df, names='cylinders')            # &lt;-
+fig = px.pie(data, names='cylinders')  # &lt;-
 fig.update_traces(textinfo='percent+label')
 fig.update_layout(title='Share of cars per number of cylinders')
 fig.show()
@@ -336,17 +336,17 @@ from scipy import stats
 import plotly.express as px
 
 # nominal: only the mode
-print('Mode car_name:', statistics.mode(df['car_name']))  # &lt;-
-print('Mode origin:', statistics.mode(df['origin']))      # &lt;-
+print('Mode car_name:', statistics.mode(data['car_name']))  # &lt;-
+print('Mode origin:', statistics.mode(data['origin']))      # &lt;-
 
 # metric: mean and median
-print('Mean displacement:', statistics.mean(df['displacement']))      # &lt;-
-print('Median displacement:', statistics.median(df['displacement']))  # &lt;-
+print('Mean displacement:', statistics.mean(data['displacement']))      # &lt;-
+print('Median displacement:', statistics.median(data['displacement']))  # &lt;-
 
 # quartiles and boxplot
 print('Quartiles:', stats.mstats.mquantiles(
-      df['acceleration'], prob=[0.25, 0.5, 0.75]))     # &lt;-
-fig = px.box(df, y='acceleration')                     # &lt;-
+      data['acceleration'], prob=[0.25, 0.5, 0.75]))  # &lt;-
+fig = px.box(data, y='acceleration')                  # &lt;-
 fig.update_layout(title='Boxplot of acceleration',
                   yaxis_title_text='Acceleration (s)')
 fig.show()
@@ -357,7 +357,7 @@ fig.show()
 <li>displacement is metric: mean 193.4, median 148.5. The mean is higher than the median, so the distribution is right-skewed.</li>
 <li>acceleration: Q1 = 13.8 s, median = 15.5 s, Q3 = 17.2 s. The boxplot shows a few outliers on both sides (below 8.8 s and above 22.2 s).</li>
 </ul></div>
-<div class="box warn"><b class="t">Achtung</b><code>statistics.mean</code> gibt <code>nan</code>, wenn die Spalte Lücken hat (horsepower). Dann <code>df['horsepower'].dropna()</code> einsetzen.</div>
+<div class="box warn"><b class="t">Achtung</b><code>statistics.mean</code> gibt <code>nan</code>, wenn die Spalte Lücken hat (horsepower). Dann <code>data['horsepower'].dropna()</code> einsetzen.</div>
 </section>
 
 
@@ -440,7 +440,7 @@ fig.show()
 <tr><td><b>cylinders</b></td><td>3, 4, 5, 6, 8</td><td>metrisch diskret</td><td>Modus, Median, Mittelwert</td><td>Eine Anzahl: ein Zylinder mehr ist immer gleich viel mehr.</td></tr>
 <tr><td><b>alcohol</b></td><td>8,0 bis 14,9</td><td>metrisch stetig</td><td>Mittelwert, Median</td><td>Ein Messwert mit gleichen Abständen. Der Modus geht auch, sagt aber wenig: es gibt 111 verschiedene Werte.</td></tr>
 </table></div>
-<div class="tip"><b>Schnelltest im Notebook:</b> <code class="i">df.nunique()</code> zeigt, wie viele verschiedene Werte eine Spalte hat. Wenige Werte (2 bis 10) heißt oft Kategorie oder Skala. Dann in der Beschreibung des Datensatzes nachlesen, was die Werte bedeuten.</div>
+<div class="tip"><b>Schnelltest im Notebook:</b> <code class="i">data.nunique()</code> zeigt, wie viele verschiedene Werte eine Spalte hat. Wenige Werte (2 bis 10) heißt oft Kategorie oder Skala. Dann in der Beschreibung des Datensatzes nachlesen, was die Werte bedeuten.</div>
 <div class="tip"><b>In die Antwort schreiben:</b> nicht nur die Zahl, sondern auch, warum du etwas <b>nicht</b> rechnest. Zum Beispiel: "quality is ordinal: the scores have an order, but the distances between them are not defined, so only mode and median are meaningful."</div>
 
 <div style="overflow-x:auto"><table>
@@ -468,7 +468,7 @@ fig.show()
   <div class="rhead"><span class="rid">R0</span><h3>Start-Zelle</h3><a class="cc" href="https://code-campus.at/python/pandas/#reading-files" target="_blank">code-campus: pandas</a></div>
   <p class="when"><b>Immer zuerst.</b> Lädt alle Pakete und den Datensatz. Die Ladezeile aus der Aufgabe übernehmen.</p>
   <details class="fold wg"><summary>Worum geht's <small>Begriffe deutsch und englisch, nach code-campus</small></summary>
-    <ul><li><b>Tabellendaten</b> <span class="en">(tabular data)</span>: Zeilen sind Beobachtungen (ein Auto, ein Song), Spalten sind Merkmale (attributes). Meist als CSV oder Excel-Datei.</li><li><b>pandas</b> <span class="en">(alias pd)</span>: das Python-Paket für Tabellen. <code class="i">import pandas as pd</code> ist der übliche Kurzname.</li><li><b>Datei einlesen</b> <span class="en">(reading files)</span>: <code class="i">pd.read_csv("datei.csv")</code>. Die Datei muss im selben Ordner wie das Notebook liegen, sonst den Pfad anpassen.</li><li><b>DataFrame und Series</b> <span class="en">(data structures)</span>: DataFrame = die ganze Tabelle, Series = eine einzelne Spalte, z.&nbsp;B. <code class="i">df["weight"]</code>.</li></ul>
+    <ul><li><b>Tabellendaten</b> <span class="en">(tabular data)</span>: Zeilen sind Beobachtungen (ein Auto, ein Song), Spalten sind Merkmale (attributes). Meist als CSV oder Excel-Datei.</li><li><b>pandas</b> <span class="en">(alias pd)</span>: das Python-Paket für Tabellen. <code class="i">import pandas as pd</code> ist der übliche Kurzname.</li><li><b>Datei einlesen</b> <span class="en">(reading files)</span>: <code class="i">pd.read_csv("datei.csv")</code>. Die Datei muss im selben Ordner wie das Notebook liegen, sonst den Pfad anpassen.</li><li><b>DataFrame und Series</b> <span class="en">(data structures)</span>: DataFrame = die ganze Tabelle, Series = eine einzelne Spalte, z.&nbsp;B. <code class="i">data["weight"]</code>.</li></ul>
     
   </details>
   <div class="codebox"><pre><code>import random
@@ -481,12 +481,12 @@ from scipy.stats import norm
 
 # Daten laden: die Variante aus der Aufgabe nehmen
 from ucimlrepo import fetch_ucirepo
-cars = fetch_ucirepo(id=9)                 # &lt;- id
-df = cars.data.features.join(cars.data.ids)</code></pre></div>
+cars = fetch_ucirepo(id=9)  # &lt;- id
+data = cars.data.features.join(cars.data.ids)</code></pre></div>
   <div class="sub">Andere Quellen</div>
   <ul>
-    <li>CSV: <code class="i">df = pd.read_csv('datei.csv')</code>, deutsche Dateien: <code class="i">sep=';', decimal=','</code></li>
-    <li>Excel: <code class="i">df = pd.read_excel('datei.xlsx')</code></li>
+    <li>CSV: <code class="i">data = pd.read_csv('datei.csv')</code>, deutsche Dateien: <code class="i">sep=';', decimal=','</code></li>
+    <li>Excel: <code class="i">data = pd.read_excel('datei.xlsx')</code></li>
     <li>Euro-Münzen: <code class="i">pd.read_csv('euroweight.dat.txt', sep='\t', header=None, index_col=0, names=['Weight', 'Batch'])</code></li>
     <li>Paket fehlt: <code class="i">%pip install ucimlrepo</code>, danach Kernel neu starten</li>
   </ul>
@@ -496,17 +496,17 @@ df = cars.data.features.join(cars.data.ids)</code></pre></div>
   <div class="rhead"><span class="rid">R1</span><h3>Überblick und Codes in Namen</h3><a class="cc" href="https://code-campus.at/python/pandas/#displaying-data" target="_blank">code-campus: pandas</a></div>
   <p class="when"><b>Wann:</b> direkt nach dem Laden. Daraus bestimmst du die Attributtypen.</p>
   <details class="fold wg"><summary>Worum geht's <small>Begriffe deutsch und englisch, nach code-campus</small></summary>
-    <ul><li><b>Erste und letzte Zeilen</b> <span class="en">(head, tail)</span>: ein schneller Blick auf die Daten.</li><li><b>Größe</b> <span class="en">(shape)</span>: (Zeilen, Spalten), z.&nbsp;B. (398, 9).</li><li><b>Spalten und Datentyp</b> <span class="en">(columns, dtypes)</span>: zeigt, ob pandas eine Spalte als Zahl oder Text liest. Achtung: Zahl heißt nicht metrisch, Codes wie origin 1, 2, 3 sind nominal.</li><li><b>Kennzahlen auf einmal</b> <span class="en">(describe())</span>: count, mean, std, min, Quartile, max für jede Zahlenspalte. Das Ergebnis ist selbst eine Tabelle.</li><li><b>Fehler bei Textspalten</b> <span class="en">(TypeError)</span>: <code class="i">df.std()</code> über alle Spalten bricht bei Text ab. Lösung: <code class="i">numeric_only=True</code> oder nur die Zahlenspalten wählen.</li></ul>
+    <ul><li><b>Erste und letzte Zeilen</b> <span class="en">(head, tail)</span>: ein schneller Blick auf die Daten.</li><li><b>Größe</b> <span class="en">(shape)</span>: (Zeilen, Spalten), z.&nbsp;B. (398, 9).</li><li><b>Spalten und Datentyp</b> <span class="en">(columns, dtypes)</span>: zeigt, ob pandas eine Spalte als Zahl oder Text liest. Achtung: Zahl heißt nicht metrisch, Codes wie origin 1, 2, 3 sind nominal.</li><li><b>Kennzahlen auf einmal</b> <span class="en">(describe())</span>: count, mean, std, min, Quartile, max für jede Zahlenspalte. Das Ergebnis ist selbst eine Tabelle.</li><li><b>Fehler bei Textspalten</b> <span class="en">(TypeError)</span>: <code class="i">data.std()</code> über alle Spalten bricht bei Text ab. Lösung: <code class="i">numeric_only=True</code> oder nur die Zahlenspalten wählen.</li></ul>
     <p class="wg-gb">Grüne Box auf code-campus: Attribute Types (Data Basics); Typen bestimmen: <a href="#typen">Attributtypen</a></p>
   </details>
-  <div class="codebox"><pre><code>print(df.shape)          # Zeilen, Spalten
-print(df.dtypes)         # wie Python speichert
-print(df.nunique())      # wenige Werte = Kategorie
-print(df.isna().sum())   # fehlende Werte
-df.describe()</code></pre></div>
+  <div class="codebox"><pre><code>print(data.shape)         # Zeilen, Spalten
+print(data.dtypes)        # wie Python speichert
+print(data.nunique())     # wenige Werte = Kategorie
+print(data.isna().sum())  # fehlende Werte
+data.describe()</code></pre></div>
   <div class="sub">Codes in Namen übersetzen (für Tabellen und Diagramme)</div>
-  <div class="codebox"><pre><code>names = {1: &#x27;USA&#x27;, 2: &#x27;Europe&#x27;, 3: &#x27;Japan&#x27;}   # &lt;-
-df[&#x27;origin_name&#x27;] = df[&#x27;origin&#x27;].map(names)   # &lt;-</code></pre></div>
+  <div class="codebox"><pre><code>names = {1: &#x27;USA&#x27;, 2: &#x27;Europe&#x27;, 3: &#x27;Japan&#x27;}      # &lt;-
+data[&#x27;origin_name&#x27;] = data[&#x27;origin&#x27;].map(names)  # &lt;-</code></pre></div>
   <div class="box say"><b class="t">So deutest du es</b><q>origin is stored as int64, but it is a nominal attribute: the numbers 1 to 3 are only labels for USA, Europe and Japan.</q></div>
 </section>
 
@@ -518,28 +518,27 @@ df[&#x27;origin_name&#x27;] = df[&#x27;origin&#x27;].map(names)   # &lt;-</code>
     <p class="wg-gb">Mit Rechenbeispiel: <a href="#kennzahlen">Kennzahlen kurz erklärt</a></p><p class="wg-gb">Grüne Box auf code-campus: Measures of Central Tendency</p>
   </details>
   <div class="sub">Zahl (metrisch)</div>
-  <div class="codebox"><pre><code>col = &#x27;displacement&#x27;                     # &lt;- Spalte
-x = df[col].dropna()
+  <div class="codebox"><pre><code>x = data[&#x27;displacement&#x27;].dropna()  # &lt;- Spalte
 
-print(&#x27;Mode     :&#x27;, x.mode().tolist())   # immer erlaubt
-print(&#x27;Median   :&#x27;, x.median())          # ab ordinal
-print(&#x27;Mean     :&#x27;, x.mean())            # nur metrisch
+print(&#x27;Mode     :&#x27;, x.mode().tolist())  # immer erlaubt
+print(&#x27;Median   :&#x27;, x.median())         # ab ordinal
+print(&#x27;Mean     :&#x27;, x.mean())           # nur metrisch
 print(&#x27;Quartiles:&#x27;, x.quantile([0.25, 0.5, 0.75]).tolist())</code></pre></div>
   <div class="sub">Nominal mit Text (car_name): nur Modus und häufigste Werte</div>
-  <div class="codebox"><pre><code>print(df[&#x27;car_name&#x27;].mode().tolist())        # &lt;-
-print(df[&#x27;car_name&#x27;].value_counts().head())  # &lt;-</code></pre></div>
+  <div class="codebox"><pre><code>print(data[&#x27;car_name&#x27;].mode().tolist())        # &lt;-
+print(data[&#x27;car_name&#x27;].value_counts().head())  # &lt;-</code></pre></div>
   <div class="sub">Ordinal mit Text: erst in Rangzahlen, sonst sortiert Python alphabetisch</div>
   <div class="codebox"><pre><code>order = {&#x27;small&#x27;: 1, &#x27;medium&#x27;: 2, &#x27;large&#x27;: 3}  # &lt;-
-ranks = df[&#x27;size&#x27;].map(order)                  # &lt;-
+ranks = data[&#x27;size&#x27;].map(order)                # &lt;-
 print(&#x27;Median rank:&#x27;, ranks.median())</code></pre></div>
   <div class="sub">Boxplot</div>
-  <div class="codebox"><pre><code>fig = px.box(df, y=col, title=f&#x27;Boxplot of {col}&#x27;)
-fig.update_layout(yaxis_title=col)
+  <div class="codebox"><pre><code>fig = px.box(data, y=&#x27;displacement&#x27;,  # &lt;- Spalte
+             title=&#x27;Boxplot of displacement&#x27;)
 fig.show()</code></pre></div>
   <div class="sub">Kennzahlen je Gruppe (Kategorie und Zahl)</div>
-  <div class="codebox"><pre><code>print(df.groupby(&#x27;origin_name&#x27;)[&#x27;displacement&#x27;]  # &lt;-
+  <div class="codebox"><pre><code>print(data.groupby(&#x27;origin_name&#x27;)[&#x27;displacement&#x27;]  # &lt;-
         .agg([&#x27;mean&#x27;, &#x27;median&#x27;, &#x27;std&#x27;]))</code></pre></div>
-  <p class="when">Boxplot je Gruppe: <code class="i">px.box(df, x='origin_name', y=col)</code>. Getrimmter Mittelwert: <code class="i">stats.trim_mean(x, 0.1)</code></p>
+  <p class="when">Boxplot je Gruppe: <code class="i">px.box(data, x='origin_name', y='displacement')</code>. Getrimmter Mittelwert: <code class="i">stats.trim_mean(x, 0.1)</code></p>
   <div class="box say"><b class="t">So deutest du es</b>
     <ul><li><q>The mean (193.4) is higher than the median (148.5), so the distribution is right-skewed. The median is more robust against the few very large values.</q></li>
     <li><q>origin is nominal, so only the mode is meaningful: most cars come from the USA (249 of 398). A mean of the codes (1.57) has no meaning.</q></li>
@@ -554,14 +553,13 @@ fig.show()</code></pre></div>
     <ul><li><b>Streumaß</b> <span class="en">(measure of dispersion)</span>: wie weit die Werte um den Mittelwert verteilt sind, also wie unterschiedlich die Daten sind.</li><li><b>Spannweite</b> <span class="en">(range)</span>: Maximum minus Minimum. Ein einziger Ausreißer verzerrt sie.</li><li><b>Interquartilsabstand</b> <span class="en">(interquartile range, IQR)</span>: Q3 minus Q1, die mittleren 50&nbsp;% der Daten. Kaum anfällig für Ausreißer, entspricht der Länge der Box im Boxplot.</li><li><b>Varianz</b> <span class="en">(variance, σ²)</span>: Durchschnitt der quadrierten Abweichungen vom Mittelwert. Die Einheit ist zum Quadrat (°C²), darum schwer zu deuten.</li><li><b>Standardabweichung</b> <span class="en">(standard deviation, σ)</span>: Wurzel aus der Varianz: die typische Abweichung vom Mittelwert, in der Einheit der Daten. Klein = Werte nah am Mittelwert.</li><li><b>Variationskoeffizient</b> <span class="en">(coefficient of variation, CV)</span>: Standardabweichung geteilt durch Mittelwert ("relative standard deviation"). Macht Spalten mit verschiedenen Einheiten vergleichbar: Pizzapreise in Dollar und Pesos haben beide 0,56.</li><li><b>Stichprobe oder Population</b> <span class="en">(sample, population)</span>: für die ganze Population teilt man durch N, für eine Stichprobe durch N&nbsp;−&nbsp;1 (<code class="i">ddof=1</code>). Die Aufgaben verlangen meist "sample formula". Warum: <a href="#R9">R9</a>.</li></ul>
     <p class="wg-gb">Mit Rechenbeispiel: <a href="#kennzahlen">Kennzahlen kurz erklärt</a></p><p class="wg-gb">Grüne Box auf code-campus: Measures of Dispersion, Weight of Euro Coins</p>
   </details>
-  <div class="codebox"><pre><code>col = &#x27;acceleration&#x27;                     # &lt;- Spalte
-x = df[col].dropna()
+  <div class="codebox"><pre><code>x = data[&#x27;acceleration&#x27;].dropna()  # &lt;- Spalte
 q1, q3 = x.quantile([0.25, 0.75])
 
 print(&#x27;Range   :&#x27;, x.max() - x.min())
 print(&#x27;IQR     :&#x27;, q3 - q1)
-print(&#x27;Variance:&#x27;, x.var(ddof=1))        # sample
-print(&#x27;Std     :&#x27;, x.std(ddof=1))        # sample
+print(&#x27;Variance:&#x27;, x.var(ddof=1))  # sample
+print(&#x27;Std     :&#x27;, x.std(ddof=1))  # sample
 print(&#x27;CV in % :&#x27;, x.std(ddof=1) / x.mean() * 100)</code></pre></div>
   <div class="box say"><b class="t">So deutest du es</b>
     <ul><li><q>On average, the acceleration values deviate by about 2.8 s from the mean of 15.6 s.</q></li>
@@ -577,30 +575,29 @@ print(&#x27;CV in % :&#x27;, x.std(ddof=1) / x.mean() * 100)</code></pre></div>
     <p class="wg-gb">Grüne Box auf code-campus: Frequency Distribution</p>
   </details>
   <div class="sub">Tabelle absolut und relativ</div>
-  <div class="codebox"><pre><code>col = &#x27;origin_name&#x27;                         # &lt;- Spalte
-print(df[col].value_counts())               # absolut
-print(df[col].value_counts(normalize=True) * 100)  # in %</code></pre></div>
+  <div class="codebox"><pre><code>print(data[&#x27;origin_name&#x27;].value_counts())                      # &lt;- absolut
+print(data[&#x27;origin_name&#x27;].value_counts(normalize=True) * 100)  # &lt;- in %</code></pre></div>
   <div class="sub">Kategorie (nominal, ordinal): Balken je Kategorie</div>
-  <div class="codebox"><pre><code>fig = px.histogram(df, x=&#x27;origin_name&#x27;,     # &lt;-
+  <div class="codebox"><pre><code>fig = px.histogram(data, x=&#x27;origin_name&#x27;,  # &lt;-
                    title=&#x27;Number of cars per origin&#x27;)
 fig.update_layout(xaxis_title=&#x27;Origin&#x27;,
                   yaxis_title=&#x27;Absolute frequency&#x27;)
 fig.show()</code></pre></div>
   <div class="sub">Zahl mit automatischem Binning</div>
-  <div class="codebox"><pre><code>fig = px.histogram(df, x=&#x27;weight&#x27;,          # &lt;-
+  <div class="codebox"><pre><code>fig = px.histogram(data, x=&#x27;weight&#x27;,  # &lt;-
                    title=&#x27;Distribution of weight&#x27;)
 fig.update_layout(xaxis_title=&#x27;Weight&#x27;,
                   yaxis_title=&#x27;Absolute frequency&#x27;)
 fig.show()</code></pre></div>
   <div class="sub">Ohne Binning: jeder Wert ein eigener Balken</div>
-  <div class="codebox"><pre><code>counts = df[&#x27;weight&#x27;].value_counts().sort_index()  # &lt;-
+  <div class="codebox"><pre><code>counts = data[&#x27;weight&#x27;].value_counts().sort_index()  # &lt;-
 fig = px.bar(x=counts.index, y=counts.values,
              title=&#x27;Weight without binning&#x27;)
 fig.update_layout(xaxis_title=&#x27;Weight&#x27;,
                   yaxis_title=&#x27;Absolute frequency&#x27;)
 fig.show()</code></pre></div>
   <div class="sub">Torte (relative Häufigkeit)</div>
-  <div class="codebox"><pre><code>fig = px.pie(df, names=&#x27;cylinders&#x27;,         # &lt;-
+  <div class="codebox"><pre><code>fig = px.pie(data, names=&#x27;cylinders&#x27;,  # &lt;-
              title=&#x27;Share of cars per cylinders&#x27;)
 fig.show()</code></pre></div>
   <p class="when"><b>Relativ und kumuliert:</b> in <code class="i">px.histogram(...)</code> zusätzlich <code class="i">histnorm='percent', cumulative=True</code>. <b>Reihenfolge:</b> <code class="i">category_orders={'origin_name': ['USA', 'Europe', 'Japan']}</code></p>
@@ -614,11 +611,11 @@ fig.show()</code></pre></div>
     <ul><li><b>Kreuztabelle, Kontingenztafel</b> <span class="en">(crosstab, contingency table)</span>: zählt, wie oft jede Kombination zweier Merkmale vorkommt (z.&nbsp;B. origin × cylinders).</li><li><b>Randhäufigkeiten</b> <span class="en">(marginal frequencies)</span>: die Zeilen- und Spaltensummen (<code class="i">margins=True</code>). Sie zeigen die Verteilung einer Spalte allein (marginal distribution).</li><li><b>Relative Häufigkeit</b> <span class="en">(relative frequency)</span>: jede Zelle geteilt durch die Gesamtzahl n (<code class="i">normalize=True</code>).</li><li><b>Bedingte Häufigkeit</b> <span class="en">(conditional frequency)</span>: Anteil <b>innerhalb</b> einer Zeile oder Spalte (<code class="i">normalize="index"</code> oder <code class="i">"columns"</code>). Nur so lassen sich Gruppen verschiedener Größe vergleichen: "How is X distributed within each Y?"</li><li><b>Merksatz</b>: eine Kreuztabelle behandelt jede Spalte wie nominal. Viele verschiedene Werte vorher in Klassen zusammenfassen.</li></ul>
     <p class="wg-gb">Grüne Box auf code-campus: Bivariate Frequency (Teil 2 und 3)</p>
   </details>
-  <div class="codebox"><pre><code>r, c = &#x27;origin_name&#x27;, &#x27;cylinders&#x27;           # &lt;- Zeile, Spalte
-print(pd.crosstab(df[r], df[c], margins=True))
-ct = pd.crosstab(df[r], df[c], normalize=&#x27;index&#x27;) * 100
+  <div class="codebox"><pre><code>r, c = &#x27;origin_name&#x27;, &#x27;cylinders&#x27;  # &lt;- Zeile, Spalte
+print(pd.crosstab(data[r], data[c], margins=True))
+ct = pd.crosstab(data[r], data[c], normalize=&#x27;index&#x27;) * 100
 print(ct)
-print(ct.loc[&#x27;Europe&#x27;, 4])                  # &lt;- eine Zelle</code></pre></div>
+print(ct.loc[&#x27;Europe&#x27;, 4])  # &lt;- eine Zelle</code></pre></div>
   <table style="margin-top:10px">
     <tr><th>normalize</th><th>Was ergibt 100 %</th><th>Frage</th></tr>
     <tr><td><code class="i">'index'</code></td><td>jede Zeile</td><td>"Wie ist c <b>innerhalb jeder</b> Gruppe r verteilt?" Gruppe in die Zeile.</td></tr>
@@ -636,8 +633,8 @@ print(ct.loc[&#x27;Europe&#x27;, 4])                  # &lt;- eine Zelle</code><
     <ul><li><b>Zweidimensionale Häufigkeit</b> <span class="en">(bivariate frequency)</span>: wie oft eine Kombination aus zwei Werten vorkommt, z.&nbsp;B. (Europe, 90 PS).</li><li><b>2D-Histogramm, Dichte-Heatmap</b> <span class="en">(2D histogram, density heatmap)</span>: ein Raster: x-Achse eine Spalte, y-Achse die andere, die Farbe zeigt die Häufigkeit. <code class="i">histnorm="percent"</code> für relative Häufigkeit.</li><li><b>Wann</b>: wenn du zwei Spalten gemeinsam zeigen willst und es auf "wie oft" ankommt. Kategorien vorher in Namen übersetzen.</li></ul>
     <p class="wg-gb">Grüne Box auf code-campus: Bivariate Frequency (Teil 1)</p>
   </details>
-  <div class="codebox"><pre><code>fig = px.density_heatmap(df, x=&#x27;origin_name&#x27;,  # &lt;-
-                         y=&#x27;horsepower&#x27;,       # &lt;-
+  <div class="codebox"><pre><code>fig = px.density_heatmap(data, x=&#x27;origin_name&#x27;,  # &lt;-
+                         y=&#x27;horsepower&#x27;,         # &lt;-
                          title=&#x27;Horsepower by origin&#x27;)
 fig.update_layout(xaxis_title=&#x27;Origin&#x27;,
                   yaxis_title=&#x27;Horsepower&#x27;)
@@ -652,16 +649,16 @@ fig.show()</code></pre></div>
     <ul><li><b>Kovarianz</b> <span class="en">(covariance)</span>: zeigt die <b>Richtung</b> eines linearen Zusammenhangs: über 0 gleichläufig, unter 0 gegenläufig, 0 keiner. Hängt von der Einheit ab (Euro oder Cent), sagt also nichts über die Stärke.</li><li><b>Pearson-Korrelationskoeffizient</b> <span class="en">(Pearson correlation coefficient, r oder ρ)</span>: die Kovarianz geteilt durch beide Standardabweichungen. Ohne Einheit, zwischen −1 und +1, zeigt Richtung <b>und</b> Stärke. Beide Spalten metrisch, misst nur lineare Zusammenhänge.</li><li><b>Stärke nach Cohen</b> <span class="en">(weak, moderate, strong)</span>: Betrag ab 0,1 schwach, ab 0,3 mittel, ab 0,5 stark, ±1 perfekt (so steht es auf code-campus).</li><li><b>Spearman-Rangkorrelation</b> <span class="en">(Spearman rank correlation)</span>: rechnet mit Rangplätzen statt Werten. Nötig, sobald eine Spalte ordinal ist. Text vorher in Zahlen übersetzen; gleiche Werte bekommen den mittleren Rang. Deutung wie Pearson.</li><li><b>Streudiagramm</b> <span class="en">(scatter plot)</span>: jedes Wertepaar ist ein Punkt. Zeigt Muster und Trends, die eine einzelne Zahl verschweigt.</li><li><b>Korrelation ist keine Ursache</b> <span class="en">(correlation is not causation)</span>: mehr dazu unter <a href="#deutung">Deutung</a>, Punkt 5.</li></ul>
     <p class="wg-gb">Grüne Box auf code-campus: Attribute Correlation, Income vs. Expenditures</p>
   </details>
-  <div class="codebox"><pre><code>a, b = &#x27;horsepower&#x27;, &#x27;weight&#x27;               # &lt;- zwei Spalten
-p = df[[a, b]].dropna()
+  <div class="codebox"><pre><code>a, b = &#x27;horsepower&#x27;, &#x27;weight&#x27;  # &lt;- zwei Spalten
+p = data[[a, b]].dropna()
 
-print(&#x27;Covariance:&#x27;, p[a].cov(p[b]))        # sample
+print(&#x27;Covariance:&#x27;, p[a].cov(p[b]))  # sample
 print(&#x27;Pearson   :&#x27;, p[a].corr(p[b]))
 print(&#x27;Spearman  :&#x27;, p[a].corr(p[b], method=&#x27;spearman&#x27;))
 
 fig = px.scatter(p, x=a, y=b, title=f&#x27;{b} vs. {a}&#x27;)
 fig.show()</code></pre></div>
-  <p class="when">Alle Paare auf einmal: <code class="i">df.corr(numeric_only=True)</code></p>
+  <p class="when">Alle Paare auf einmal: <code class="i">data.corr(numeric_only=True)</code></p>
   <table style="margin-top:6px"><tr><th>|r|</th><th>Stärke</th></tr><tr><td>unter 0,1</td><td>keine</td></tr><tr><td>ab 0,1</td><td>schwach</td></tr><tr><td>ab 0,3</td><td>mittel</td></tr><tr><td>ab 0,5</td><td>stark</td></tr></table>
   <div class="box say"><b class="t">So deutest du es</b>
     <ul><li><q>r = 0.86 indicates a strong positive linear relationship: heavier cars tend to have more horsepower. Correlation does not imply causation.</q></li>
@@ -677,20 +674,20 @@ fig.show()</code></pre></div>
     <p class="wg-gb">Grüne Box auf code-campus: Rolling the Dice, Roll a Biased Die, Probability of the Die, Odds of the Die, Density Function</p>
   </details>
   <div class="sub">Würfel: beobachtet, theoretisch, Odds, Erwartungswert</div>
-  <div class="codebox"><pre><code>random.seed(1)                    # gleiche Zahlen bei jedem Lauf
-die = [1, 2, 4, 5, 6, 6]          # &lt;- Würfel
+  <div class="codebox"><pre><code>random.seed(1)                      # gleiche Zahlen bei jedem Lauf
+die = [1, 2, 4, 5, 6, 6]            # &lt;- Würfel
 rolls = random.choices(die, k=500)  # &lt;- mit Zurücklegen
 
 print(pd.Series(rolls).value_counts(normalize=True)
-      .sort_index())              # beobachtete Anteile
+      .sort_index())  # beobachtete Anteile
 
-p6 = die.count(6) / len(die)      # &lt;- theoretisch P(6)
+p6 = die.count(6) / len(die)  # &lt;- theoretisch P(6)
 print(&#x27;P(6):&#x27;, p6, &#x27; odds:&#x27;, p6 / (1 - p6))
 print(&#x27;Expected value:&#x27;, np.mean(die))
 
 fig = px.histogram(x=rolls, histnorm=&#x27;probability&#x27;,
                    title=&#x27;500 rolls of the biased die&#x27;)
-fig.add_hline(y=p6)               # theoretische Linie
+fig.add_hline(y=p6)  # theoretische Linie
 fig.update_layout(xaxis_title=&#x27;Side&#x27;,
                   yaxis_title=&#x27;Probability&#x27;)
 fig.show()</code></pre></div>
@@ -700,7 +697,7 @@ fig.show()</code></pre></div>
     <li>Odds = p / (1 - p). Fairer Würfel, die 6: 0,2 (1 : 5)</li>
   </ul>
   <div class="sub">Normalverteilung: Anteile mit CDF, Kurve mit PDF</div>
-  <div class="codebox"><pre><code>mu, sigma = 170, 10               # &lt;- Mittelwert, Std
+  <div class="codebox"><pre><code>mu, sigma = 170, 10  # &lt;- Mittelwert, Std
 print(&#x27;P(X &gt; 190):&#x27;, 1 - norm.cdf(190, mu, sigma))
 print(&#x27;P(X &lt; 150):&#x27;, norm.cdf(150, mu, sigma))
 print(&#x27;P(170&lt;X&lt;180):&#x27;,
@@ -724,15 +721,14 @@ fig.show()</code></pre></div>
     <p class="wg-gb">Grüne Box auf code-campus: Data Distribution, Sample Distribution, Sampling Variability, Law Of Large Numbers, Central Limit Theorem</p>
   </details>
   <div class="sub">Eine Stichprobe gegen die Population</div>
-  <div class="codebox"><pre><code>col = &#x27;hours-per-week&#x27;            # &lt;- Spalte
-pop = list(df[col].dropna())
+  <div class="codebox"><pre><code>pop = list(data[&#x27;hours-per-week&#x27;].dropna())  # &lt;- Spalte
 
 random.seed(1)
 sample = random.sample(pop, 100)  # &lt;- n
 print(&#x27;Sample mean    :&#x27;, np.mean(sample))
 print(&#x27;Population mean:&#x27;, np.mean(pop))</code></pre></div>
   <div class="sub">Verteilung vieler Stichproben-Mittelwerte</div>
-  <div class="codebox"><pre><code>n, reps = 100, 1000               # &lt;- Größe, Wiederholungen
+  <div class="codebox"><pre><code>n, reps = 100, 1000  # &lt;- Größe, Wiederholungen
 means = [np.mean(random.sample(pop, n))
          for _ in range(reps)]
 print(&#x27;Mean of means:&#x27;, np.mean(means))
@@ -740,7 +736,7 @@ print(&#x27;Std of means :&#x27;, np.std(means))
 
 fig = px.histogram(x=means,
                    title=f&#x27;Sample means (n = {n})&#x27;)
-fig.add_vline(x=np.mean(pop))     # Populationswert
+fig.add_vline(x=np.mean(pop))  # Populationswert
 fig.update_layout(xaxis_title=&#x27;Sample mean&#x27;,
                   yaxis_title=&#x27;Absolute frequency&#x27;)
 fig.show()</code></pre></div>
@@ -748,10 +744,10 @@ fig.show()</code></pre></div>
   <div class="sub">Gesetz der großen Zahlen: laufender Mittelwert</div>
   <div class="codebox"><pre><code>rolls = random.choices([1, 2, 3, 4, 5, 6], k=10000)
 k = np.arange(1, len(rolls) + 1)
-running = np.cumsum(rolls) / k        # laufender Mittelwert
+running = np.cumsum(rolls) / k  # laufender Mittelwert
 fig = px.line(x=k, y=running,
               title=&#x27;Running average of a fair die&#x27;)
-fig.add_hline(y=3.5)                  # Erwartungswert
+fig.add_hline(y=3.5)  # Erwartungswert
 fig.update_layout(xaxis_title=&#x27;Number of rolls&#x27;,
                   yaxis_title=&#x27;Average&#x27;)
 fig.show()</code></pre></div>
@@ -769,11 +765,11 @@ fig.show()</code></pre></div>
     <ul><li><b>Hypothese</b> <span class="en">(hypothesis)</span>: eine prüfbare Aussage, die sich als falsch herausstellen kann. Gut: klar, messbar, z.&nbsp;B. "die Münzen wiegen im Mittel 7,5 g".</li><li><b>Nullhypothese und Alternativhypothese</b> <span class="en">(null hypothesis H0, alternative hypothesis H1)</span>: H0: kein Effekt, kein Unterschied (μ = 7,5 g). H1: es gibt einen (μ ≠ 7,5 g). Getestet wird immer H0.</li><li><b>t-Wert</b> <span class="en">(t-statistic)</span>: Signal durch Rauschen: (Mittelwert − Sollwert) / (s / √n). Je weiter von 0, desto deutlicher die Abweichung.</li><li><b>p-Wert</b> <span class="en">(p-value)</span>: wie wahrscheinlich so ein oder ein noch extremeres Ergebnis wäre, <b>wenn H0 stimmt</b>. Er sagt nicht, wie wahrscheinlich H0 ist, und nicht, wie groß der Effekt ist.</li><li><b>Signifikanzniveau</b> <span class="en">(significance level, α)</span>: vorher festgelegte Grenze, meist 0,05. p < α: H0 verwerfen, signifikant. p ≥ α: H0 nicht verwerfen ("cannot reject"). Das beweist H0 aber nicht.</li><li><b>Einseitig oder zweiseitig</b> <span class="en">(one-tailed, two-tailed)</span>: einseitig, wenn eine Richtung vermutet wird ("wird besser"); zweiseitig, wenn nur "anders" gefragt ist, dann 2,5&nbsp;% auf jeder Seite.</li><li><b>Freiheitsgrade</b> <span class="en">(degrees of freedom)</span>: hier n&nbsp;−&nbsp;1.</li><li><b>Fehler 1. und 2. Art</b> <span class="en">(type I / type II error)</span>: H0 verworfen, obwohl sie stimmt (Wahrscheinlichkeit α), oder H0 behalten, obwohl sie falsch ist (β).</li><li><b>Voraussetzungen</b> <span class="en">(assumptions)</span>: unabhängige Werte, ungefähr normalverteilt (ab n > 30 unkritisch), metrische Spalte.</li></ul>
     <p class="wg-gb">Grüne Box auf code-campus: Hypothesis Characteristics, t-table, Weight of Euro Coins (Testteil)</p>
   </details>
-  <div class="codebox"><pre><code>col, mu0 = &#x27;Weight&#x27;, 7.5          # &lt;- Spalte, Wert
+  <div class="codebox"><pre><code>x = data[&#x27;Weight&#x27;].dropna()  # &lt;- Spalte
+mu0 = 7.5                    # &lt;- Wert aus der Aufgabe
 alpha = 0.05
-x = df[col].dropna()
 
-res = stats.ttest_1samp(x, popmean=mu0)   # two-sided
+res = stats.ttest_1samp(x, popmean=mu0)  # two-sided
 print(&#x27;mean =&#x27;, x.mean(), &#x27; std =&#x27;, x.std(ddof=1))
 print(&#x27;t =&#x27;, res.statistic, &#x27; p =&#x27;, res.pvalue)
 print(&#x27;reject H0&#x27; if res.pvalue &lt; alpha
@@ -798,9 +794,9 @@ print(&#x27;t =&#x27;, t, &#x27; p =&#x27;, p)</code></pre></div>
     <ul><li><b>Zweistichproben-t-Test</b> <span class="en">(two-sample t-test, independent samples)</span>: vergleicht die Mittelwerte zweier unabhängiger Gruppen. H0: μ1 = μ2, H1: μ1 ≠ μ2.</li><li><b>Unabhängige und abhängige Variable</b> <span class="en">(independent / dependent variable)</span>: die Gruppe (Captain oder Lieutenant) ist die unabhängige, das Gemessene (Punkte) die abhängige Variable.</li><li><b>Student oder Welch</b> <span class="en">(Student's / Welch's t-test)</span>: Student nimmt gleiche Varianzen in beiden Gruppen an, Welch nicht. Welch gilt als robuster.</li><li><b>F-Test, Levene-Test</b> <span class="en">(F-test, Levene's test)</span>: prüft vorher, ob die Varianzen gleich sind (H0: gleich). p ≥ α: Student (<code class="i">equal_var=True</code>), p < α: Welch (<code class="i">equal_var=False</code>). Levene ist robuster, wenn die Daten nicht normalverteilt sind.</li><li><b>Voraussetzungen</b> <span class="en">(assumptions)</span>: unabhängige Werte, in jeder Gruppe ungefähr normalverteilt, metrische Zielspalte.</li></ul>
     <p class="wg-gb">Grüne Box auf code-campus: Firefighter Test Results</p>
   </details>
-  <div class="codebox"><pre><code>val, grp = &#x27;Combine&#x27;, &#x27;Position&#x27;           # &lt;- Wert, Gruppe
-a = df[df[grp] == &#x27;Captain&#x27;][val].dropna()     # &lt;- Gruppe 1
-b = df[df[grp] == &#x27;Lieutenant&#x27;][val].dropna()  # &lt;- Gruppe 2
+  <div class="codebox"><pre><code>val, grp = &#x27;Combine&#x27;, &#x27;Position&#x27;                   # &lt;- Wert, Gruppe
+a = data[data[grp] == &#x27;Captain&#x27;][val].dropna()     # &lt;- Gruppe 1
+b = data[data[grp] == &#x27;Lieutenant&#x27;][val].dropna()  # &lt;- Gruppe 2
 alpha = 0.05
 
 # 1) F-Test: Varianzen gleich?
@@ -817,9 +813,9 @@ print(&#x27;t =&#x27;, res.statistic, &#x27; p =&#x27;, res.pvalue)
 print(&#x27;reject H0&#x27; if res.pvalue &lt; alpha
       else &#x27;cannot reject H0&#x27;)</code></pre></div>
   <div class="sub">Gruppe aus mehreren Werten (z. B. Minderheit = H oder B)</div>
-  <div class="codebox"><pre><code>m = df[&#x27;Race&#x27;].isin([&#x27;H&#x27;, &#x27;B&#x27;])            # &lt;-
-a = df[m][&#x27;Combine&#x27;].dropna()              # Minderheit
-b = df[~m][&#x27;Combine&#x27;].dropna()             # alle anderen</code></pre></div>
+  <div class="codebox"><pre><code>m = data[&#x27;Race&#x27;].isin([&#x27;H&#x27;, &#x27;B&#x27;])  # &lt;-
+a = data[m][&#x27;Combine&#x27;].dropna()    # Minderheit
+b = data[~m][&#x27;Combine&#x27;].dropna()   # alle anderen</code></pre></div>
   <p class="when">Danach den Teil ab <code class="i"># 1) F-Test</code> nochmal ausführen. Levene statt F-Test (robuster): <code class="i">stats.levene(a, b).pvalue</code></p>
   <div class="box say"><b class="t">So deutest du es</b><q>The F-test gives p = 0.89 ≥ 0.05, so the variances are equal and Student's t-test is used. With p = 0.13 ≥ 0.05 we cannot reject H0: captains and lieutenants do not differ significantly in their scores.</q></div>
 </section>
@@ -832,7 +828,7 @@ b = df[~m][&#x27;Combine&#x27;].dropna()             # alle anderen</code></pre>
     <p class="wg-gb">Grüne Box auf code-campus: Student Performance</p>
   </details>
   <div class="codebox"><pre><code>val, grp = &#x27;math.score&#x27;, &#x27;race.ethnicity&#x27;  # &lt;- Wert, Gruppe
-d = df[[val, grp]].dropna()
+d = data[[val, grp]].dropna()
 groups = [g[val] for _, g in d.groupby(grp)]
 
 print(d.groupby(grp)[val].mean())
@@ -840,7 +836,7 @@ F, p = stats.f_oneway(*groups)
 print(&#x27;F =&#x27;, F, &#x27; p =&#x27;, p)</code></pre></div>
   <div class="sub">Von Hand ("manual calculation")</div>
   <div class="codebox"><pre><code>k, N = len(groups), len(d)
-grand = d[val].mean()             # Mittel ALLER Werte
+grand = d[val].mean()  # Mittel ALLER Werte
 SSB = sum(len(g) * (g.mean() - grand)**2 for g in groups)
 SSW = sum(((g - g.mean())**2).sum() for g in groups)
 F = (SSB / (k - 1)) / (SSW / (N - k))
@@ -860,8 +856,8 @@ print(&#x27;F =&#x27;, F, &#x27; p =&#x27;, p)</code></pre></div>
     <p class="wg-gb">Grüne Box auf code-campus: Linear Regression</p>
   </details>
   <div class="codebox"><pre><code>from sklearn.linear_model import LinearRegression
-xc, yc = &#x27;displacement&#x27;, &#x27;weight&#x27;   # &lt;- x, y
-d = df[[xc, yc]].dropna()
+xc, yc = &#x27;displacement&#x27;, &#x27;weight&#x27;  # &lt;- x, y
+d = data[[xc, yc]].dropna()
 
 model = LinearRegression().fit(d[[xc]], d[yc])
 b0, b1 = model.intercept_, model.coef_[0]
@@ -927,7 +923,7 @@ fig.show()</code></pre></div>
 <p class="an-note">Feste Regeln, <b>keine KI</b>. Alles läuft nur in diesem Browserfenster, nichts wird gesendet oder gespeichert. Jedes Feld hilft auch allein. Das Ergebnis ist ein <b>Vorschlag mit Begründung</b>: prüfen und selbst begründen.</p>
 <div class="an-grid">
   <label><b>1 Aufgabentext</b><small>die ganze Aufgabe hineinkopieren</small><textarea id="an-task" rows="6" placeholder="Task 1: ...&#10;a) Calculate ..."></textarea></label>
-  <label><b>2 Datensatz</b><small>im Notebook <code class="i">df.to_clipboard(index=False)</code>, hier einfügen. Oder Datei:</small><textarea id="an-data" rows="6" placeholder="alcohol,quality,color&#10;9.4,5,red"></textarea><input type="file" id="an-file" accept=".csv,.txt,.tsv,.data"></label>
+  <label><b>2 Datensatz</b><small>im Notebook <code class="i">data.to_clipboard(index=False)</code>, hier einfügen. Oder Datei:</small><textarea id="an-data" rows="6" placeholder="alcohol,quality,color&#10;9.4,5,red"></textarea><input type="file" id="an-file" accept=".csv,.txt,.tsv,.data"></label>
   <label><b>3 Spaltenbeschreibung</b><small>die Tabelle oder Liste aus der Aufgabe</small><textarea id="an-desc" rows="6" placeholder="| `quality` | score from 0 (very bad) to 10 (excellent) |"></textarea></label>
 </div>
 <div class="go"><button type="button" id="an-run" class="an-btn">Analysieren</button><button type="button" id="an-clear" class="restart">Leeren</button></div>
@@ -937,10 +933,10 @@ fig.show()</code></pre></div>
 <h2 id="fehler">Fehlermeldung, was tun</h2>
 <div style="overflow-x:auto"><table>
 <tr><th>Meldung</th><th>Ursache und Lösung</th></tr>
-<tr><td><code class="i">KeyError: 'xyz'</code></td><td>Spaltenname falsch geschrieben: <code class="i">print(df.columns)</code></td></tr>
-<tr><td><code class="i">NameError: name 'df' is not defined</code></td><td>Start-Zelle <a href="#R0">R0</a> nochmal ausführen</td></tr>
+<tr><td><code class="i">KeyError: 'xyz'</code></td><td>Spaltenname falsch geschrieben: <code class="i">print(data.columns)</code></td></tr>
+<tr><td><code class="i">NameError: name 'data' is not defined</code></td><td>Start-Zelle <a href="#R0">R0</a> nochmal ausführen</td></tr>
 <tr><td><code class="i">ModuleNotFoundError</code></td><td><code class="i">%pip install paketname</code>, Kernel neu starten</td></tr>
-<tr><td><code class="i">TypeError</code> mit str</td><td>Rechnung auf einer Textspalte. <code class="i">df.dtypes</code> prüfen, Zahl erzwingen: <code class="i">pd.to_numeric(df[col], errors='coerce')</code></td></tr>
+<tr><td><code class="i">TypeError</code> mit str</td><td>Rechnung auf einer Textspalte. <code class="i">data.dtypes</code> prüfen, Zahl erzwingen: <code class="i">pd.to_numeric(data['spalte'], errors='coerce')</code></td></tr>
 <tr><td>Ergebnis ist <code class="i">nan</code></td><td>fehlende Werte: <code class="i">.dropna()</code> anhängen (Auto MPG: horsepower hat 6 Lücken)</td></tr>
 <tr><td><code class="i">ValueError: Sample larger than population</code></td><td><code class="i">random.sample</code> mit zu großem k, <code class="i">random.choices</code> nehmen</td></tr>
 <tr><td>Kein Diagramm sichtbar</td><td><code class="i">fig.show()</code> am Ende. Sonst <code class="i">import plotly.io as pio</code> und <code class="i">pio.renderers.default = 'notebook'</code> oder <code class="i">'browser'</code></td></tr>
@@ -1109,7 +1105,7 @@ function keywordIndex() {
   return out;
 }
 
-// --- dataset: CSV, TSV (df.to_clipboard), semicolon with decimal comma ---
+// --- dataset: CSV, TSV (data.to_clipboard), semicolon with decimal comma ---
 function splitLine(line, sep) {
   if (sep === ' ') return line.trim().split(/\s+/);
   const out = []; let cur = '', q = false;
@@ -1332,7 +1328,8 @@ function taskFacts(txt, T) {
   if ((m = flat.match(/(?:sample of|results of|performance of)\s+(\d[\d,.]*)/i))) F.n = m[1];
   if ((m = flat.match(/names\s*=\s*\[([^\]]+)\]/))) F.cols = m[1].split(',').map(s => s.trim().replace(/^['"]|['"]$/g, '')).filter(Boolean);
   if ((m = flat.match(/DataFrame\(\s*\{([^}]*)\}/))) F.cols.push(...[...m[1].matchAll(/['"]([^'"]+)['"]\s*:/g)].map(x => x[1]));
-  F.df = /^\s*df\s*[,=]/m.test(T.code.join('\n')) ? 'df' : /^\s*data\s*=/m.test(T.code.join('\n')) ? 'data' : 'df';
+  F.df = 'data';
+  F.dfInCode = /^\s*df\s*[,=]/m.test(T.code.join('\n')) && !/^\s*data\s*=\s*df\b/m.test(T.code.join('\n'));
   F.url = (m = flat.match(/#\s*Dataset:\s*(https?:\/\/\S+)/i)) ? m[1] : '';
   return F;
 }
@@ -1340,7 +1337,7 @@ function taskFacts(txt, T) {
 // what to do: one entry per recognised instruction, with code, result and recipe
 const ACT = [
   ['types', /attribute types?|types of attributes|meaningful|think about attribute|scale level|attributtyp/i, {tun: 'Typ jeder Spalte bestimmen und begründen: nominal, ordinal oder metrisch', res: 'pro Spalte Typ und Grund, dazu was <b>nicht</b> erlaubt ist', href: '#typen'}],
-  ['overview', /analy[sz]e the data ?set|overview|überblick|look at the data\b/i, {tun: 'Überblick: Zeilen, Spalten, Datentypen, Kennzahlen', code: 'df.info(); df.describe()', res: 'kurz notieren: wie viele Zeilen, welche Spalten, welcher Typ', href: '#R1'}],
+  ['overview', /analy[sz]e the data ?set|overview|überblick|look at the data\b/i, {tun: 'Überblick: Zeilen, Spalten, Datentypen, Kennzahlen', code: 'data.info(); data.describe()', res: 'kurz notieren: wie viele Zeilen, welche Spalten, welcher Typ', href: '#R1'}],
   ['research', /do some research|look at the website|get familiar|take a closer look/i, {tun: 'nachlesen und anschauen, keine Rechnung', res: '1 bis 2 Sätze', href: ''}],
   ['hypchar', /no\/weak\/strong|classify.*statement|statements.*hypothes/i, {tun: 'jede Aussage einordnen: keine, schwache oder starke Hypothese (klar, prüfbar, messbar?)', res: 'Einordnung plus kurzer Grund je Aussage', href: '#R10'}],
   ['hyp', /formulate (the |an |a )?(null|hypothes|h0)|null and alternative|\bH0\b|nullhypothese/i, {tun: 'H0 (kein Effekt, kein Unterschied) und H1 in Worten und als Formel', res: 'HYP', href: '#R10'}],
@@ -1349,12 +1346,12 @@ const ACT = [
   ['anova', /anova|three or more|more than two groups|varianzanalyse/i, {tun: 'ANOVA: Mittelwerte aller Gruppen vergleichen', code: 'stats.f_oneway(*gruppen)', res: 'H0/H1, F, p, Entscheidung mit α', href: '#R12'}],
   ['t2', /two[- ]sample|significantly different|differ significantly|signifikant unterschied|\bwelch\b|student'?s t/i, {tun: 'Gruppen vergleichen: zwei Gruppen → F-Test, dann t-Test (R11); mehr als zwei → ANOVA (R12)', code: 'stats.ttest_ind(a, b, equal_var=True)', res: 'H0/H1, t, p, Entscheidung mit α', href: '#R11'}],
   ['reg', /regression|coefficient of determination|\br²|\br2\b|write down the formula|predict/i, {tun: 'lineare Regression: Achsenabschnitt a, Steigung b, R²', res: 'Formel ŷ = a + b·x mit Zahlen, R², ein Satz zur Steigung', href: '#R13'}],
-  ['cov', /covariance|kovarianz/i, {tun: 'Kovarianz', code: 'df[a].cov(df[b])', res: 'Zahl mit Vorzeichen: Richtung des Zusammenhangs (Größe hängt von der Einheit ab)', href: '#R7'}],
-  ['corr', /correlat|pearson|spearman|relationship between|korrelation/i, {tun: 'Korrelation: Pearson (beide metrisch), Spearman (ordinal dabei)', code: "df[a].corr(df[b])   # method='spearman'", res: 'r mit Richtung und Stärke (ab 0,1 schwach, 0,3 mittel, 0,5 stark)', href: '#R7'}],
-  ['scatter', /scatter/i, {tun: 'Streudiagramm', code: "px.scatter(df, x=a, y=b, title='…')", res: 'Diagramm mit Titel und Achsen', href: '#R7', plot: 1}],
-  ['hist2d', /2d histogram|density.?heatmap|heatmap/i, {tun: '2D-Histogramm', code: "px.density_heatmap(df, x=a, y=b, title='…')", res: 'Diagramm mit Titel und Achsen', href: '#R6', plot: 1}],
-  ['cond', /conditional|within each|distributed within|normali[sz]e/i, {tun: 'bedingte Kreuztabelle: Anteile innerhalb jeder Gruppe', code: "pd.crosstab(df[a], df[b], normalize='index')   # a = Gruppe", res: 'Tabelle in %, ein Satz zum Vergleich der Gruppen', href: '#R5'}],
-  ['cross', /crosstab|contingency|cross.?table|kreuztabelle/i, {tun: 'Kreuztabelle mit absoluten Häufigkeiten', code: 'pd.crosstab(df[a], df[b], margins=True)', res: 'Tabelle', href: '#R5'}],
+  ['cov', /covariance|kovarianz/i, {tun: 'Kovarianz', code: 'data[a].cov(data[b])', res: 'Zahl mit Vorzeichen: Richtung des Zusammenhangs (Größe hängt von der Einheit ab)', href: '#R7'}],
+  ['corr', /correlat|pearson|spearman|relationship between|korrelation/i, {tun: 'Korrelation: Pearson (beide metrisch), Spearman (ordinal dabei)', code: "data[a].corr(data[b])   # method='spearman'", res: 'r mit Richtung und Stärke (ab 0,1 schwach, 0,3 mittel, 0,5 stark)', href: '#R7'}],
+  ['scatter', /scatter/i, {tun: 'Streudiagramm', code: "px.scatter(data, x=a, y=b, title='…')", res: 'Diagramm mit Titel und Achsen', href: '#R7', plot: 1}],
+  ['hist2d', /2d histogram|density.?heatmap|heatmap/i, {tun: '2D-Histogramm', code: "px.density_heatmap(data, x=a, y=b, title='…')", res: 'Diagramm mit Titel und Achsen', href: '#R6', plot: 1}],
+  ['cond', /conditional|within each|distributed within|normali[sz]e/i, {tun: 'bedingte Kreuztabelle: Anteile innerhalb jeder Gruppe', code: "pd.crosstab(data[a], data[b], normalize='index')   # a = Gruppe", res: 'Tabelle in %, ein Satz zum Vergleich der Gruppen', href: '#R5'}],
+  ['cross', /crosstab|contingency|cross.?table|kreuztabelle/i, {tun: 'Kreuztabelle mit absoluten Häufigkeiten', code: 'pd.crosstab(data[a], data[b], margins=True)', res: 'Tabelle', href: '#R5'}],
   ['pdfplot', /(plot|draw|visuali[sz]e|zeichne)\w*\b.*(density function|\bpdf\b)/i, {tun: 'Dichtekurve zeichnen', code: 'xs = np.linspace(MITTEL - 4*STD, MITTEL + 4*STD, 200); px.line(x=xs, y=stats.norm.pdf(xs, MITTEL, STD))', res: 'Diagramm mit Titel und Achsen', href: '#R8', plot: 1}],
   ['pdf', /\bcdf\b|cumulative distribution|what percentage|taller than|shorter than|smaller than \d|larger than \d|probability that/i, {tun: 'Normalverteilung: Anteile über die CDF', code: 'stats.norm.cdf(WERT, loc=MITTEL, scale=STD)', res: 'Anteil in %; "größer als" = 1 − CDF', href: '#R8'}],
   ['expval', /expected value|erwartungswert/i, {tun: 'Erwartungswert = Mittelwert der möglichen Ergebnisse', code: 'np.mean(wuerfel)', res: 'Zahl', href: '#R8'}],
@@ -1367,15 +1364,15 @@ const ACT = [
   ['median', /\bmedian\b/i, {tun: 'Median', code: 'x.median()', res: 'Zahl mit Einheit', href: '#R2'}],
   ['mode', /\bmode\b|\bmodus\b/i, {tun: 'Modus', code: 'x.mode()', res: 'häufigster Wert', href: '#R2'}],
   ['quart', /quartile|quantile|percentile|quartil/i, {tun: 'Quartile', code: 'x.quantile([0.25, 0.5, 0.75])', res: 'Q1, Q2, Q3 mit Einheit', href: '#R2'}],
-  ['box', /box ?plot/i, {tun: 'Boxplot', code: "px.box(df, y=col, title='…')", res: 'Diagramm mit Titel und Achse', href: '#R2', plot: 1}],
+  ['box', /box ?plot/i, {tun: 'Boxplot', code: "px.box(data, y=col, title='…')", res: 'Diagramm mit Titel und Achse', href: '#R2', plot: 1}],
   ['disp', /dispersion|spread|variability|streuung/i, {tun: 'Streumaße (nur metrisch): Spannweite, IQR, Varianz, Std, CV', res: 'Zahlen mit Einheit', href: '#R3'}],
   ['range', /\brange\b|spannweite/i, {tun: 'Spannweite', code: 'x.max() - x.min()', res: 'Zahl mit Einheit', href: '#R3'}],
   ['iqr', /\biqr\b|interquartil/i, {tun: 'IQR', code: 'x.quantile(0.75) - x.quantile(0.25)', res: 'Zahl mit Einheit', href: '#R3'}],
   ['var', /\bvariance\b|\bvarianz\b/i, {tun: 'Varianz (Stichprobe)', code: 'x.var(ddof=1)', res: 'Zahl, Einheit zum Quadrat', href: '#R3'}],
   ['std', /standard deviation|standardabweichung|\bstd\b/i, {tun: 'Standardabweichung (Stichprobe)', code: 'x.std(ddof=1)', res: 'Zahl mit Einheit', href: '#R3'}],
   ['cv', /\bcv\b|coefficient of variation|variationskoeffizient/i, {tun: 'Variationskoeffizient', code: 'x.std(ddof=1) / x.mean() * 100', res: 'in %', href: '#R3'}],
-  ['pie', /\bpie\b|torte/i, {tun: 'Tortendiagramm', code: "px.pie(df, names=col, title='…')", res: 'Diagramm mit Titel', href: '#R4', plot: 1}],
-  ['hist', /histogram|histrogram|bar chart|frequenc|häufigkeit|balken/i, {tun: 'Häufigkeiten als Diagramm', code: "px.histogram(df, x=col, title='…')", res: 'Diagramm mit Titel und Achsen', href: '#R4', plot: 1}],
+  ['pie', /\bpie\b|torte/i, {tun: 'Tortendiagramm', code: "px.pie(data, names=col, title='…')", res: 'Diagramm mit Titel', href: '#R4', plot: 1}],
+  ['hist', /histogram|histrogram|bar chart|frequenc|häufigkeit|balken/i, {tun: 'Häufigkeiten als Diagramm', code: "px.histogram(data, x=col, title='…')", res: 'Diagramm mit Titel und Achsen', href: '#R4', plot: 1}],
   ['line', /line chart|add_[hv]line|horizontal line|vertical line/i, {tun: 'Linie oder Hilfslinie einzeichnen', code: 'fig.add_hline(y=WERT)   # add_vline(x=WERT)', res: 'Diagramm mit Titel und Achsen', href: '#R9', plot: 1}],
   ['interp', /interpret|explain|describe|compare|how does|what does|significance|matching\?|connection|deute|begründe|vergleiche/i, {res: 'Satz: Zahl, Einheit, Bezug zur Frage', href: '#deutung'}],
 ];
@@ -1433,6 +1430,7 @@ function renderTask(task, cols, dataGiven) {
       const rel = T.code.join('\n').match(/read_csv\(\s*['"](?!https?:)([^'"]+)['"]/);
       if (rel && F.url) items.push(`Ohne Download: statt <code class="i">'${esc(rel[1])}'</code> die Adresse einsetzen: <code class="i">'${esc(F.url)}'</code>`);
       const pk = [/fetch_ucirepo/.test(T.code.join(' ')) && 'ucimlrepo', /import arff/.test(T.code.join(' ')) && 'liac-arff', /import openml/.test(T.code.join(' ')) && 'openml'].filter(Boolean);
+      if (F.dfInCode) items.push('Die Ladezelle nennt die Tabelle <code class="i">df</code>. Damit alles so heißt wie auf dieser Seite, darunter <code class="i">data = df</code> schreiben.');
       if (pk.length) items.push(`Fehlt ein Paket: <code class="i">%pip install ${pk.join(' ')}</code>`);
     } else if (/from before|von vorher/i.test(task)) items.push('Datensatz aus der vorigen Aufgabe weiterverwenden');
     else items.push('Datensatz laden: <a href="#R0">R0 Start-Zelle</a>');
@@ -1464,16 +1462,14 @@ function renderTask(task, cols, dataGiven) {
       html += `<div class="an-step"><div class="an-n">${n}</div><div><p class="an-ins">${s.tag ? '<b>' + s.tag + '</b> ' : ''}${esc(s.text.replace(/\s*\((\d+)\s*(points?|punkte|p)\)/i, ''))}${pts ? ` <span class="pts">${pts[1]} Punkte</span>` : ''}</p>`;
       if (s.subs.length) html += '<ul class="an-sub">' + s.subs.map(x => x.code ? `<li><code class="i">${esc(x.code)}</code></li>` : `<li>${esc(x.text)}</li>`).join('') + '</ul>';
       const doActs = acts.filter(a => a.tun);
-      const two = doActs.some(a => /df\[a\]|x=a/.test(a.code || ''));
-      const usesX = doActs.some(a => /\bx[.,)]/.test(a.code || '')), usesCol = doActs.some(a => /=col\b/.test(a.code || ''));
+      const two = doActs.some(a => /data\[a\]|x=a/.test(a.code || ''));
+      const usesX = doActs.some(a => /\bx[.,)]/.test(a.code || ''));
       const lis = [], hint = carried ? ' <small>wie im Schritt davor</small>' : '';
       if (two) lis.push(scol.length >= 2 ? `<code class="i">a, b = '${esc(scol[0])}', '${esc(scol[1])}'</code>${hint}` : `<code class="i">a, b = '…', '…'</code> <small>Spalten einsetzen</small>`);
-      else if (usesX || usesCol) {
-        const c = scol.length === 1 ? `'${esc(scol[0])}'` : "'…'";
-        lis.push(`<code class="i">col = ${c}</code>` + (usesX ? ` <code class="i">x = ${F.df}[col]</code>` : '') + (scol.length === 1 ? hint : ' <small>Spalte einsetzen</small>'));
-      }
+      else if (usesX) lis.push(`<code class="i">x = data['${scol.length === 1 ? esc(scol[0]) : '…'}'].dropna()</code>` + (scol.length === 1 ? hint : ' <small>Spalte einsetzen</small>'));
+      const colName = scol.length === 1 ? `'${scol[0]}'` : "'…'";
       const popul = /\b(of|for) the (whole )?population\b|population (standard deviation|std|variance)/i.test(text) && !/not population/i.test(text);
-      doActs.forEach(a => lis.push(`${popul ? a.tun.replace('(Stichprobe)', '(ganze Population)') : a.tun}${a.code ? ` <code class="i">${esc((popul && /ddof=1/.test(a.code) ? a.code.replace(/ddof=1/g, 'ddof=0') + '   # ganze Population' : a.code).replace(/\bdf\b/g, F.df))}</code>` : ''}${a.href ? ` <a href="${a.href}">${esc(recLabel(a.href).split(' ')[0])}</a>` : ''}`));
+      doActs.forEach(a => lis.push(`${popul ? a.tun.replace('(Stichprobe)', '(ganze Population)') : a.tun}${a.code ? ` <code class="i">${esc((popul && /ddof=1/.test(a.code) ? a.code.replace(/ddof=1/g, 'ddof=0') + '   # ganze Population' : a.code).replace(/\bcol\b/g, colName))}</code>` : ''}${a.href ? ` <a href="${a.href}">${esc(recLabel(a.href).split(' ')[0])}</a>` : ''}`));
       if (doActs.some(a => a.plot) && s.subs.filter(x => x.text).length > 1) lis.push('für <b>jede Zeile</b> oben ein eigenes Diagramm');
       // type of the named columns (only with data or description)
       cols.filter(c => scol.some(sc => sc.toLowerCase() === c.name.toLowerCase()) && (c.prof || c.desc)).forEach(c => {
