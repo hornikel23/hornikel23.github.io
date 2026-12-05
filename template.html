@@ -171,6 +171,11 @@ nav.main a[class]::before{content:"";display:inline-block;width:7px;height:7px;b
 .fold[open]>summary::before{transform:rotate(90deg)}
 .fold>summary small{font-weight:400;font-size:13.5px;color:var(--muted);margin-left:6px}
 .fold[open]{padding-bottom:12px}
+.fold.wg{margin:8px 0 12px;background:var(--zone,#fff)}
+.fold.wg>summary{font-size:15px;padding:8px 0}
+.fold.wg ul{margin:2px 0 6px;padding-left:20px}
+.fold.wg li{margin:5px 0;font-size:15px;line-height:1.5}
+.wg-gb{margin:6px 0 0;font-size:14px;color:var(--muted)}
 @media (max-width:820px){.zone{padding:4px 10px 12px;border-left-width:4px;margin:22px -8px}}
 .rung{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;align-items:stretch}
 .rung .q,.rung .ans{border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:#fff}
@@ -339,6 +344,10 @@ nav.main a[class]::before{content:"";display:inline-block;width:7px;height:7px;b
 <section class="card recipe" id="R0" data-k="start import laden load csv excel ucimlrepo fetch pip install">
   <div class="rhead"><span class="rid">R0</span><h3>Start-Zelle</h3><a class="cc" href="https://code-campus.at/python/pandas/#reading-files" target="_blank">code-campus: pandas</a></div>
   <p class="when"><b>Immer zuerst.</b> Lädt alle Pakete und den Datensatz. Die Ladezeile aus der Aufgabe übernehmen.</p>
+  <details class="fold wg"><summary>Worum geht's <small>Begriffe deutsch und englisch, nach code-campus</small></summary>
+    <ul><li><b>Tabellendaten</b> <span class="en">(tabular data)</span>: Zeilen sind Beobachtungen (ein Auto, ein Song), Spalten sind Merkmale (attributes). Meist als CSV oder Excel-Datei.</li><li><b>pandas</b> <span class="en">(alias pd)</span>: das Python-Paket für Tabellen. <code class="i">import pandas as pd</code> ist der übliche Kurzname.</li><li><b>Datei einlesen</b> <span class="en">(reading files)</span>: <code class="i">pd.read_csv("datei.csv")</code>. Die Datei muss im selben Ordner wie das Notebook liegen, sonst den Pfad anpassen.</li><li><b>DataFrame und Series</b> <span class="en">(data structures)</span>: DataFrame = die ganze Tabelle, Series = eine einzelne Spalte, z.&nbsp;B. <code class="i">df["weight"]</code>.</li></ul>
+    
+  </details>
   <!--CODE R0 0-->
   <div class="sub">Andere Quellen</div>
   <ul>
@@ -352,6 +361,10 @@ nav.main a[class]::before{content:"";display:inline-block;width:7px;height:7px;b
 <section class="card recipe" id="R1" data-k="überblick overview dtypes shape head describe nunique fehlende missing isna codes namen map">
   <div class="rhead"><span class="rid">R1</span><h3>Überblick und Codes in Namen</h3><a class="cc" href="https://code-campus.at/python/pandas/#displaying-data" target="_blank">code-campus: pandas</a></div>
   <p class="when"><b>Wann:</b> direkt nach dem Laden. Daraus bestimmst du die Attributtypen.</p>
+  <details class="fold wg"><summary>Worum geht's <small>Begriffe deutsch und englisch, nach code-campus</small></summary>
+    <ul><li><b>Erste und letzte Zeilen</b> <span class="en">(head, tail)</span>: ein schneller Blick auf die Daten.</li><li><b>Größe</b> <span class="en">(shape)</span>: (Zeilen, Spalten), z.&nbsp;B. (398, 9).</li><li><b>Spalten und Datentyp</b> <span class="en">(columns, dtypes)</span>: zeigt, ob pandas eine Spalte als Zahl oder Text liest. Achtung: Zahl heißt nicht metrisch, Codes wie origin 1, 2, 3 sind nominal.</li><li><b>Kennzahlen auf einmal</b> <span class="en">(describe())</span>: count, mean, std, min, Quartile, max für jede Zahlenspalte. Das Ergebnis ist selbst eine Tabelle.</li><li><b>Fehler bei Textspalten</b> <span class="en">(TypeError)</span>: <code class="i">df.std()</code> über alle Spalten bricht bei Text ab. Lösung: <code class="i">numeric_only=True</code> oder nur die Zahlenspalten wählen.</li></ul>
+    <p class="wg-gb">Grüne Box auf code-campus: Attribute Types (Data Basics); Typen bestimmen: <a href="#typen">Attributtypen</a></p>
+  </details>
   <!--CODE R1 0-->
   <div class="sub">Codes in Namen übersetzen (für Tabellen und Diagramme)</div>
   <!--CODE R1 1-->
@@ -361,6 +374,10 @@ nav.main a[class]::before{content:"";display:inline-block;width:7px;height:7px;b
 <section class="card recipe" id="R2" data-k="lage central tendency mean median mode modus mittelwert quartile quantile boxplot box trimmed gruppe groupby">
   <div class="rhead"><span class="rid">R2</span><h3>Lage: Modus, Median, Mittelwert, Quartile, Boxplot</h3><a class="cc" href="https://code-campus.at/statistics/univariate/CentralTend/" target="_blank">code-campus: CentralTend</a></div>
   <p class="when"><b>Wann:</b> "measures of central tendency", "mean, median, mode", "quartiles", "boxplot". <b>Typ</b> entscheidet, was sinnvoll ist.</p>
+  <details class="fold wg"><summary>Worum geht's <small>Begriffe deutsch und englisch, nach code-campus</small></summary>
+    <ul><li><b>Lagemaß</b> <span class="en">(measure of central tendency)</span>: ein einzelner, "typischer" Wert, der die ganze Verteilung beschreibt.</li><li><b>Mittelwert</b> <span class="en">(mean)</span>: Summe geteilt durch Anzahl. Nur metrisch. Empfindlich gegen Ausreißer.</li><li><b>Getrimmter Mittelwert</b> <span class="en">(trimmed mean)</span>: oben und unten einen Anteil weglassen (z.&nbsp;B. 20&nbsp;%), dann mitteln. Robuster, verliert aber Information.</li><li><b>Median</b> <span class="en">(median)</span>: der mittlere Wert der sortierten Daten, gleich Q2. Für metrisch und ordinal, robust gegen Ausreißer.</li><li><b>Modus</b> <span class="en">(mode)</span>: der häufigste Wert. Für alle Typen. Es kann mehrere geben (bimodal) oder keinen, wenn jeder Wert nur einmal vorkommt.</li><li><b>Quantil, Quartil, Perzentil</b> <span class="en">(quantile, quartile, percentile)</span>: teilen die sortierten Daten in gleich große Teile. Quartile Q1, Q2, Q3 teilen in vier. Programme rechnen leicht unterschiedlich.</li><li><b>Fünf-Zahlen-Zusammenfassung</b> <span class="en">(five number summary)</span>: Minimum, Q1, Median, Q3, Maximum. Der <b>Boxplot</b> zeichnet sie: Box von Q1 bis Q3, Strich = Median, Whisker bis höchstens 1,5&nbsp;×&nbsp;IQR, Punkte = Ausreißer.</li><li><b>Merksatz</b>: eine Kennzahl allein reicht nicht. Verschiedene Verteilungen können gleichen Mittelwert, Median und Modus haben.</li></ul>
+    <p class="wg-gb">Mit Rechenbeispiel: <a href="#kennzahlen">Kennzahlen kurz erklärt</a></p><p class="wg-gb">Grüne Box auf code-campus: Measures of Central Tendency</p>
+  </details>
   <div class="sub">Zahl (metrisch)</div>
   <!--CODE R2 0-->
   <div class="sub">Nominal mit Text (car_name): nur Modus und häufigste Werte</div>
@@ -382,6 +399,10 @@ nav.main a[class]::before{content:"";display:inline-block;width:7px;height:7px;b
 <section class="card recipe" id="R3" data-k="streuung dispersion spread range iqr variance varianz standard deviation std cv coefficient variation ddof sample population">
   <div class="rhead"><span class="rid">R3</span><h3>Streuung: Range, IQR, Varianz, Std, CV</h3><a class="cc" href="https://code-campus.at/statistics/univariate/Dispersion/" target="_blank">code-campus: Dispersion</a></div>
   <p class="when"><b>Wann:</b> "measures of dispersion", "variance", "standard deviation", "CV". Nur metrisch.</p>
+  <details class="fold wg"><summary>Worum geht's <small>Begriffe deutsch und englisch, nach code-campus</small></summary>
+    <ul><li><b>Streumaß</b> <span class="en">(measure of dispersion)</span>: wie weit die Werte um den Mittelwert verteilt sind, also wie unterschiedlich die Daten sind.</li><li><b>Spannweite</b> <span class="en">(range)</span>: Maximum minus Minimum. Ein einziger Ausreißer verzerrt sie.</li><li><b>Interquartilsabstand</b> <span class="en">(interquartile range, IQR)</span>: Q3 minus Q1, die mittleren 50&nbsp;% der Daten. Kaum anfällig für Ausreißer, entspricht der Länge der Box im Boxplot.</li><li><b>Varianz</b> <span class="en">(variance, σ²)</span>: Durchschnitt der quadrierten Abweichungen vom Mittelwert. Die Einheit ist zum Quadrat (°C²), darum schwer zu deuten.</li><li><b>Standardabweichung</b> <span class="en">(standard deviation, σ)</span>: Wurzel aus der Varianz: die typische Abweichung vom Mittelwert, in der Einheit der Daten. Klein = Werte nah am Mittelwert.</li><li><b>Variationskoeffizient</b> <span class="en">(coefficient of variation, CV)</span>: Standardabweichung geteilt durch Mittelwert ("relative standard deviation"). Macht Spalten mit verschiedenen Einheiten vergleichbar: Pizzapreise in Dollar und Pesos haben beide 0,56.</li><li><b>Stichprobe oder Population</b> <span class="en">(sample, population)</span>: für die ganze Population teilt man durch N, für eine Stichprobe durch N&nbsp;−&nbsp;1 (<code class="i">ddof=1</code>). Die Aufgaben verlangen meist "sample formula". Warum: <a href="#R9">R9</a>.</li></ul>
+    <p class="wg-gb">Mit Rechenbeispiel: <a href="#kennzahlen">Kennzahlen kurz erklärt</a></p><p class="wg-gb">Grüne Box auf code-campus: Measures of Dispersion, Weight of Euro Coins</p>
+  </details>
   <!--CODE R3 0-->
   <div class="box say"><b class="t">So deutest du es</b>
     <ul><li><q>On average, the acceleration values deviate by about 2.8 s from the mean of 15.6 s.</q></li>
@@ -392,6 +413,10 @@ nav.main a[class]::before{content:"";display:inline-block;width:7px;height:7px;b
 <section class="card recipe" id="R4" data-k="häufigkeit frequency distribution histogram histogramm bar balken pie torte kumuliert cumulative relative absolute value_counts binning">
   <div class="rhead"><span class="rid">R4</span><h3>Häufigkeit einer Spalte: Tabelle und Diagramme</h3><a class="cc" href="https://code-campus.at/statistics/univariate/Frequency/" target="_blank">code-campus: Frequency</a></div>
   <p class="when"><b>Wann:</b> "frequency distribution", "histogram", "bar chart", "pie chart", "relative", "cumulated".</p>
+  <details class="fold wg"><summary>Worum geht's <small>Begriffe deutsch und englisch, nach code-campus</small></summary>
+    <ul><li><b>Absolute Häufigkeit</b> <span class="en">(absolute frequency, h)</span>: wie oft ein Wert vorkommt.</li><li><b>Relative Häufigkeit</b> <span class="en">(relative frequency, f)</span>: absolute Häufigkeit geteilt durch die Anzahl n, als Anteil oder Prozent.</li><li><b>Häufigkeitsverteilung</b> <span class="en">(frequency distribution)</span>: alle Werte mit ihren Häufigkeiten, als Tabelle oder Diagramm. Als Balkendiagramm heißt sie Histogramm.</li><li><b>Nominal und ordinal</b> <span class="en">(nominal, ordinal scale)</span>: bei nominal ist die Reihenfolge der Balken egal. Bei ordinal muss sie stimmen (small, medium, large), deshalb die Reihenfolge festlegen.</li><li><b>Kumulierte Häufigkeit</b> <span class="en">(cumulative frequency)</span>: wie oft ein Wert <b>nicht überschritten</b> wird, aufsummiert. Erst ab ordinal sinnvoll.</li><li><b>Klassen bilden</b> <span class="en">(binning)</span>: metrische Spalten mit vielen verschiedenen Werten in Intervalle zusammenfassen, sonst wird das Diagramm unübersichtlich. <code class="i">px.histogram</code> macht das automatisch.</li><li><b>Saubere Darstellung</b>: Titel, Achsenbeschriftung, Legende; keine 3D-Effekte oder Schatten.</li></ul>
+    <p class="wg-gb">Grüne Box auf code-campus: Frequency Distribution</p>
+  </details>
   <div class="sub">Tabelle absolut und relativ</div>
   <!--CODE R4 0-->
   <div class="sub">Kategorie (nominal, ordinal): Balken je Kategorie</div>
@@ -409,6 +434,10 @@ nav.main a[class]::before{content:"";display:inline-block;width:7px;height:7px;b
 <section class="card recipe" id="R5" data-k="kreuztabelle crosstab contingency conditional bedingt within each normalize index columns margins anteil">
   <div class="rhead"><span class="rid">R5</span><h3>Kreuztabelle</h3><a class="cc" href="https://code-campus.at/statistics/bivariate/Frequency/#crosstab-contingency-table" target="_blank">code-campus: bivariate Frequency</a></div>
   <p class="when"><b>Wann:</b> zwei Kategorien. "crosstab", "conditional", "How is X distributed within each Y?"</p>
+  <details class="fold wg"><summary>Worum geht's <small>Begriffe deutsch und englisch, nach code-campus</small></summary>
+    <ul><li><b>Kreuztabelle, Kontingenztafel</b> <span class="en">(crosstab, contingency table)</span>: zählt, wie oft jede Kombination zweier Merkmale vorkommt (z.&nbsp;B. origin × cylinders).</li><li><b>Randhäufigkeiten</b> <span class="en">(marginal frequencies)</span>: die Zeilen- und Spaltensummen (<code class="i">margins=True</code>). Sie zeigen die Verteilung einer Spalte allein (marginal distribution).</li><li><b>Relative Häufigkeit</b> <span class="en">(relative frequency)</span>: jede Zelle geteilt durch die Gesamtzahl n (<code class="i">normalize=True</code>).</li><li><b>Bedingte Häufigkeit</b> <span class="en">(conditional frequency)</span>: Anteil <b>innerhalb</b> einer Zeile oder Spalte (<code class="i">normalize="index"</code> oder <code class="i">"columns"</code>). Nur so lassen sich Gruppen verschiedener Größe vergleichen: "How is X distributed within each Y?"</li><li><b>Merksatz</b>: eine Kreuztabelle behandelt jede Spalte wie nominal. Viele verschiedene Werte vorher in Klassen zusammenfassen.</li></ul>
+    <p class="wg-gb">Grüne Box auf code-campus: Bivariate Frequency (Teil 2 und 3)</p>
+  </details>
   <!--CODE R5 0-->
   <table style="margin-top:10px">
     <tr><th>normalize</th><th>Was ergibt 100 %</th><th>Frage</th></tr>
@@ -423,6 +452,10 @@ nav.main a[class]::before{content:"";display:inline-block;width:7px;height:7px;b
 <section class="card recipe" id="R6" data-k="2d histogram heatmap density_heatmap zwei dimensionen">
   <div class="rhead"><span class="rid">R6</span><h3>2D-Histogramm</h3><a class="cc" href="https://code-campus.at/statistics/bivariate/Frequency/#histogram" target="_blank">code-campus: bivariate Frequency</a></div>
   <p class="when"><b>Wann:</b> "2D histogram" für zwei Spalten. Codes vorher in Namen übersetzen.</p>
+  <details class="fold wg"><summary>Worum geht's <small>Begriffe deutsch und englisch, nach code-campus</small></summary>
+    <ul><li><b>Zweidimensionale Häufigkeit</b> <span class="en">(bivariate frequency)</span>: wie oft eine Kombination aus zwei Werten vorkommt, z.&nbsp;B. (Europe, 90 PS).</li><li><b>2D-Histogramm, Dichte-Heatmap</b> <span class="en">(2D histogram, density heatmap)</span>: ein Raster: x-Achse eine Spalte, y-Achse die andere, die Farbe zeigt die Häufigkeit. <code class="i">histnorm="percent"</code> für relative Häufigkeit.</li><li><b>Wann</b>: wenn du zwei Spalten gemeinsam zeigen willst und es auf "wie oft" ankommt. Kategorien vorher in Namen übersetzen.</li></ul>
+    <p class="wg-gb">Grüne Box auf code-campus: Bivariate Frequency (Teil 1)</p>
+  </details>
   <!--CODE R6 0-->
   <div class="box say"><b class="t">So deutest du es</b><q>US cars cover the whole horsepower range up to the highest values, while European and Japanese cars are concentrated at low horsepower.</q></div>
 </section>
@@ -430,9 +463,13 @@ nav.main a[class]::before{content:"";display:inline-block;width:7px;height:7px;b
 <section class="card recipe" id="R7" data-k="korrelation correlation covariance kovarianz pearson spearman scatter zusammenhang relationship">
   <div class="rhead"><span class="rid">R7</span><h3>Kovarianz, Korrelation, Scatter</h3><a class="cc" href="https://code-campus.at/statistics/bivariate/Correlation/" target="_blank">code-campus: Correlation</a></div>
   <p class="when"><b>Wann:</b> Zusammenhang zweier Zahlen. Pearson: beide metrisch, linear. Spearman: auch ordinal, robust gegen Ausreißer.</p>
+  <details class="fold wg"><summary>Worum geht's <small>Begriffe deutsch und englisch, nach code-campus</small></summary>
+    <ul><li><b>Kovarianz</b> <span class="en">(covariance)</span>: zeigt die <b>Richtung</b> eines linearen Zusammenhangs: über 0 gleichläufig, unter 0 gegenläufig, 0 keiner. Hängt von der Einheit ab (Euro oder Cent), sagt also nichts über die Stärke.</li><li><b>Pearson-Korrelationskoeffizient</b> <span class="en">(Pearson correlation coefficient, r oder ρ)</span>: die Kovarianz geteilt durch beide Standardabweichungen. Ohne Einheit, zwischen −1 und +1, zeigt Richtung <b>und</b> Stärke. Beide Spalten metrisch, misst nur lineare Zusammenhänge.</li><li><b>Stärke nach Cohen</b> <span class="en">(weak, moderate, strong)</span>: Betrag ab 0,1 schwach, ab 0,3 mittel, ab 0,5 stark, ±1 perfekt (so steht es auf code-campus).</li><li><b>Spearman-Rangkorrelation</b> <span class="en">(Spearman rank correlation)</span>: rechnet mit Rangplätzen statt Werten. Nötig, sobald eine Spalte ordinal ist. Text vorher in Zahlen übersetzen; gleiche Werte bekommen den mittleren Rang. Deutung wie Pearson.</li><li><b>Streudiagramm</b> <span class="en">(scatter plot)</span>: jedes Wertepaar ist ein Punkt. Zeigt Muster und Trends, die eine einzelne Zahl verschweigt.</li><li><b>Korrelation ist keine Ursache</b> <span class="en">(correlation is not causation)</span>: mehr dazu unter <a href="#deutung">Deutung</a>, Punkt 5.</li></ul>
+    <p class="wg-gb">Grüne Box auf code-campus: Attribute Correlation, Income vs. Expenditures</p>
+  </details>
   <!--CODE R7 0-->
   <p class="when">Alle Paare auf einmal: <code class="i">df.corr(numeric_only=True)</code></p>
-  <table style="margin-top:6px"><tr><th>|r|</th><th>Stärke</th></tr><tr><td>unter 0,3</td><td>schwach</td></tr><tr><td>0,3 bis 0,7</td><td>mittel</td></tr><tr><td>über 0,7</td><td>stark</td></tr></table>
+  <table style="margin-top:6px"><tr><th>|r|</th><th>Stärke</th></tr><tr><td>unter 0,1</td><td>keine</td></tr><tr><td>ab 0,1</td><td>schwach</td></tr><tr><td>ab 0,3</td><td>mittel</td></tr><tr><td>ab 0,5</td><td>stark</td></tr></table>
   <div class="box say"><b class="t">So deutest du es</b>
     <ul><li><q>r = 0.86 indicates a strong positive linear relationship: heavier cars tend to have more horsepower. Correlation does not imply causation.</q></li>
     <li><q>The covariance is positive, so both variables move in the same direction. Its size depends on the units (Euro vs. cent), the correlation does not.</q></li></ul></div>
@@ -442,6 +479,10 @@ nav.main a[class]::before{content:"";display:inline-block;width:7px;height:7px;b
 <section class="card recipe" id="R8" data-k="wahrscheinlichkeit probability random zufall würfel die dice choices sample seed odds normal normalverteilung cdf pdf taller erwartungswert expected">
   <div class="rhead"><span class="rid">R8</span><h3>Zufall, Wahrscheinlichkeit, Normalverteilung</h3><a class="cc" href="https://code-campus.at/statistics/probability/General/" target="_blank">code-campus: Probability</a></div>
   <p class="when"><b>Wann:</b> Würfel, Zufallszahlen, Odds, "What percentage is taller than ...".</p>
+  <details class="fold wg"><summary>Worum geht's <small>Begriffe deutsch und englisch, nach code-campus</small></summary>
+    <ul><li><b>Wahrscheinlichkeit</b> <span class="en">(probability)</span>: zwischen 0 (unmöglich) und 1 (sicher). Alle möglichen Ausgänge zusammen ergeben 1. Fairer Würfel: jede Seite 1/6.</li><li><b>Zufallsvariable</b> <span class="en">(random variable)</span>: ordnet jedem Ausgang eine Zahl zu (Kopf = 1, Zahl = 0). Dazu: Experiment = ein Wurf, Ereignis (event) = ein Ergebnis, Ergebnisraum (sample space) = alle möglichen Ergebnisse.</li><li><b>Wahrscheinlichkeit oder Anteil</b> <span class="en">(probability vs. proportion)</span>: Wahrscheinlichkeit ist die Theorie (Münze: 0,5), der Anteil ist das, was tatsächlich passiert ist (in 20 Würfen 40&nbsp;% Kopf).</li><li><b>Voraussetzungen</b> <span class="en">(mutually exclusive)</span>: die Kategorien müssen sich ausschließen. Metrische Werte erst in Bereiche teilen: nicht "genau 3,2 m", sondern "zwischen 3,0 und 3,5 m".</li><li><b>Odds</b> <span class="en">(odds)</span>: p / (1 − p), also Chance dafür gegen Chance dagegen. Münze: 0,5 / 0,5 = 1, "1 zu 1". Zurück: p = r / (1 + r).</li><li><b>Wahrscheinlichkeitsfunktion</b> <span class="en">(probability mass function, PMF)</span>: für diskrete Ausgänge (Würfel): ein Balken pro Ausgang, zusammen 1.</li><li><b>Dichtefunktion</b> <span class="en">(probability density function, PDF)</span>: für stetige Werte (Körpergröße): eine glatte Kurve. Wahrscheinlichkeit = <b>Fläche</b> unter der Kurve in einem Bereich, z.&nbsp;B. 180 bis 190 cm.</li><li><b>Verteilungsfunktion</b> <span class="en">(cumulative distribution function, CDF)</span>: P(X ≤ x): Wahrscheinlichkeit für "höchstens x". Steigt von 0 auf 1. "Größer als 190 cm" = 1 − CDF(190).</li><li><b>Zufall wiederholbar machen</b> <span class="en">(random.seed)</span>: mit gleichem Seed kommen bei jedem Lauf dieselben Zufallszahlen.</li></ul>
+    <p class="wg-gb">Grüne Box auf code-campus: Rolling the Dice, Roll a Biased Die, Probability of the Die, Odds of the Die, Density Function</p>
+  </details>
   <div class="sub">Würfel: beobachtet, theoretisch, Odds, Erwartungswert</div>
   <!--CODE R8 0-->
   <ul>
@@ -458,6 +499,10 @@ nav.main a[class]::before{content:"";display:inline-block;width:7px;height:7px;b
 <section class="card recipe" id="R9" data-k="stichprobe sample sampling distribution mean means law of large numbers lln central limit theorem clt grenzwertsatz running average variability">
   <div class="rhead"><span class="rid">R9</span><h3>Stichproben, Gesetz der großen Zahlen, zentraler Grenzwertsatz</h3><a class="cc" href="https://code-campus.at/statistics/probability/Sampling/" target="_blank">code-campus: Sampling</a></div>
   <p class="when"><b>Wann:</b> "random sample of 100", "sample distribution", "law of large numbers", "central limit theorem".</p>
+  <details class="fold wg"><summary>Worum geht's <small>Begriffe deutsch und englisch, nach code-campus</small></summary>
+    <ul><li><b>Population, Grundgesamtheit</b> <span class="en">(population)</span>: alle, über die du etwas wissen willst (z.&nbsp;B. alle Menschen). Ihr wahrer Mittelwert heißt Parameter (population parameter) und ist meist unbekannt.</li><li><b>Stichprobe</b> <span class="en">(sample)</span>: ein zufällig gezogener Teil davon, z.&nbsp;B. 100 Personen. Ihr Mittelwert (sample mean) ist eine <b>Schätzung</b> des wahren Werts.</li><li><b>Zufällig und repräsentativ</b> <span class="en">(random &amp; representative sampling)</span>: sonst wird das Ergebnis verzerrt: wer in einem Land nur Ältere befragt, findet einen falschen Unterschied.</li><li><b>Mit oder ohne Zurücklegen</b> <span class="en">(with / without replacement)</span>: mit: dieselbe Person kann mehrmals gezogen werden (<code class="i">random.choices</code>); ohne: <code class="i">random.sample</code>.</li><li><b>Stichprobenschwankung</b> <span class="en">(sampling variability)</span>: gleiche Kennzahl, gleiche Population, andere Stichprobe ergibt einen etwas anderen Wert (47, dann 52). Das ist normal, kein Fehler.</li><li><b>Stichprobenverteilung</b> <span class="en">(sampling distribution)</span>: viele Stichproben ziehen, von jeder den Mittelwert (oder die Std) nehmen und diese Werte als Histogramm zeichnen. Liegen sie eng beieinander, ist die Schätzung verlässlich.</li><li><b>Gesetz der großen Zahlen</b> <span class="en">(law of large numbers)</span>: je größer die Stichprobe, desto näher kommt ihr Mittelwert dem wahren Mittelwert.</li><li><b>Zentraler Grenzwertsatz</b> <span class="en">(central limit theorem)</span>: die Mittelwerte vieler Stichproben sind annähernd <b>normalverteilt</b> (Glockenkurve), egal wie die Daten selbst verteilt sind. Darum funktionieren t-Test und Co.</li><li><b>Warum n&nbsp;−&nbsp;1</b> <span class="en">(degrees of freedom)</span>: kennt man den Mittelwert, ist der letzte Wert schon festgelegt: nur n&nbsp;−&nbsp;1 Werte sind frei. Deshalb teilt man bei einer Stichprobe durch n&nbsp;−&nbsp;1 (<code class="i">ddof=1</code>).</li></ul>
+    <p class="wg-gb">Grüne Box auf code-campus: Data Distribution, Sample Distribution, Sampling Variability, Law Of Large Numbers, Central Limit Theorem</p>
+  </details>
   <div class="sub">Eine Stichprobe gegen die Population</div>
   <!--CODE R9 0-->
   <div class="sub">Verteilung vieler Stichproben-Mittelwerte</div>
@@ -475,6 +520,10 @@ nav.main a[class]::before{content:"";display:inline-block;width:7px;height:7px;b
 <section class="card recipe" id="R10" data-k="t-test einstichproben one sample ttest_1samp mean equals hypothese h0 popmean euro coins münzen">
   <div class="rhead"><span class="rid">R10</span><h3>Einstichproben-t-Test: Mittelwert gegen festen Wert</h3><a class="cc" href="https://code-campus.at/statistics/hypothesis/Ttest/#one-sample-t-test" target="_blank">code-campus: Ttest</a></div>
   <p class="when"><b>Wann:</b> "Test the hypothesis that the mean is 7.5 g". Hypothesen hinschreiben: <b>H0: μ = 7.5, H1: μ ≠ 7.5</b>.</p>
+  <details class="fold wg"><summary>Worum geht's <small>Begriffe deutsch und englisch, nach code-campus</small></summary>
+    <ul><li><b>Hypothese</b> <span class="en">(hypothesis)</span>: eine prüfbare Aussage, die sich als falsch herausstellen kann. Gut: klar, messbar, z.&nbsp;B. "die Münzen wiegen im Mittel 7,5 g".</li><li><b>Nullhypothese und Alternativhypothese</b> <span class="en">(null hypothesis H0, alternative hypothesis H1)</span>: H0: kein Effekt, kein Unterschied (μ = 7,5 g). H1: es gibt einen (μ ≠ 7,5 g). Getestet wird immer H0.</li><li><b>t-Wert</b> <span class="en">(t-statistic)</span>: Signal durch Rauschen: (Mittelwert − Sollwert) / (s / √n). Je weiter von 0, desto deutlicher die Abweichung.</li><li><b>p-Wert</b> <span class="en">(p-value)</span>: wie wahrscheinlich so ein oder ein noch extremeres Ergebnis wäre, <b>wenn H0 stimmt</b>. Er sagt nicht, wie wahrscheinlich H0 ist, und nicht, wie groß der Effekt ist.</li><li><b>Signifikanzniveau</b> <span class="en">(significance level, α)</span>: vorher festgelegte Grenze, meist 0,05. p < α: H0 verwerfen, signifikant. p ≥ α: H0 nicht verwerfen ("cannot reject"). Das beweist H0 aber nicht.</li><li><b>Einseitig oder zweiseitig</b> <span class="en">(one-tailed, two-tailed)</span>: einseitig, wenn eine Richtung vermutet wird ("wird besser"); zweiseitig, wenn nur "anders" gefragt ist, dann 2,5&nbsp;% auf jeder Seite.</li><li><b>Freiheitsgrade</b> <span class="en">(degrees of freedom)</span>: hier n&nbsp;−&nbsp;1.</li><li><b>Fehler 1. und 2. Art</b> <span class="en">(type I / type II error)</span>: H0 verworfen, obwohl sie stimmt (Wahrscheinlichkeit α), oder H0 behalten, obwohl sie falsch ist (β).</li><li><b>Voraussetzungen</b> <span class="en">(assumptions)</span>: unabhängige Werte, ungefähr normalverteilt (ab n > 30 unkritisch), metrische Spalte.</li></ul>
+    <p class="wg-gb">Grüne Box auf code-campus: Hypothesis Characteristics, t-table, Weight of Euro Coins (Testteil)</p>
+  </details>
   <!--CODE R10 0-->
   <p class="when">Einseitig: <code class="i">alternative='greater'</code> oder <code class="i">'less'</code>.</p>
   <div class="sub">Von Hand (falls verlangt)</div>
@@ -489,6 +538,10 @@ nav.main a[class]::before{content:"";display:inline-block;width:7px;height:7px;b
 <section class="card recipe" id="R11" data-k="zwei gruppen two sample t-test ttest_ind welch student f-test levene varianz equal variance significantly different minority">
   <div class="rhead"><span class="rid">R11</span><h3>Zwei Gruppen: F-Test, dann Student oder Welch</h3><a class="cc" href="https://code-campus.at/statistics/hypothesis/Ttest/#two-sample-t-test" target="_blank">code-campus: Ttest</a></div>
   <p class="when"><b>Wann:</b> "Are the results of group A significantly different from group B?" <b>H0: μ1 = μ2, H1: μ1 ≠ μ2</b>.</p>
+  <details class="fold wg"><summary>Worum geht's <small>Begriffe deutsch und englisch, nach code-campus</small></summary>
+    <ul><li><b>Zweistichproben-t-Test</b> <span class="en">(two-sample t-test, independent samples)</span>: vergleicht die Mittelwerte zweier unabhängiger Gruppen. H0: μ1 = μ2, H1: μ1 ≠ μ2.</li><li><b>Unabhängige und abhängige Variable</b> <span class="en">(independent / dependent variable)</span>: die Gruppe (Captain oder Lieutenant) ist die unabhängige, das Gemessene (Punkte) die abhängige Variable.</li><li><b>Student oder Welch</b> <span class="en">(Student's / Welch's t-test)</span>: Student nimmt gleiche Varianzen in beiden Gruppen an, Welch nicht. Welch gilt als robuster.</li><li><b>F-Test, Levene-Test</b> <span class="en">(F-test, Levene's test)</span>: prüft vorher, ob die Varianzen gleich sind (H0: gleich). p ≥ α: Student (<code class="i">equal_var=True</code>), p < α: Welch (<code class="i">equal_var=False</code>). Levene ist robuster, wenn die Daten nicht normalverteilt sind.</li><li><b>Voraussetzungen</b> <span class="en">(assumptions)</span>: unabhängige Werte, in jeder Gruppe ungefähr normalverteilt, metrische Zielspalte.</li></ul>
+    <p class="wg-gb">Grüne Box auf code-campus: Firefighter Test Results</p>
+  </details>
   <!--CODE R11 0-->
   <div class="sub">Gruppe aus mehreren Werten (z. B. Minderheit = H oder B)</div>
   <!--CODE R11 1-->
@@ -499,6 +552,10 @@ nav.main a[class]::before{content:"";display:inline-block;width:7px;height:7px;b
 <section class="card recipe" id="R12" data-k="anova drei gruppen three groups more f_oneway ssb ssw manual tukey varianzanalyse">
   <div class="rhead"><span class="rid">R12</span><h3>ANOVA: drei oder mehr Gruppen</h3><a class="cc" href="https://code-campus.at/statistics/hypothesis/ANOVA/#approach" target="_blank">code-campus: ANOVA</a></div>
   <p class="when"><b>Wann:</b> mehr als zwei Gruppen. <b>H0: alle Gruppenmittel gleich, H1: mindestens eines verschieden</b>.</p>
+  <details class="fold wg"><summary>Worum geht's <small>Begriffe deutsch und englisch, nach code-campus</small></summary>
+    <ul><li><b>Varianzanalyse</b> <span class="en">(analysis of variance, ANOVA)</span>: vergleicht die Mittelwerte von <b>drei oder mehr</b> Gruppen. H0: alle gleich, H1: mindestens einer weicht ab.</li><li><b>Faktor, Stufen, Zielgröße</b> <span class="en">(factor, levels, dependent variable)</span>: Faktor = die Gruppenspalte (Maschine), Stufen = die Gruppen (A, B, C), Zielgröße = das Gemessene (Produktionszeit). One-way = ein Faktor.</li><li><b>Quadratsummen</b> <span class="en">(sum of squares, SS)</span>: SS total = gesamte Streuung, SS between = Streuung der Gruppenmittel um den Gesamtmittelwert, SS within = Streuung innerhalb der Gruppen.</li><li><b>Freiheitsgrade</b> <span class="en">(degrees of freedom)</span>: between: k − 1 (k Gruppen), within: N − k (N Werte insgesamt).</li><li><b>Mittlere Quadrate und F-Wert</b> <span class="en">(mean squares, F-statistic)</span>: MS = SS / df, F = MS between / MS within. Großes F: die Gruppen unterscheiden sich mehr, als der Zufall erklären würde.</li><li><b>Post-hoc-Test</b> <span class="en">(post-hoc, Tukey HSD)</span>: nach einer signifikanten ANOVA: zeigt, <b>welche</b> Gruppen sich unterscheiden.</li><li><b>Voraussetzungen</b> <span class="en">(assumptions)</span>: unabhängige Gruppen, ungefähr normalverteilt, ähnliche Varianzen.</li></ul>
+    <p class="wg-gb">Grüne Box auf code-campus: Student Performance</p>
+  </details>
   <!--CODE R12 0-->
   <div class="sub">Von Hand ("manual calculation")</div>
   <!--CODE R12 1-->
@@ -510,6 +567,10 @@ nav.main a[class]::before{content:"";display:inline-block;width:7px;height:7px;b
 <section class="card recipe" id="R13" data-k="regression lineare linear predict vorhersage formel formula r2 r² bestimmtheitsmaß determination sklearn slope intercept">
   <div class="rhead"><span class="rid">R13</span><h3>Lineare Regression</h3><a class="cc" href="https://code-campus.at/statistics/regression/LinearRegression/" target="_blank">code-campus: LinearRegression</a></div>
   <p class="when"><b>Wann:</b> "perform a linear regression", "write down the formula", "coefficient of determination". x = erklärende, y = erklärte Größe.</p>
+  <details class="fold wg"><summary>Worum geht's <small>Begriffe deutsch und englisch, nach code-campus</small></summary>
+    <ul><li><b>Lineare Regression</b> <span class="en">(linear regression)</span>: eine Gerade ŷ = a + b·x durch die Punkte, um y aus x zu erklären und vorherzusagen.</li><li><b>Abhängige und unabhängige Variable</b> <span class="en">(dependent (y), independent (x))</span>: y ist das, was erklärt werden soll; x ist das, womit erklärt wird.</li><li><b>Achsenabschnitt</b> <span class="en">(intercept, a)</span>: der Wert von y bei x = 0. a = ȳ − b·x̄.</li><li><b>Steigung</b> <span class="en">(slope, b)</span>: um so viel ändert sich y, wenn x um 1 steigt. b = cov(X, Y) / σx².</li><li><b>Residuum</b> <span class="en">(residual, e)</span>: echter Wert minus vorhergesagter Wert. Die beste Gerade macht die Summe der quadrierten Residuen am kleinsten (least squares).</li><li><b>Bestimmtheitsmaß</b> <span class="en">(coefficient of determination, R²)</span>: Anteil der Varianz von y, den das Modell erklärt, zwischen 0 und 1. Bei einer x-Spalte gilt R² = r². Je näher an 1, desto besser.</li><li><b>Merksatz</b>: ähnliches r heißt nicht ähnliche Gerade: zwei Datensätze mit r = 0,94 können sehr verschiedene Steigungen haben.</li></ul>
+    <p class="wg-gb">Grüne Box auf code-campus: Linear Regression</p>
+  </details>
   <!--CODE R13 0-->
   <p class="when">Ohne sklearn: <code class="i">r = stats.linregress(d[xc], d[yc])</code>, dann <code class="i">r.intercept</code>, <code class="i">r.slope</code>, <code class="i">r.rvalue**2</code></p>
   <div class="box say"><b class="t">So deutest du es</b><q>weight = 1505 + 7.58 · displacement: each additional unit of displacement adds about 7.6 lbs on average. R² = 0.87: 87 % of the variance of weight is explained by displacement.</q></div>
@@ -553,7 +614,7 @@ nav.main a[class]::before{content:"";display:inline-block;width:7px;height:7px;b
 <div class="card rule"><h3><span class="num">5</span>Korrelation, und warum sie keine Ursache beweist <a class="rl" href="#R7">R7</a></h3>
   <p>Die <b>Korrelation r</b> misst, wie stark zwei Spalten <b>gemeinsam steigen oder fallen</b>. Sie liegt immer zwischen −1 und +1.</p>
   <ul class="pv"><li><b>Vorzeichen = Richtung.</b> Plus: je mehr A, desto mehr B (schwerere Autos haben mehr PS). Minus: je mehr A, desto weniger B (schwerere Autos fahren weniger Meilen pro Gallone).</li>
-  <li><b>Betrag = Stärke.</b> Nahe 0: kein Zusammenhang. Faustregel: unter 0,3 schwach, 0,3 bis 0,7 mittel, über 0,7 stark.</li></ul>
+  <li><b>Betrag = Stärke.</b> Nahe 0: kein Zusammenhang. Faustregel nach Cohen, wie auf code-campus: ab 0,1 schwach, ab 0,3 mittel, ab 0,5 stark.</li></ul>
   <p><b>Korrelation ist nicht Kausalität.</b> Korrelation heißt nur: zwei Dinge treten <b>gemeinsam</b> auf. Kausalität hieße: das eine <b>verursacht</b> das andere. Das kann man aus den Zahlen allein nicht sehen. Bekanntes Beispiel: An Tagen mit viel Eisverkauf gibt es auch viele Sonnenbrände. Eis macht aber keinen Sonnenbrand; beides kommt von einer dritten Sache, dem <b>sonnigen Wetter</b>. Darum gehört der Satz "correlation does not imply causation" in jede Korrelations-Antwort.</p>
   <div class="box say"><b class="t">So schreibst du es</b><q>r = 0.86 indicates a strong positive linear relationship: heavier cars tend to have more horsepower. Correlation does not imply causation.</q></div>
 </div>
