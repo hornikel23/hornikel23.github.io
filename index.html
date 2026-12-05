@@ -115,6 +115,32 @@ table.tasks td:first-child{font-weight:600}
 table.kz td:first-child{min-width:150px}
 @media (max-width:820px){table.kz tr:first-child{display:none}table.kz tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}table.kz td{display:block;border:0;padding:3px 10px;min-width:0}table.kz td:last-child{color:var(--muted)}table.kz td:last-child::before{content:"Beispiel: ";font-weight:600}}
 .ladder{margin:14px 0}
+/* zones: one quiet colour per area, in the order a task is worked through */
+.z-find{--accent:#2f6f8f;--accent-soft:#e6f0f5;--zone:#f1f7fa}
+.z-know{--accent:#6a5a9c;--accent-soft:#ece8f6;--zone:#f6f4fb}
+.z-tool{--accent:#2e7a64;--accent-soft:#e2f2ec;--zone:#f1f8f5}
+.z-ans{--accent:#9a6b00;--accent-soft:#f8edd2;--zone:#fcf8ee}
+.z-help{--accent:#5f6b7a;--accent-soft:#e9ecf0;--zone:#f4f5f7}
+.zone{background:var(--zone);border:1px solid var(--accent-soft);border-left:6px solid var(--accent);border-radius:16px;padding:6px 22px 18px;margin:30px 0}
+.zone a{color:var(--accent)}
+.zone h2{margin-top:36px;color:var(--accent)}
+.zone .zlabel+h2{margin-top:6px}
+.zone h2 small{color:var(--muted)}
+.zone th{background:var(--accent-soft)}
+.zlabel{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.zlabel span{display:inline-block;min-width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;font:700 12.5px/22px system-ui;letter-spacing:0}
+nav.main a[class]{color:var(--accent);font-weight:600}
+nav.main a[class]:hover{background:var(--accent-soft)}
+nav.main a[class]::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:5px;vertical-align:1px}
+.step[class*="z-"]{border-top:4px solid var(--accent)}
+.fold{background:#fff;border:1px solid var(--line);border-radius:12px;margin:16px 0;padding:0 14px}
+.fold>summary{cursor:pointer;padding:11px 0;font-weight:700;font-size:16.5px;color:var(--accent);list-style:none}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::before{content:"▸";display:inline-block;width:18px;transition:transform .15s}
+.fold[open]>summary::before{transform:rotate(90deg)}
+.fold>summary small{font-weight:400;font-size:13.5px;color:var(--muted);margin-left:6px}
+.fold[open]{padding-bottom:12px}
+@media (max-width:820px){.zone{padding:4px 10px 12px;border-left-width:4px;margin:22px -8px}}
 .rung{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;align-items:stretch}
 .rung .q,.rung .ans{border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:#fff}
 .rung .q{font-size:15.5px}
@@ -134,7 +160,7 @@ table.kz td:first-child{min-width:150px}
   <div class="bar">
     <div class="brand">Statistik-Kochbuch <span>Python</span></div>
     <nav class="main">
-      <a href="#aufgaben">Aufgaben</a><a href="#begriffe">Begriffe</a><a href="#typen">Typen</a><a href="#guide">Wegweiser</a><a href="#rezepte">Werkzeugkasten</a><a href="#fehler">Fehler</a><a href="#suche">Suchen</a>
+      <a class="z-find" href="#aufgaben">Aufgaben</a><a class="z-know" href="#begriffe">Begriffe</a><a class="z-know" href="#typen">Typen</a><a class="z-tool" href="#guide">Wegweiser</a><a class="z-tool" href="#rezepte">Werkzeugkasten</a><a class="z-ans" href="#deutung">Antwort</a><a class="z-help" href="#fehler">Fehler</a><a class="z-help" href="#suche">Suchen</a>
     </nav>
   </div>
   <div class="chips">
@@ -148,14 +174,15 @@ table.kz td:first-child{min-width:150px}
 <p class="lead">Jede Aufgabe läuft gleich ab: Aufgabentyp in der Liste finden, die Zelle der Karte kopieren, nur die <span class="legend"># &lt;-</span> Zeilen anpassen. Der Code folgt dem Stil von code-campus und ist mit den echten Datensätzen getestet.</p>
 
 <div class="steps">
-  <div class="step"><b>1 Laden</b><p>Ladecode aus der Aufgabe ausführen. Fehlt er: <a href="#R0">R0</a>.</p></div>
-  <div class="step"><b>2 Typ finden</b><p>In der <a href="#aufgaben">Liste</a> die Formulierung der Aufgabe suchen.</p></div>
-  <div class="step"><b>3 Zelle</b><p>Zelle der Karte kopieren, nur die gelben Zeilen ändern.</p></div>
-  <div class="step"><b>4 Antwort</b><p>Grüne Sätze in eine Markdown-Zelle, eigene Zahlen einsetzen.</p></div>
+  <div class="step z-tool"><b>1 Laden</b><p>Ladecode aus der Aufgabe ausführen. Fehlt er: <a href="#R0">R0</a>.</p></div>
+  <div class="step z-find"><b>2 Typ finden</b><p>In der <a href="#aufgaben">Liste</a> die Formulierung der Aufgabe suchen.</p></div>
+  <div class="step z-find"><b>3 Zelle</b><p>Zelle der Karte kopieren, nur die gelben Zeilen ändern.</p></div>
+  <div class="step z-ans"><b>4 Antwort</b><p>Grüne Sätze in eine Markdown-Zelle, eigene Zahlen einsetzen.</p></div>
 </div>
 <div class="tip"><b>Zeitregel:</b> Nach 10 Minuten ohne Fortschritt die Deutung in Worten hinschreiben und zur nächsten Aufgabe gehen. Die richtige Begründung bringt auch ohne Code Punkte.</div>
 
 
+<div class="zone z-find"><div class="zlabel"><span>1</span>Aufgabe finden</div>
 <h2 id="aufgaben">Aufgabentypen <small>was steht in der Aufgabe?</small></h2>
 <div style="overflow-x:auto"><table class="tasks">
 <tr><th>In der Aufgabe steht</th><th>Hier gelöst</th></tr>
@@ -276,6 +303,9 @@ fig.show()
 </section>
 
 
+</div>
+
+<div class="zone z-know"><div class="zlabel"><span>2</span>Verstehen und nachschlagen</div>
 <h2 id="begriffe">Aufgabentext entschlüsseln <small>englische Formulierung, Bedeutung, Rezept</small></h2>
 <div style="overflow-x:auto"><table>
 <tr><th>In der Aufgabe steht</th><th>Das heißt</th><th>Rezept</th></tr>
@@ -317,7 +347,7 @@ fig.show()
   <div class="need"><h4>Mittelwert, Std <span class="en">(mean, standard deviation)</span></h4><p class="how">= alles addieren, durch n teilen</p><p>Braucht <b>gleich große Schritte</b> zwischen den Werten.</p><p class="ok">nur metrisch</p></div>
 </div>
 
-<h3 id="kennzahlen">Kennzahlen kurz erklärt</h3>
+<details class="fold" id="kennzahlen"><summary>Kennzahlen kurz erklärt <small>Modus, Median, Mittelwert, Quartile, Streuung: zum Aufklappen</small></summary>
 <div class="tip"><b>Ein Beispiel für alle Zeilen:</b> 1, 2, 2, 3, 4, 5, 6, 8, 14 (schon sortiert, n = 9 Werte)</div>
 <div style="overflow-x:auto"><table class="kz">
 <tr><th>Kennzahl</th><th>Was ist das?</th><th>Im Beispiel</th></tr>
@@ -331,6 +361,7 @@ fig.show()
 <tr><td><b>Standardabweichung</b> <span class="en">(standard deviation, std)</span></td><td>Wurzel aus der Varianz: wie weit die Werte <b>typischerweise vom Mittelwert</b> entfernt liegen, in der Einheit der Daten.</td><td>√16,25 ≈ 4,03</td></tr>
 <tr><td><b>Variationskoeffizient</b> <span class="en">(coefficient of variation, CV)</span></td><td>Standardabweichung geteilt durch Mittelwert: Streuung <b>im Verhältnis zur Größe</b>. So lassen sich Spalten mit verschiedenen Einheiten vergleichen. Nur bei positiven Werten sinnvoll.</td><td>4,03 / 5 ≈ 0,81 = 81&nbsp;%</td></tr>
 </table></div>
+</details>
 
 <div class="ladder">
   <div class="rung"><div class="q"><span class="num">1</span>Kann man die Werte sinnvoll <b>sortieren</b>?<small>Ist "white" mehr als "red"? Ist Japan (3) mehr als USA (1)?</small></div>
@@ -364,6 +395,9 @@ fig.show()
 <tr><td>Test, Vergleich</td><td>Kreuztabelle</td><td>Kreuztabelle</td><td>t-Test, ANOVA, Regression</td></tr>
 </table></div>
 
+</div>
+
+<div class="zone z-tool"><div class="zlabel"><span>3</span>Werkzeug und Bausteine</div>
 <h2 id="guide">Wegweiser <small>wenn keine Karte passt</small></h2>
 <div class="card" id="guidebox"></div>
 
@@ -731,6 +765,9 @@ fig.show()</code></pre></div>
   <div class="box warn"><b class="t">Achtung</b>Bei "A vs. B" ist die Richtung nicht eindeutig: hinschreiben, welche Spalte du als x nimmst.</div>
 </section>
 
+</div>
+
+<div class="zone z-ans"><div class="zlabel"><span>4</span>Antwort schreiben</div>
 <h2 id="deutung">Deutung <small>Regeln, die immer gelten</small></h2>
 <div class="card">
   <ul>
@@ -742,6 +779,9 @@ fig.show()</code></pre></div>
   </ul>
 </div>
 
+</div>
+
+<div class="zone z-help"><div class="zlabel"><span>?</span>Hilfe, wenn es hakt</div>
 <h2 id="fehler">Fehlermeldung, was tun</h2>
 <div style="overflow-x:auto"><table>
 <tr><th>Meldung</th><th>Ursache und Lösung</th></tr>
@@ -775,6 +815,7 @@ fig.show()</code></pre></div>
       <a href="https://code-campus.at/statistics/hypothesis/ANOVA/" target="_blank">ANOVA</a> ·
       <a href="https://code-campus.at/statistics/regression/LinearRegression/" target="_blank">Regression</a></li>
   </ul>
+</div>
 </div>
 </main>
 
@@ -884,6 +925,10 @@ document.querySelectorAll('pre > code').forEach(c => {
   };
   c.parentElement.parentElement.appendChild(btn);
 });
+
+// ---------- open folded block when linked ----------
+const openFold = () => { const t = location.hash && document.querySelector(location.hash); if (t && t.tagName === 'DETAILS') t.open = true; };
+window.addEventListener('hashchange', openFold); openFold();
 
 // ---------- search ----------
 const q = document.getElementById('q'), nohit = document.getElementById('nohit');
