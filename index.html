@@ -111,6 +111,9 @@ table.tasks td:first-child{font-weight:600}
 .need p{margin:3px 0;font-size:14.5px}
 .need .how{color:var(--muted);font-size:13.5px}
 .need .ok{font-weight:600;color:var(--accent)}
+.en{font-weight:400;font-style:italic;color:var(--muted);font-size:.85em}
+table.kz td:first-child{min-width:150px}
+@media (max-width:820px){table.kz tr:first-child{display:none}table.kz tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}table.kz td{display:block;border:0;padding:3px 10px;min-width:0}table.kz td:last-child{color:var(--muted)}table.kz td:last-child::before{content:"Beispiel: ";font-weight:600}}
 .ladder{margin:14px 0}
 .rung{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;align-items:stretch}
 .rung .q,.rung .ans{border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:#fff}
@@ -309,10 +312,25 @@ fig.show()
 <div class="tip"><b>Merksatz:</b> Ob in der Spalte Text oder Zahlen stehen, entscheidet <b>nicht</b>. Es zählt, was du mit den Werten tun darfst: zählen, sortieren oder rechnen.</div>
 
 <div class="needs">
-  <div class="need"><h4>Modus</h4><p class="how">= häufigster Wert</p><p>Braucht nur <b>Zählen</b>.</p><p class="ok">geht immer</p></div>
-  <div class="need"><h4>Median, Quartile</h4><p class="how">= mittlerer Wert nach dem Sortieren</p><p>Braucht eine <b>Reihenfolge</b>.</p><p class="ok">ab ordinal</p></div>
-  <div class="need"><h4>Mittelwert, Std</h4><p class="how">= alles addieren, durch n teilen</p><p>Braucht <b>gleich große Schritte</b> zwischen den Werten.</p><p class="ok">nur metrisch</p></div>
+  <div class="need"><h4>Modus <span class="en">(mode)</span></h4><p class="how">= häufigster Wert</p><p>Braucht nur <b>Zählen</b>.</p><p class="ok">geht immer</p></div>
+  <div class="need"><h4>Median, Quartile <span class="en">(median, quartiles)</span></h4><p class="how">= mittlerer Wert nach dem Sortieren</p><p>Braucht eine <b>Reihenfolge</b>.</p><p class="ok">ab ordinal</p></div>
+  <div class="need"><h4>Mittelwert, Std <span class="en">(mean, standard deviation)</span></h4><p class="how">= alles addieren, durch n teilen</p><p>Braucht <b>gleich große Schritte</b> zwischen den Werten.</p><p class="ok">nur metrisch</p></div>
 </div>
+
+<h3 id="kennzahlen">Kennzahlen kurz erklärt</h3>
+<div class="tip"><b>Ein Beispiel für alle Zeilen:</b> 1, 2, 2, 3, 4, 5, 6, 8, 14 (schon sortiert, n = 9 Werte)</div>
+<div style="overflow-x:auto"><table class="kz">
+<tr><th>Kennzahl</th><th>Was ist das?</th><th>Im Beispiel</th></tr>
+<tr><td><b>Modus</b> <span class="en">(mode)</span></td><td>Der Wert, der am <b>häufigsten</b> vorkommt. Es kann auch mehrere geben.</td><td>2 (kommt zweimal vor)</td></tr>
+<tr><td><b>Median</b> <span class="en">(median)</span></td><td>Der Wert genau <b>in der Mitte</b>, wenn man alle Werte sortiert: die Hälfte liegt darunter, die Hälfte darüber. Bei gerader Anzahl der Mittelwert der beiden mittleren Werte. Ausreißer stören ihn kaum.</td><td>4 (der 5. von 9 Werten)</td></tr>
+<tr><td><b>Mittelwert</b> <span class="en">(mean)</span></td><td>Alle Werte <b>zusammenzählen</b> und durch ihre Anzahl teilen, der "Durchschnitt". Ausreißer ziehen ihn stark mit.</td><td>45 / 9 = 5 (die 14 zieht ihn über den Median)</td></tr>
+<tr><td><b>Quartile</b> <span class="en">(quartiles, Q1 und Q3)</span></td><td>Teilen die sortierten Werte in <b>vier gleich große Teile</b>. Unter Q1 liegt ein Viertel der Werte, unter Q3 drei Viertel. Q2 ist der Median.</td><td>Q1 = 2, Q3 = 6</td></tr>
+<tr><td><b>Interquartilsabstand</b> <span class="en">(interquartile range, IQR)</span></td><td>Q3 minus Q1: wie breit die <b>mittlere Hälfte</b> der Werte ist. Ausreißer stören nicht.</td><td>6 − 2 = 4</td></tr>
+<tr><td><b>Spannweite</b> <span class="en">(range)</span></td><td>Größter minus kleinster Wert.</td><td>14 − 1 = 13</td></tr>
+<tr><td><b>Varianz</b> <span class="en">(variance)</span></td><td>Durchschnittliche <b>quadrierte Abweichung</b> vom Mittelwert. Bei einer Stichprobe durch n&nbsp;−&nbsp;1 teilen (pandas macht das von selbst). Die Einheit ist quadriert, darum schwer zu deuten.</td><td>130 / 8 = 16,25</td></tr>
+<tr><td><b>Standardabweichung</b> <span class="en">(standard deviation, std)</span></td><td>Wurzel aus der Varianz: wie weit die Werte <b>typischerweise vom Mittelwert</b> entfernt liegen, in der Einheit der Daten.</td><td>√16,25 ≈ 4,03</td></tr>
+<tr><td><b>Variationskoeffizient</b> <span class="en">(coefficient of variation, CV)</span></td><td>Standardabweichung geteilt durch Mittelwert: Streuung <b>im Verhältnis zur Größe</b>. So lassen sich Spalten mit verschiedenen Einheiten vergleichen. Nur bei positiven Werten sinnvoll.</td><td>4,03 / 5 ≈ 0,81 = 81&nbsp;%</td></tr>
+</table></div>
 
 <div class="ladder">
   <div class="rung"><div class="q"><span class="num">1</span>Kann man die Werte sinnvoll <b>sortieren</b>?<small>Ist "white" mehr als "red"? Ist Japan (3) mehr als USA (1)?</small></div>
