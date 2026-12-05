@@ -3,6 +3,10 @@
 One static page (`index.html`): a guide from exam question to recipe, attribute types, 14 tested
 Python recipes for descriptive statistics, probability, hypothesis tests and regression.
 
+"Notfall-Analyse" (collapsed, in the help zone): rule-based, no AI, runs only in the browser. It matches the task text
+against the two term tables on the page (no second keyword list), and suggests an attribute type per column from the
+pasted data (CSV/TSV, `df.to_clipboard`) and the column descriptions. Rules live in the analyzer block of `template.html`.
+
 Task cards (`### K<n>` in the Markdown) are rendered whole, in code-campus style, one cell per task type; recipes (`### R<n>`) form the toolbox below.
 
 `index.html` is generated (needs `markdown`, e.g. the study-vault-tools venv): `python3 build.py <Klausur-Kochbuch.md>` fills `template.html` with the
