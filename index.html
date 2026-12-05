@@ -115,6 +115,12 @@ table.tasks td:first-child{font-weight:600}
 table.kz td:first-child{min-width:150px}
 @media (max-width:820px){table.kz tr:first-child{display:none}table.kz tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}table.kz td{display:block;border:0;padding:3px 10px;min-width:0}table.kz td:last-child{color:var(--muted)}table.kz td:last-child::before{content:"Beispiel: ";font-weight:600}}
 .ladder{margin:14px 0}
+.rule h3{margin:0 0 8px;font-size:18.5px}
+.rule h3 .rl{float:right;font-size:13.5px;font-weight:400;margin:4px 0 0 10px}
+.rule p{margin:6px 0}
+.rule ul.pv{margin:6px 0;padding-left:22px}
+.rule ul.pv li{margin:4px 0}
+.rule .box q{quotes:none;font-style:italic}
 /* zones: one quiet colour per area, in the order a task is worked through */
 .z-find{--accent:#2f6f8f;--accent-soft:#e6f0f5;--zone:#f1f7fa}
 .z-know{--accent:#6a5a9c;--accent-soft:#ece8f6;--zone:#f6f4fb}
@@ -768,17 +774,44 @@ fig.show()</code></pre></div>
 </div>
 
 <div class="zone z-ans"><div class="zlabel"><span>4</span>Antwort schreiben</div>
-<h2 id="deutung">Deutung <small>Regeln, die immer gelten</small></h2>
-<div class="card">
-  <ul>
-    <li><b>Test:</b> p &lt; α (meist 0.05): H0 verwerfen, signifikant. p ≥ α: H0 nicht verwerfen.</li>
-    <li><b>Signifikant ist nicht gleich wichtig:</b> bei großem n wird schon ein winziger Unterschied signifikant.</li>
-    <li><b>Mittelwert über Median:</b> rechtsschief, einige große Werte ziehen den Mittelwert hoch.</li>
-    <li><b>Korrelation:</b> Vorzeichen = Richtung, Betrag = Stärke, keine Kausalität.</li>
-    <li><b>Immer mit Zahl und Einheit</b> antworten und den Bezug zur Frage herstellen.</li>
-  </ul>
+<h2 id="deutung">Deutung <small>der Satz unter deinem Ergebnis</small></h2>
+<div class="tip"><b>Worum es geht:</b> Eine Zahl allein bringt wenig Punkte. Erst der Satz darunter zeigt, dass du verstehst, was sie bedeutet. Die fünf Regeln hier gelten für jede Aufgabe. Die Beispielsätze sind auf Englisch, so wie du in der Prüfung antwortest.</div>
+
+<div class="card rule"><h3><span class="num">1</span>Zahl, Einheit und Bezug zur Frage</h3>
+  <p>Jede Antwort hat drei Teile: die <b>Zahl</b>, ihre <b>Einheit</b> (g, s, cm, %) und einen Halbsatz, <b>was das für die Frage heißt</b>. Wer nur den Python-Output abschreibt, zeigt nicht, dass er ihn verstanden hat.</p>
+  <div class="box warn"><b class="t">Zu wenig</b><q>std = 2.8</q></div>
+  <div class="box say"><b class="t">So ist es gut</b><q>On average, the acceleration values deviate by about 2.8 s from the mean of 15.6 s.</q></div>
 </div>
 
+<div class="card rule"><h3><span class="num">2</span>Test: p-Wert und Signifikanz <a class="rl" href="#R10">R10 bis R12</a></h3>
+  <p>Ein Test prüft eine Behauptung. Die <b>Nullhypothese H0</b> ist immer die langweilige Variante: "es gibt keinen Unterschied" oder "der Mittelwert ist wirklich 7,5 g".</p>
+  <p>Der <b>p-Wert</b> beantwortet: Wie wahrscheinlich wären solche oder noch deutlichere Daten, <b>wenn H0 stimmt</b>? Ist er sehr klein, passen die Daten schlecht zu H0, also wird H0 verworfen. Das nennt man <b>signifikant</b>. Die Grenze heißt <b>α</b> (Alpha), meist 0,05 = 5 %; sie steht in der Aufgabe.</p>
+  <ul class="pv"><li><b>p &lt; α</b> → H0 verwerfen → "significant", es gibt einen Unterschied</li>
+  <li><b>p ≥ α</b> → H0 <b>nicht</b> verwerfen → kein Beleg für einen Unterschied. Vorsicht: das beweist nicht, dass H0 stimmt. Darum "cannot reject", nie "H0 is true".</li></ul>
+  <div class="box say"><b class="t">So schreibst du es</b><ul><li><q>p = 0.003 &lt; α = 0.05, so we reject H0: the mean differs significantly from 7.5 g.</q></li><li><q>p = 0.21 ≥ 0.05, so we cannot reject H0: there is no significant difference.</q></li></ul></div>
+</div>
+
+<div class="card rule"><h3><span class="num">3</span>Signifikant heißt nicht wichtig</h3>
+  <p>"Signifikant" sagt in der Statistik nur: der Unterschied ist <b>vermutlich echt und nicht Zufall</b>. Es sagt nichts darüber, <b>wie groß</b> er ist. Mit sehr vielen Daten (großes n) wird schon ein winziger Unterschied signifikant, der im Alltag keine Rolle spielt.</p>
+  <p>Darum nach dem p-Wert immer auch die <b>Größe des Unterschieds</b> nennen und kurz sagen, ob sie praktisch etwas ausmacht.</p>
+  <div class="box say"><b class="t">So schreibst du es</b><q>With n = 2000, even a tiny difference of 0.02 g becomes significant. Significant does not mean practically important.</q></div>
+</div>
+
+<div class="card rule"><h3><span class="num">4</span>Mittelwert und Median vergleichen <a class="rl" href="#R2">R2</a></h3>
+  <p>Ein paar sehr große Werte ziehen den <b>Mittelwert</b> nach oben, der <b>Median</b> bleibt fast gleich. Bild dazu: Zehn Leute in einem Raum, einer davon Millionär. Das Durchschnittseinkommen schießt hoch, das mittlere Einkommen nicht. Der Abstand der beiden zeigt also, ob die Verteilung schief ist:</p>
+  <ul class="pv"><li><b>Mittelwert deutlich über Median</b> → rechtsschief: die meisten Werte sind klein, wenige sehr groß (langer Ausläufer nach rechts)</li>
+  <li><b>Mittelwert deutlich unter Median</b> → linksschief: wenige sehr kleine Werte</li>
+  <li><b>beide ungefähr gleich</b> → ungefähr symmetrisch</li></ul>
+  <div class="box say"><b class="t">So schreibst du es</b><q>The mean (193.4) is higher than the median (148.5), so the distribution is right-skewed. The median is more robust against the few very large values.</q></div>
+</div>
+
+<div class="card rule"><h3><span class="num">5</span>Korrelation, und warum sie keine Ursache beweist <a class="rl" href="#R7">R7</a></h3>
+  <p>Die <b>Korrelation r</b> misst, wie stark zwei Spalten <b>gemeinsam steigen oder fallen</b>. Sie liegt immer zwischen −1 und +1.</p>
+  <ul class="pv"><li><b>Vorzeichen = Richtung.</b> Plus: je mehr A, desto mehr B (schwerere Autos haben mehr PS). Minus: je mehr A, desto weniger B (schwerere Autos fahren weniger Meilen pro Gallone).</li>
+  <li><b>Betrag = Stärke.</b> Nahe 0: kein Zusammenhang. Faustregel: unter 0,3 schwach, 0,3 bis 0,7 mittel, über 0,7 stark.</li></ul>
+  <p><b>Korrelation ist nicht Kausalität.</b> Korrelation heißt nur: zwei Dinge treten <b>gemeinsam</b> auf. Kausalität hieße: das eine <b>verursacht</b> das andere. Das kann man aus den Zahlen allein nicht sehen. Bekanntes Beispiel: An Tagen mit viel Eisverkauf gibt es auch viele Sonnenbrände. Eis macht aber keinen Sonnenbrand; beides kommt von einer dritten Sache, dem <b>sonnigen Wetter</b>. Darum gehört der Satz "correlation does not imply causation" in jede Korrelations-Antwort.</p>
+  <div class="box say"><b class="t">So schreibst du es</b><q>r = 0.86 indicates a strong positive linear relationship: heavier cars tend to have more horsepower. Correlation does not imply causation.</q></div>
+</div>
 </div>
 
 <div class="zone z-help"><div class="zlabel"><span>?</span>Hilfe, wenn es hakt</div>
