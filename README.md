@@ -12,6 +12,20 @@ above the instructions is folded away and only read for data set, unit, alpha, s
 its own list (`ACT`), not only from the term tables. Test bed: the 29 green box texts of code-campus as the browser
 copies them (formulas arrive one character per line; `taskLines` glues them back).
 
+Per step the analyzer also writes the complete Python cell (`buildCell`, recipe style, columns filled in, missing
+imports listed in step 0), so Tim can compare it with his own. With data it computes the printed numbers in the browser
+(`ST`: ddof=1, pandas' linear quantiles, average ranks for Spearman, t and F p-values via the regularized incomplete
+beta) and fills English answer sentences ("Satz"); an interpret-only step repeats the sentences of the steps before.
+Data comes from the paste field, the file input (a header-less file gets its names from `names=[...]` in the load cell,
+first column dropped as index) or from number lists typed into the task (`income = [...]` + `DataFrame({...})`).
+Checked against pandas/scipy on 2026-12-05: Euro coins (mean, std, CV, three one-sample t-tests), Ricci (F-test,
+Student t, isin groups, ANOVA by Race), income/expenditure (cov, Pearson, Spearman), all equal to 6 digits.
+"interpret its significance" without a test word (hypothesis, H0, α, p-value, test, significantly different) is read
+as "meaning", not a test (`meaning` action, Deutung card 3 `#deutung-sig`).
+
+Dark mode: CSS variables under `html[data-theme=dark]`; follows the system setting until switched with the header
+button, the choice is kept in `localStorage` (`kb-theme`). New colours go into variables, not into rules.
+
 Code conventions (Tim, 2026-12-05): the table is called `data`, as on code-campus, never `df`; a column name goes straight
 into the brackets (`x = data['Weight'].dropna()`), no extra `col = ...` line.
 
