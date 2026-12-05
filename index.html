@@ -150,10 +150,16 @@ table.kz td:first-child{min-width:150px}
 .an-ins{font-weight:600;font-size:14.5px;margin:2px 0 6px}
 .an-ins .pts{font-weight:400;font-size:12.5px;color:var(--muted)}
 .an-sub{margin:-2px 0 8px;padding-left:18px;font-size:13.5px;color:var(--muted)}
-.an-row{display:grid;grid-template-columns:76px 1fr;gap:6px;font-size:14px;margin:4px 0}
+.an-row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:6px;font-size:14px;margin:4px 0}
 .an-row>b{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding-top:3px}
 .an-do{margin:0;padding-left:16px}.an-do li{margin:2px 0}
+.an-do code.i{overflow-wrap:anywhere}
 .an-code{font:12px/1.45 var(--mono);background:#f6f7f9;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:4px 0;white-space:pre;max-height:180px;overflow:auto}
+.an-cell{position:relative;min-width:0}
+.an-cell .an-py{max-height:none;padding-right:86px}
+.an-outp{background:#f1f8f5;max-height:none}
+.an-say{list-style:none;padding-left:0}
+.an-say q{quotes:none;display:block;background:var(--ok-soft);border-left:3px solid var(--ok);padding:5px 9px;border-radius:6px}
 .an-grp{font-weight:700;font-size:15.5px;margin:14px 0 2px;display:flex;gap:8px;align-items:baseline}
 .an-grp .pts{font-weight:400;font-size:12.5px;color:var(--muted)}
 .an-lbl{font-size:13.5px;font-weight:600;color:var(--muted);margin:12px 0 0}
@@ -161,7 +167,7 @@ table.kz td:first-child{min-width:150px}
 .an-mt{margin-left:0!important}
 .an-check{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px;display:flex;flex-direction:column;gap:4px}
 .an-check label{display:flex;gap:8px;align-items:baseline;cursor:pointer}
-@media (max-width:820px){.an-grid{grid-template-columns:1fr}.an-grid small{min-height:0}.an-row{grid-template-columns:1fr;gap:0}.an-step{grid-template-columns:26px 1fr;gap:8px}.an-note2{margin-left:34px}}
+@media (max-width:820px){.an-row>div,.an-row>ul{min-width:0}.an-cell .an-py{padding-right:8px}.an-cell .copy{position:static;margin-top:2px}.an-grid{grid-template-columns:1fr}.an-grid small{min-height:0}.an-row{grid-template-columns:1fr;gap:0}.an-step{grid-template-columns:26px 1fr;gap:8px}.an-note2{margin-left:34px}}
 .rule h3{margin:0 0 8px;font-size:18.5px}
 .rule h3 .rl{float:right;font-size:13.5px;font-weight:400;margin:4px 0 0 10px}
 .rule p{margin:6px 0}
@@ -211,7 +217,35 @@ nav.main a[class]::before{content:"";display:inline-block;width:7px;height:7px;b
 .ans.yes{background:var(--ok-soft);border-color:#bfe0c2}
 .arrow{color:var(--accent);font-weight:700;font-size:14px;padding:4px 0 4px 18px}
 @media (max-width:820px){.needs{grid-template-columns:1fr}.rung{grid-template-columns:1fr}}
+
+/* dark mode: same layout, dark surfaces; follows the system unless switched in the header */
+.theme{all:unset;cursor:pointer;font-size:13px;padding:4px 9px;border:1px solid var(--line);border-radius:8px;color:var(--muted);white-space:nowrap;margin-left:auto}
+.theme:hover{border-color:var(--accent);color:var(--accent)}
+html[data-theme=dark]{color-scheme:dark;
+  --bg:#14171c; --card:#1c2027; --ink:#e3e7ec; --muted:#a0abb7; --line:#313843;
+  --accent:#72b6d8; --accent-soft:#1f3442; --chg:#4a3f12; --chg-edge:#c9a227;
+  --ok:#72c476; --ok-soft:#1b3121; --no:#f08a80; --no-soft:#3a201e; --warn-soft:#342b14; --code-bg:#161a20}
+html[data-theme=dark] header.top{background:#1a1e24;box-shadow:0 1px 6px rgba(0,0,0,.4)}
+html[data-theme=dark] :is(.copy,.opt,table,.need,.an-seg,.an-step,.fold,.rung .q,.rung .ans,.chips a.all){background:var(--card)}
+html[data-theme=dark] .an-code{background:var(--code-bg)}
+html[data-theme=dark] .an-outp{background:#15211c}
+html[data-theme=dark] th{background:#232932}
+html[data-theme=dark] .tb.unk{background:#2a3038}
+html[data-theme=dark] .an-n.zero{background:#5d6773}
+html[data-theme=dark] pre .cm{color:#8d97a5}
+html[data-theme=dark] pre .st{color:#86d19a}
+html[data-theme=dark] :is(pre .l.chg .cm,.tb.mid,.an-w){color:#e3c25a}
+html[data-theme=dark] .rid.k{background:#b8902a}
+html[data-theme=dark] .ans.no{border-color:#6b3430} html[data-theme=dark] .ans.mid{border-color:#6b5a24} html[data-theme=dark] .ans.yes{border-color:#2f5a35}
+html[data-theme=dark] :is(.rid,.an-n,.num,.zlabel span,.go a,.an-btn,.chips a:hover,.chips a.k,.copy.done){color:#101418}
+html[data-theme=dark] .z-find{--accent:#72b6d8;--accent-soft:#1f3442;--zone:#161d23}
+html[data-theme=dark] .z-know{--accent:#ab9de0;--accent-soft:#2b2642;--zone:#1a1824}
+html[data-theme=dark] .z-tool{--accent:#64c6a5;--accent-soft:#1a3329;--zone:#151e1b}
+html[data-theme=dark] .z-ans{--accent:#dcad40;--accent-soft:#3a2f14;--zone:#1f1b12}
+html[data-theme=dark] .z-help{--accent:#a7b1bd;--accent-soft:#2a2f36;--zone:#181b1f}
+html[data-theme=dark] mark{color:var(--ink)}
 </style>
+<script>(function(){var t=null;try{t=localStorage.getItem('kb-theme')}catch(e){}if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t})()</script>
 </head>
 <body>
 <header class="top">
@@ -220,6 +254,7 @@ nav.main a[class]::before{content:"";display:inline-block;width:7px;height:7px;b
     <nav class="main">
       <a class="z-find" href="#aufgaben">Aufgaben</a><a class="z-know" href="#begriffe">Begriffe</a><a class="z-know" href="#typen">Typen</a><a class="z-tool" href="#guide">Wegweiser</a><a class="z-tool" href="#rezepte">Werkzeugkasten</a><a class="z-ans" href="#deutung">Antwort</a><a class="z-help" href="#fehler">Fehler</a><a class="z-help" href="#suche">Suchen</a>
     </nav>
+    <button type="button" id="theme" class="theme" aria-label="Hell oder dunkel umschalten">◐ Dunkel</button>
   </div>
   <div class="chips">
     <a href="#K1" class="k">K1 Diagramme einer Spalte</a><a href="#K2" class="k">K2 Lagemaße</a><a href="#aufgaben" class="all">Alle Aufgabentypen</a>
@@ -879,7 +914,7 @@ fig.show()</code></pre></div>
 
 <div class="zone z-ans"><div class="zlabel"><span>4</span>Antwort schreiben</div>
 <h2 id="deutung">Deutung <small>der Satz unter deinem Ergebnis</small></h2>
-<div class="tip"><b>Worum es geht:</b> Eine Zahl allein bringt wenig Punkte. Erst der Satz darunter zeigt, dass du verstehst, was sie bedeutet. Die fünf Regeln hier gelten für jede Aufgabe. Die Beispielsätze sind auf Englisch, weil die Übungsunterlagen des Dozenten englisch sind. Eine feste Regel zur Antwortsprache steht in deinen Unterlagen nicht.</div>
+<div class="tip"><b>Worum es geht:</b> Eine Zahl allein bringt wenig Punkte. Erst der Satz darunter zeigt, dass du verstehst, was sie bedeutet. Die sechs Regeln hier gelten für jede Aufgabe. Die Beispielsätze sind auf Englisch, weil die Übungsunterlagen des Dozenten englisch sind. Eine feste Regel zur Antwortsprache steht in deinen Unterlagen nicht.</div>
 
 <div class="card rule"><h3><span class="num">1</span>Zahl, Einheit und Bezug zur Frage</h3>
   <p>Jede Antwort hat drei Teile: die <b>Zahl</b>, ihre <b>Einheit</b> (g, s, cm, %) und einen Halbsatz, <b>was das für die Frage heißt</b>. Wer nur den Python-Output abschreibt, zeigt nicht, dass er ihn verstanden hat.</p>
@@ -895,13 +930,21 @@ fig.show()</code></pre></div>
   <div class="box say"><b class="t">So schreibst du es</b><ul><li><q>p = 0.003 &lt; α = 0.05, so we reject H0: the mean differs significantly from 7.5 g.</q></li><li><q>p = 0.21 ≥ 0.05, so we cannot reject H0: there is no significant difference.</q></li></ul></div>
 </div>
 
-<div class="card rule"><h3><span class="num">3</span>Signifikant heißt nicht wichtig</h3>
+<div class="card rule" id="deutung-sig"><h3><span class="num">3</span>„significance“ hat zwei Bedeutungen <a class="rl" href="#R3">R3</a></h3>
+  <p>Im Englischen heißt <b>significance</b> zweierlei. <b>Statistisch signifikant</b> ist nur gemeint, wenn die Aufgabe einen <b>Test</b> verlangt. Sonst heißt "interpret its significance" einfach: <b>Was bedeutet die Zahl?</b> Dann gibt es keinen Test und keinen p-Wert.</p>
+  <ul class="pv"><li><b>Test gemeint</b>, wenn in der Aufgabe steht: hypothesis, H0, α oder significance level, p-value, "significantly different", "test". Dann Regel 2.</li>
+  <li><b>Bedeutung gemeint</b>, wenn nichts davon dasteht, etwa nach einer Kennzahl: "Determine the standard deviation and interpret its significance". Dann drei Teile: was die Zahl sagt, ob sie groß oder klein ist (im Vergleich zum Mittelwert, also der CV), was das für die Frage heißt.</li></ul>
+  <div class="box warn"><b class="t">Am Thema vorbei</b><q>p = 0.000 &lt; 0.05, the standard deviation is significant.</q></div>
+  <div class="box say"><b class="t">So ist es gut</b><q>The standard deviation is about 0.034 g: a coin deviates on average by about 0.034 g from the mean weight of 7.521 g. Relative to the mean this is very small (CV ≈ 0.46 %), so the coins have a very consistent weight, as quality control requires.</q></div>
+</div>
+
+<div class="card rule"><h3><span class="num">4</span>Signifikant heißt nicht wichtig</h3>
   <p>"Signifikant" sagt in der Statistik nur: der Unterschied ist <b>vermutlich echt und nicht Zufall</b>. Es sagt nichts darüber, <b>wie groß</b> er ist. Mit sehr vielen Daten (großes n) wird schon ein winziger Unterschied signifikant, der im Alltag keine Rolle spielt.</p>
   <p>Darum nach dem p-Wert immer auch die <b>Größe des Unterschieds</b> nennen und kurz sagen, ob sie praktisch etwas ausmacht.</p>
   <div class="box say"><b class="t">So schreibst du es</b><q>With n = 2000, even a tiny difference of 0.02 g becomes significant. Significant does not mean practically important.</q></div>
 </div>
 
-<div class="card rule"><h3><span class="num">4</span>Mittelwert und Median vergleichen <a class="rl" href="#R2">R2</a></h3>
+<div class="card rule"><h3><span class="num">5</span>Mittelwert und Median vergleichen <a class="rl" href="#R2">R2</a></h3>
   <p>Ein paar sehr große Werte ziehen den <b>Mittelwert</b> nach oben, der <b>Median</b> bleibt fast gleich. Bild dazu: Zehn Leute in einem Raum, einer davon Millionär. Das Durchschnittseinkommen schießt hoch, das mittlere Einkommen nicht. Der Abstand der beiden zeigt also, ob die Verteilung schief ist:</p>
   <ul class="pv"><li><b>Mittelwert deutlich über Median</b> → rechtsschief: die meisten Werte sind klein, wenige sehr groß (langer Ausläufer nach rechts)</li>
   <li><b>Mittelwert deutlich unter Median</b> → linksschief: wenige sehr kleine Werte</li>
@@ -909,7 +952,7 @@ fig.show()</code></pre></div>
   <div class="box say"><b class="t">So schreibst du es</b><q>The mean (193.4) is higher than the median (148.5), so the distribution is right-skewed. The median is more robust against the few very large values.</q></div>
 </div>
 
-<div class="card rule"><h3><span class="num">5</span>Korrelation, und warum sie keine Ursache beweist <a class="rl" href="#R7">R7</a></h3>
+<div class="card rule"><h3><span class="num">6</span>Korrelation, und warum sie keine Ursache beweist <a class="rl" href="#R7">R7</a></h3>
   <p>Die <b>Korrelation r</b> misst, wie stark zwei Spalten <b>gemeinsam steigen oder fallen</b>. Sie liegt immer zwischen −1 und +1.</p>
   <ul class="pv"><li><b>Vorzeichen = Richtung.</b> Plus: je mehr A, desto mehr B (schwerere Autos haben mehr PS). Minus: je mehr A, desto weniger B (schwerere Autos fahren weniger Meilen pro Gallone).</li>
   <li><b>Betrag = Stärke.</b> Nahe 0: kein Zusammenhang. Faustregel nach Cohen, wie auf code-campus: ab 0,1 schwach, ab 0,3 mittel, ab 0,5 stark.</li></ul>
@@ -1045,6 +1088,18 @@ box.addEventListener('click', e => {
 });
 render();
 
+// ---------- light / dark ----------
+(() => {
+  const b = document.getElementById('theme'), root = document.documentElement;
+  const label = () => { b.textContent = root.dataset.theme === 'dark' ? '◑ Hell' : '◐ Dunkel'; };
+  b.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('kb-theme', root.dataset.theme); } catch (e) {}
+    label();
+  });
+  label();
+})();
+
 // ---------- code: highlight + copy ----------
 function hl(line) {
   let q = null, i = 0;
@@ -1140,7 +1195,8 @@ function parseData(txt) {
     const counts = new Map(); present.forEach(v => counts.set(v, (counts.get(v) || 0) + 1));
     let uniq = [...counts.keys()];
     uniq.sort(numeric ? (a, b) => parseFloat(a.replace(',', '.')) - parseFloat(b.replace(',', '.')) : (a, b) => counts.get(b) - counts.get(a));
-    return {name, n: vals.length, missing: vals.length - present.length, numeric,
+    const num = vals.map(v => { const t = comma ? v.replace(',', '.') : v; return MISSING.has(v.toLowerCase()) || !/^-?\d+(\.\d+)?(e-?\d+)?$/i.test(t) ? NaN : Number(t); });
+    return {name, n: vals.length, missing: vals.length - present.length, numeric, raw: vals, num,
             ints: numeric && nums.every(Number.isInteger), u: counts.size, uniq,
             min: numeric ? nums.reduce((a, b) => Math.min(a, b)) : null, max: numeric ? nums.reduce((a, b) => Math.max(a, b)) : null};
   });
@@ -1320,7 +1376,7 @@ function taskFacts(txt, T) {
   else if ((m = flat.match(/fetch_ucirepo\(\s*id\s*=\s*(\d+)/))) F.data = 'UCI Nr. ' + m[1] + ((m = flat.match(/archive\.ics\.uci\.edu\/dataset\/\d+\/([\w+\-]+)/)) ? ' (' + m[1].replace(/\+/g, ' ') + ')' : '');
   else if ((m = flat.match(/get_dataset\(\s*(\d+)/))) F.data = 'OpenML Nr. ' + m[1];
   else if ((m = flat.match(/read_csv\(\s*['"]([^'"]+)['"]/))) F.data = m[1].split('/').pop();
-  if ((m = flat.match(/\bunit:\s*([A-Za-zäöü°%€$]+)/i) || flat.match(/\bmeasured in ([A-Za-zäöü°%€$]+)/i) || flat.match(/\bin (grams|kilograms|euros?|cents?|seconds|minutes|hours|cm|mm|kg)\b/i)))
+  if ((m = flat.match(/\bunit:\s*([A-Za-zäöü°%€$]+)/i) || flat.match(/\bmeasured in ([A-Za-zäöü°%€$]+)/i) || flat.match(/\bin (grams|kilograms|euros?|cents?|seconds|minutes|hours|cm|mm|kg)\b/i) || flat.match(/\d\s?(g|kg|mg|cm|mm|km|€)(?![\w])/)))
     F.unit = UNITS[m[1].toLowerCase()] || m[1];
   if ((m = flat.match(/(?:α|𝛼|alpha)\s*=?\s*(\d+(?:[.,]\d+)?)\s*%/i))) F.alpha = m[1] + ' %';
   else if ((m = flat.match(/significance level (?:of )?(0[.,]\d+)/i))) F.alpha = m[1];
@@ -1374,22 +1430,26 @@ const ACT = [
   ['pie', /\bpie\b|torte/i, {tun: 'Tortendiagramm', code: "px.pie(data, names=col, title='…')", res: 'Diagramm mit Titel', href: '#R4', plot: 1}],
   ['hist', /histogram|histrogram|bar chart|frequenc|häufigkeit|balken/i, {tun: 'Häufigkeiten als Diagramm', code: "px.histogram(data, x=col, title='…')", res: 'Diagramm mit Titel und Achsen', href: '#R4', plot: 1}],
   ['line', /line chart|add_[hv]line|horizontal line|vertical line/i, {tun: 'Linie oder Hilfslinie einzeichnen', code: 'fig.add_hline(y=WERT)   # add_vline(x=WERT)', res: 'Diagramm mit Titel und Achsen', href: '#R9', plot: 1}],
+  ['meaning', /(interpret|explain|discuss|describe|deute|erkläre)\w*\b[^.]{0,60}\b(significance|meaning|relevance|bedeutung)\b|what does (this|it|the \w+) mean/i, {res: 'MEANING', href: '#deutung-sig'}],
   ['interp', /interpret|explain|describe|compare|how does|what does|significance|matching\?|connection|deute|begründe|vergleiche/i, {res: 'Satz: Zahl, Einheit, Bezug zur Frage', href: '#deutung'}],
 ];
 const SUPPRESS = {test1: ['mean', 'std', 'var'], t2: ['mean', 'std', 'var'], anova: ['t2', 'mean', 'var'], ftest: ['var'], cond: ['cross'], hist2d: ['hist'],
   pdf: ['mean', 'std', 'prob'], pdfplot: ['mean', 'std', 'prob', 'pdf'], sampdist: ['sample', 'mean', 'std', 'prob'], central: ['mean', 'median', 'mode'],
-  hypchar: ['hyp', 't2', 'test1', 'anova', 'ftest'], odds: ['prob'], expval: ['mean', 'prob'], overview: ['research']};
+  hypchar: ['hyp', 't2', 'test1', 'anova', 'ftest'], meaning: ['interp'], odds: ['prob'], expval: ['mean', 'prob'], overview: ['research']};
+const CELLKEYS = new Set(['overview', 'mean', 'median', 'mode', 'quart', 'range', 'iqr', 'var', 'std', 'cv', 'disp', 'central', 'test1', 't2', 'ftest', 'anova',
+  'cov', 'corr', 'scatter', 'reg', 'cross', 'cond', 'hist2d', 'box', 'hist', 'pie']);
 const PLOTVERB = /(^|[^a-z])(plot|create|draw|generate|visuali[sz]e|show|display|chart|zeichne|erstelle|darstell)/i;
 
-function stepActions(text) {
+function stepActions(text, testBefore) {
   text = text.replace(/\b(from |in )?the (section|chapter|page) [^.,;\n]*/gi, '');
   const keys = new Set(ACT.filter(([k, re]) => re.test(text)).map(a => a[0]));
+  if (keys.has('meaning') && (testBefore || TESTCTX.test(text))) keys.delete('meaning');   // after a test, significance is the statistical one
   if (!PLOTVERB.test(text)) ACT.forEach(a => { if (a[2].plot) keys.delete(a[0]); });
   Object.entries(SUPPRESS).forEach(([k, off]) => { if (keys.has(k)) off.forEach(o => keys.delete(o)); });
   return ACT.filter(a => keys.has(a[0])).map(([k, , d]) => ({k, ...d}));
 }
 
-const STOP = new Set(['the', 'a', 'an', 'of', 'for', 'following', 'combinations', 'combination', 'and', 'or', 'types', 'type', 'in', 'to', 'with', 'is', 'that', 'this', 'each', 'all']);
+const STOP = new Set(['the', 'a', 'an', 'of', 'for', 'following', 'combinations', 'combination', 'and', 'or', 'types', 'type', 'in', 'to', 'with', 'is', 'that', 'this', 'each', 'all', 'corresponding', 'respective', 'same', 'given', 'other', 'two', 'both', 'numeric', 'numerical', 'nominal', 'ordinal', 'metric', 'categorical', 'appropriate', 'selected', 'chosen', 'target', 'new']);
 function stepColumns(text, known) {
   const found = [];
   known.forEach(n => { if (word(n).test(text) && !found.some(f => f.toLowerCase() === n.toLowerCase())) found.push(n); });
@@ -1409,11 +1469,258 @@ const recLabel = h => {
   return h.slice(1) + (h3 ? ' ' + h3.textContent.split(/[:,]/)[0].trim() : '');
 };
 
+// --- statistics in the browser, same definitions as pandas/scipy: ddof=1, linear quantiles, average ranks ---
+const ST = {
+  mean: a => a.reduce((s, v) => s + v, 0) / a.length,
+  var: (a, dd) => { const m = ST.mean(a); return a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - dd); },
+  q: (a, p) => { const s = [...a].sort((x, y) => x - y), h = (s.length - 1) * p, lo = Math.floor(h); return lo + 1 < s.length ? s[lo] + (h - lo) * (s[lo + 1] - s[lo]) : s[lo]; },
+  min: a => a.reduce((x, y) => Math.min(x, y)), max: a => a.reduce((x, y) => Math.max(x, y)),
+  mode: a => { const c = new Map(); a.forEach(v => c.set(v, (c.get(v) || 0) + 1)); let mx = 0; c.forEach(v => { if (v > mx) mx = v; }); return [...c.keys()].filter(k => c.get(k) === mx).sort((x, y) => x < y ? -1 : x > y ? 1 : 0); },
+  cov: (a, b) => { const ma = ST.mean(a), mb = ST.mean(b); return a.reduce((s, v, i) => s + (v - ma) * (b[i] - mb), 0) / (a.length - 1); },
+  corr: (a, b) => ST.cov(a, b) / Math.sqrt(ST.var(a, 1) * ST.var(b, 1)),
+  rank: a => { const o = a.map((v, i) => [v, i]).sort((x, y) => x[0] - y[0]), r = new Array(a.length);
+    for (let i = 0; i < o.length;) { let j = i; while (j + 1 < o.length && o[j + 1][0] === o[i][0]) j++; for (let k = i; k <= j; k++) r[o[k][1]] = (i + j) / 2 + 1; i = j + 1; } return r; },
+  lgam: x => { const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+    let y = x, t = x + 5.5, s = 1.000000000190015; t -= (x + 0.5) * Math.log(t); c.forEach(v => { s += v / ++y; }); return -t + Math.log(2.5066282746310005 * s / x); },
+  betacf: (x, a, b) => {
+    const T = 1e-300, fix = v => Math.abs(v) < T ? T : v;
+    let c = 1, d = 1 / fix(1 - (a + b) * x / (a + 1)), h = d;
+    for (let m = 1; m <= 500; m++) {
+      const m2 = 2 * m;
+      let aa = m * (b - m) * x / ((a - 1 + m2) * (a + m2));
+      d = 1 / fix(1 + aa * d); c = fix(1 + aa / c); h *= d * c;
+      aa = -(a + m) * (a + b + m) * x / ((a + m2) * (a + 1 + m2));
+      d = 1 / fix(1 + aa * d); c = fix(1 + aa / c); const del = d * c; h *= del;
+      if (Math.abs(del - 1) < 1e-15) break;
+    }
+    return h;
+  },
+  ibeta: (x, a, b) => {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    const bt = Math.exp(ST.lgam(a + b) - ST.lgam(a) - ST.lgam(b) + a * Math.log(x) + b * Math.log(1 - x));
+    return x < (a + 1) / (a + b + 2) ? bt * ST.betacf(x, a, b) / a : 1 - bt * ST.betacf(1 - x, b, a) / b;
+  },
+  tp: (t, df) => ST.ibeta(df / (df + t * t), df / 2, 0.5),           // two-sided p of a t value
+  fsf: (F, d1, d2) => ST.ibeta(d2 / (d2 + d1 * F), d2 / 2, d1 / 2),   // P(F > value)
+};
+const fnum = v => typeof v !== 'number' ? String(v) : !isFinite(v) ? String(v) : v !== 0 && (Math.abs(v) < 1e-4 || Math.abs(v) >= 1e9) ? v.toExponential(4).replace(/\.?0+e/, 'e') : String(Number(v.toPrecision(6)));
+const r4 = v => typeof v !== 'number' || !isFinite(v) ? '…' : v !== 0 && Math.abs(v) < 1e-3 ? v.toExponential(2) : Math.abs(v) >= 1000 ? String(Math.round(v)) : String(Number(v.toPrecision(4)));
+const pfmt = p => p < 0.001 ? 'p < 0.001' : 'p = ' + r4(p);
+const pcmp = (p, a) => p < 0.001 && p < a ? `p < 0.001, so p < α = ${a}` : `${pfmt(p)} ${p < a ? '<' : '≥'} α = ${a}`;
+const cvf = v => v < 10 ? Number(v.toPrecision(2)) : Number(v.toFixed(1));
+const plist = a => '[' + a.map(fnum).join(', ') + ']';
+const pyq = (v, prof) => prof && prof.numeric ? String(v) : `'${String(v).replace(/'/g, "\\'")}'`;
+const strength = r => { const a = Math.abs(r); return a < 0.1 ? 'no relevant' : a < 0.3 ? 'a weak' : a < 0.5 ? 'a moderate' : 'a strong'; };
+const cvWord = cv => cv < 1 ? 'very small' : cv < 10 ? 'small' : cv < 30 ? 'moderate' : 'large';
+const TESTCTX = /significance level|significant(ly)?\s+(different|differ)|hypothes|\bα\b|𝛼|\balpha\b|p-?value|\bH0\b|\btest\b/i;
+const NEEDS = {plot: ['box', 'hist', 'pie', 'hist2d', 'scatter'], stats: ['test1', 't2', 'ftest', 'anova']};
+
+// one complete code cell per step, plus (with data) the numbers and filled sentences
+function buildCell(keys, scol, X) {
+  const L = [], O = [], S = [], has = k => keys.has(k), u = X.unit ? ' ' + X.unit : '';
+  const prof = n => n && X.P(n);
+  const nums = n => { const p = prof(n); return p && p.numeric ? p.num.filter(v => !isNaN(v)) : null; };
+  const pairs = (a, b) => { const pa = prof(a), pb = prof(b); if (!pa || !pb || !pa.numeric || !pb.numeric) return null;
+    const x = [], y = []; pa.num.forEach((v, i) => { const w = pb.num[i]; if (!isNaN(v) && !isNaN(w)) { x.push(v); y.push(w); } }); return x.length > 2 ? [x, y] : null; };
+  const nm = n => n ? `'${n}'` : "'…'";
+  const low = n => n ? n.toLowerCase() : 'values';
+  const alphaV = X.alpha ? (/%/.test(X.alpha) ? parseFloat(X.alpha.replace(',', '.')) / 100 : parseFloat(X.alpha.replace(',', '.'))) : 0.05;
+  const alphaLine = () => { if (!L.some(l => l.startsWith('alpha ='))) L.push('alpha = ' + alphaV + (X.alpha ? '' : '  # <- α aus der Aufgabe')); };
+  const blank = () => { if (L.length && L[L.length - 1] !== '') L.push(''); };
+  const xLine = c => { const l = `x = data[${nm(c)}].dropna()` + (c ? '' : '  # <- Spalte einsetzen'); if (!L.includes(l)) L.push(l); };
+  const c1 = scol[0], c2 = scol[1];
+  if (has('overview')) L.push('print(data.shape)', 'print(data.dtypes)', 'print(data.describe())');
+
+  // one column: location and spread
+  let want = new Set([...keys].filter(k => ['mean', 'median', 'mode', 'quart', 'range', 'iqr', 'var', 'std', 'cv'].includes(k)));
+  if (has('disp')) ['range', 'iqr', 'var', 'std', 'cv'].forEach(k => want.add(k));
+  if (has('central')) ['mode', 'median', 'mean'].forEach(k => want.add(k));
+  if (has('meaning') && (want.has('std') || want.has('var'))) ['mean', 'cv'].forEach(k => want.add(k));
+  if ((want.has('std') || want.has('cv')) && has('interp')) want.add('mean');
+  const p1 = prof(c1);
+  if (want.size && p1 && !p1.numeric) {
+    blank();
+    L.push(`print('Mode:', data[${nm(c1)}].mode().tolist())  # Text: nur der Modus`, `print(data[${nm(c1)}].value_counts().head())`);
+    const md = ST.mode(p1.raw.filter(v => v !== '' && !MISSING.has(v.toLowerCase())));
+    O.push('Mode: [' + md.map(v => `'${v}'`).join(', ') + ']');
+    S.push(`The most frequent ${low(c1)} is ${md.join(' / ')}.`);
+  } else if (want.size) {
+    blank(); xLine(c1);
+    const dd = X.popul ? 0 : 1, tag = X.popul ? '  # population' : '  # sample';
+    const order = ['mode', 'median', 'mean', 'quart', 'range', 'iqr', 'var', 'std', 'cv'].filter(k => want.has(k));
+    const base = {mode: 'Mode', median: 'Median', mean: 'Mean', quart: 'Quartiles', range: 'Range', iqr: 'IQR', var: 'Variance', std: 'Std', cv: 'CV in %'};
+    const lab = k => base[k] + (X.unit && ['median', 'mean', 'quart', 'range', 'iqr', 'std'].includes(k) ? ' in ' + X.unit : X.unit && k === 'var' ? ' in ' + X.unit + '²' : '');
+    const w = Math.max(...order.map(k => lab(k).length));
+    const expr = {mode: 'x.mode().tolist()', median: 'x.median()', mean: 'x.mean()', quart: 'x.quantile([0.25, 0.5, 0.75]).tolist()', range: 'x.max() - x.min()',
+      iqr: 'q3 - q1', var: `x.var(ddof=${dd})`, std: `x.std(ddof=${dd})`, cv: `x.std(ddof=${dd}) / x.mean() * 100`};
+    if (want.has('iqr')) L.push('q1, q3 = x.quantile([0.25, 0.75])');
+    const lines = order.map(k => [`print('${lab(k).padEnd(w)} :', ${expr[k]})`, ['var', 'std'].includes(k) ? tag : '']);
+    const lw = Math.max(...lines.filter(l => l[1]).map(l => l[0].length), 0);
+    lines.forEach(([c, t]) => L.push(t ? c.padEnd(lw) + t : c));
+    const a = nums(c1);
+    if (a && a.length > 1) {
+      const m = ST.mean(a), sd = Math.sqrt(ST.var(a, dd)), q1 = ST.q(a, 0.25), q2 = ST.q(a, 0.5), q3 = ST.q(a, 0.75), mn = ST.min(a), mx = ST.max(a), cv = sd / m * 100;
+      const val = {mode: plist(ST.mode(a)), median: fnum(q2), mean: fnum(m), quart: plist([q1, q2, q3]), range: fnum(mx - mn), iqr: fnum(q3 - q1), var: fnum(ST.var(a, dd)), std: fnum(sd), cv: fnum(cv)};
+      order.forEach(k => O.push(`${lab(k).padEnd(w)} : ${val[k]}`));
+      const say = {
+        mode: `The most frequent ${low(c1)} is ${ST.mode(a).map(r4).join(' / ')}${u}.`,
+        median: `Half of the ${low(c1)} values are at most ${r4(q2)}${u}, the other half at least ${r4(q2)}${u}.`,
+        mean: `The average ${low(c1)} is about ${r4(m)}${u}.`,
+        quart: `A quarter of the values lie below ${r4(q1)}${u}, three quarters below ${r4(q3)}${u}.`,
+        range: `The values span ${r4(mx - mn)}${u}, from ${r4(mn)}${u} to ${r4(mx)}${u}.`,
+        iqr: `The middle 50 % of the values lie within ${r4(q3 - q1)}${u}, between ${r4(q1)}${u} and ${r4(q3)}${u}.`,
+        var: `The variance is ${r4(ST.var(a, dd))}${X.unit ? ' ' + X.unit + '²' : ''}; because its unit is squared, the standard deviation is used to interpret the spread.`,
+        std: `The ${low(c1)} values deviate on average by about ${r4(sd)}${u} from the mean of ${r4(m)}${u}.`,
+        cv: `Relative to the mean, this spread is ${cvWord(cv)} (CV ≈ ${cvf(cv)} %).`,
+      };
+      order.filter(k => !(k === 'mean' && want.has('std'))).forEach(k => S.push(say[k]));
+      if (has('meaning')) S.push(`So the ${low(c1)} is ${cv < 10 ? 'very consistent' : cv < 30 ? 'moderately spread' : 'widely spread'}, which means for the question: … <small>(letzten Teil selbst ergänzen)</small>`);
+    } else if (want.has('std')) S.push(`The ${low(c1)} values deviate on average by about …${u} from the mean of …${u}.`);
+  }
+
+  // one-sample t-test, once per value from the task
+  if (has('test1')) {
+    blank(); xLine(c1); alphaLine();
+    const mus = X.mus.length ? X.mus : [null], a = nums(c1);
+    mus.forEach(mu => {
+      L.push(`res = stats.ttest_1samp(x, popmean=${mu ?? '…'})  # two-sided${mu === null ? ', <- Wert einsetzen' : ''}`);
+      L.push(`print(${mus.length > 1 ? `'mu0 = ${mu}: ', ` : ''}'t =', res.statistic, ' p =', res.pvalue)`);
+      L.push("print('reject H0' if res.pvalue < alpha else 'cannot reject H0')");
+      if (a && a.length > 1 && mu !== null) {
+        const n = a.length, m = ST.mean(a), t = (m - mu) / (Math.sqrt(ST.var(a, 1)) / Math.sqrt(n)), p = ST.tp(t, n - 1), rej = p < alphaV;
+        O.push(`${mus.length > 1 ? 'mu0 = ' + mu + ':  ' : ''}t = ${fnum(t)}  p = ${fnum(p)}`, rej ? 'reject H0' : 'cannot reject H0');
+        S.push(`${pcmp(p, alphaV)}: H0 (μ = ${mu}${u}) ${rej ? 'is rejected' : 'cannot be rejected'}. The mean ${low(c1)} ${rej ? 'differs significantly from' : 'does not differ significantly from'} ${mu}${u}.`);
+      } else S.push(`p = … ${'<'} or ≥ α = ${alphaV}: H0 (μ = ${mu ?? '…'}${u}) is rejected / cannot be rejected.`);
+    });
+  }
+
+  // two groups (F-test, then Student or Welch) and ANOVA
+  const isNum = n => { const p = prof(n); return p ? p.numeric && p.u > 10 : false; };
+  const valCol = scol.find(isNum) || X.valFallback() || scol.find(n => !prof(n)) || c1;
+  const grpCol = (X.isin && X.isin[0]) || scol.find(n => n !== valCol && prof(n) && (!prof(n).numeric || prof(n).u <= 10)) || X.grp(valCol) || scol.find(n => n !== valCol && !prof(n));
+  const pg = prof(grpCol), gv = pg ? X.groupVals(pg) : [];
+  if (has('t2') && !X.isin && ((pg && pg.u > 2 && gv.length < 2) || (!pg && /\bdifferent [\w.\-]+ groups\b/i.test(X.text)))) { keys.delete('t2'); keys.add('anova'); }
+  if (has('t2') || has('ftest')) {
+    blank();
+    const pv = prof(valCol);
+    let A = null, B = null, la = gv[0], lb = gv[1];
+    if (X.isin) {
+      const [g, vs] = X.isin;
+      L.push(`m = data[${nm(g)}].isin([${vs.map(v => pyq(v, pg)).join(', ')}])  # <- Gruppe 1`, `a = data[m][${nm(valCol)}].dropna()   # ${vs.join(' oder ')}`, `b = data[~m][${nm(valCol)}].dropna()  # alle anderen`);
+      if (pg && pv && pv.numeric) { A = pv.num.filter((v, i) => !isNaN(v) && vs.includes(pg.raw[i])); B = pv.num.filter((v, i) => !isNaN(v) && !vs.includes(pg.raw[i])); }
+      la = vs.join(' or '); lb = 'the others';
+    } else {
+      L.push(`val, grp = ${nm(valCol)}, ${nm(grpCol)}  # <- Wert, Gruppe`);
+      L.push(`a = data[data[grp] == ${la !== undefined ? pyq(la, pg) : "'…'"}][val].dropna()  # <- Gruppe 1`);
+      L.push(`b = data[data[grp] == ${lb !== undefined ? pyq(lb, pg) : "'…'"}][val].dropna()  # <- Gruppe 2`);
+      if (pg && pv && pv.numeric && la !== undefined && lb !== undefined) { const pick = g => pv.num.filter((v, i) => !isNaN(v) && pg.raw[i] === String(g)); A = pick(la); B = pick(lb); }
+    }
+    alphaLine();
+    L.push('# 1) F-Test: Varianzen gleich?', 'F = a.var(ddof=1) / b.var(ddof=1)', 'd1, d2 = len(a) - 1, len(b) - 1',
+      'p_f = 2 * min(stats.f.cdf(F, d1, d2), stats.f.sf(F, d1, d2))', 'equal = p_f >= alpha', "print('F =', F, ' p =', p_f, ' equal var:', equal)");
+    if (has('t2')) L.push('# 2) t-Test: Student wenn gleich, sonst Welch', 'res = stats.ttest_ind(a, b, equal_var=equal)',
+      "print('mean a =', a.mean(), ' mean b =', b.mean())", "print('t =', res.statistic, ' p =', res.pvalue)", "print('reject H0' if res.pvalue < alpha else 'cannot reject H0')");
+    if (A && B && A.length > 1 && B.length > 1) {
+      const va = ST.var(A, 1), vb = ST.var(B, 1), F = va / vb, d1 = A.length - 1, d2 = B.length - 1, sf = ST.fsf(F, d1, d2), pf = Math.min(1, 2 * Math.min(sf, 1 - sf)), equal = pf >= alphaV;
+      O.push(`F = ${fnum(F)}  p = ${fnum(pf)}  equal var: ${equal ? 'True' : 'False'}`);
+      S.push(`F-test: ${pcmp(pf, alphaV)}, so the variances ${equal ? 'can be treated as equal (Student t-test)' : 'differ (Welch t-test)'}.`);
+      if (has('t2')) {
+        const ma = ST.mean(A), mb = ST.mean(B), na = A.length, nb = B.length;
+        let t, df;
+        if (equal) { const sp = ((na - 1) * va + (nb - 1) * vb) / (na + nb - 2); t = (ma - mb) / Math.sqrt(sp * (1 / na + 1 / nb)); df = na + nb - 2; }
+        else { const se = va / na + vb / nb; t = (ma - mb) / Math.sqrt(se); df = se * se / ((va / na) ** 2 / (na - 1) + (vb / nb) ** 2 / (nb - 1)); }
+        const p = ST.tp(t, df), rej = p < alphaV;
+        O.push(`mean a = ${fnum(ma)}  mean b = ${fnum(mb)}`, `t = ${fnum(t)}  p = ${fnum(p)}`, rej ? 'reject H0' : 'cannot reject H0');
+        S.push(`${pcmp(p, alphaV)}: H0 (equal means) ${rej ? 'is rejected' : 'cannot be rejected'}. The mean ${low(valCol)} of ${la} (${r4(ma)}${u}) and ${lb} (${r4(mb)}${u}) ${rej ? 'differs significantly' : 'does not differ significantly'}.`);
+      }
+    } else if (has('t2')) S.push(`p = … < or ≥ α = ${alphaV}: H0 (equal means) is rejected / cannot be rejected. The means of the two groups differ significantly / do not differ significantly.`);
+  }
+  if (has('anova')) {
+    blank();
+    L.push(`val, grp = ${nm(valCol)}, ${nm(grpCol)}  # <- Wert, Gruppe`, 'd = data[[val, grp]].dropna()', 'groups = [g[val] for _, g in d.groupby(grp)]', '',
+      'print(d.groupby(grp)[val].mean())', 'F, p = stats.f_oneway(*groups)', "print('F =', F, ' p =', p)");
+    if (/manual|von hand|by hand/i.test(X.text)) L.push('', '# von Hand', 'k, N = len(groups), len(d)', 'grand = d[val].mean()', 'SSB = sum(len(g) * (g.mean() - grand)**2 for g in groups)',
+      'SSW = sum(((g - g.mean())**2).sum() for g in groups)', 'F = (SSB / (k - 1)) / (SSW / (N - k))', 'p = stats.f.sf(F, k - 1, N - k)', "print('SSB =', SSB, ' SSW =', SSW)", "print('F =', F, ' p =', p)");
+    const pv = prof(valCol);
+    if (pv && pg && pv.numeric) {
+      const G = new Map(); pv.num.forEach((v, i) => { const g = pg.raw[i]; if (!isNaN(v) && g !== '' && !MISSING.has(g.toLowerCase())) (G.get(g) || G.set(g, []).get(g)).push(v); });
+      const gs = [...G.values()].filter(g => g.length), all = gs.flat(), k = gs.length, N = all.length;
+      if (k > 1 && N > k) {
+        const grand = ST.mean(all), ssb = gs.reduce((s, g) => s + g.length * (ST.mean(g) - grand) ** 2, 0), ssw = gs.reduce((s, g) => { const m = ST.mean(g); return s + g.reduce((t, v) => t + (v - m) ** 2, 0); }, 0);
+        const F = (ssb / (k - 1)) / (ssw / (N - k)), p = ST.fsf(F, k - 1, N - k), rej = p < alphaV;
+        [...G.keys()].sort().forEach(g => O.push(`${g}: ${fnum(ST.mean(G.get(g)))}`));
+        if (/manual|von hand|by hand/i.test(X.text)) O.push(`SSB = ${fnum(ssb)}  SSW = ${fnum(ssw)}`);
+        O.push(`F = ${fnum(F)}  p = ${fnum(p)}`);
+        S.push(`${pcmp(p, alphaV)}: H0 (all group means equal) ${rej ? 'is rejected' : 'cannot be rejected'}. The mean ${low(valCol)} ${rej ? 'differs significantly between at least two' : 'does not differ significantly between the'} ${low(grpCol)} groups.`);
+      }
+    } else S.push(`p = … < or ≥ α = ${alphaV}: H0 (all group means equal) is rejected / cannot be rejected.`);
+  }
+
+  // two columns: covariance, correlation, scatter, regression
+  if (has('cov') || has('corr') || has('scatter')) {
+    blank();
+    L.push(`a, b = ${nm(c1)}, ${nm(c2)}  # <- zwei Spalten`, 'p = data[[a, b]].dropna()');
+    if (X.scale) L.push(`p[a] = p[a] * 100  # Euro in Cent`);
+    if (has('cov')) L.push("print('Covariance:', p[a].cov(p[b]))  # sample");
+    if (has('corr')) L.push("print('Pearson   :', p[a].corr(p[b]))", "print('Spearman  :', p[a].corr(p[b], method='spearman'))");
+    if (has('scatter')) L.push("fig = px.scatter(p, x=a, y=b, title=f'{b} vs. {a}')", 'fig.show()');
+    const xy = pairs(c1, c2);
+    if (xy && X.scale) xy[0] = xy[0].map(v => v * 100);
+    if (xy) {
+      const [x, y] = xy, cv = ST.cov(x, y), r = ST.corr(x, y), rs = ST.corr(ST.rank(x), ST.rank(y));
+      if (has('cov')) { O.push(`Covariance: ${fnum(cv)}`); S.push(`The covariance is ${r4(cv)}${X.scale ? ' (' + low(c1) + ' in cents)' : ''}: higher ${low(c1)} tends to go with ${cv >= 0 ? 'higher' : 'lower'} ${low(c2)}. Its size depends on the units, so it says nothing about how strong the relationship is.`); }
+      if (has('corr')) {
+        O.push(`Pearson   : ${fnum(r)}`, `Spearman  : ${fnum(rs)}`);
+        S.push(`Pearson r = ${r4(r)}: ${strength(r)} ${Math.abs(r) < 0.1 ? '' : r > 0 ? 'positive ' : 'negative '}linear relationship between ${low(c1)} and ${low(c2)}.`);
+        S.push(`Spearman ρ = ${r4(rs)}: ${strength(rs)} ${Math.abs(rs) < 0.1 ? '' : rs > 0 ? 'positive ' : 'negative '}monotonic relationship <small>(Spearman nur nennen, wenn ordinal dabei oder verlangt)</small>.`);
+      }
+    } else if (has('corr')) S.push(`Pearson r = …: a weak / moderate / strong positive / negative linear relationship between ${low(c1)} and ${low(c2)}.`);
+  }
+  if (has('reg')) {
+    blank();
+    L.push('from sklearn.linear_model import LinearRegression', `xc, yc = ${nm(c1)}, ${nm(c2)}  # <- x, y`, 'd = data[[xc, yc]].dropna()', '',
+      'model = LinearRegression().fit(d[[xc]], d[yc])', 'b0, b1 = model.intercept_, model.coef_[0]', 'r2 = model.score(d[[xc]], d[yc])',
+      "print(f'{yc} = {b0:.3f} + {b1:.3f} * {xc}')", "print(f'R2 = {r2:.3f}')");
+    if (/scatter|plot|line|draw|visuali/i.test(X.text)) L.push('', "fig = px.scatter(d, x=xc, y=yc, title=f'{yc} vs. {xc}')", 'xs = np.linspace(d[xc].min(), d[xc].max(), 100)',
+      "fig.add_scatter(x=xs, y=b0 + b1 * xs, mode='lines', name='Regression line')", 'fig.show()');
+    const xy = pairs(c1, c2);
+    if (xy) {
+      const [x, y] = xy, b1 = ST.cov(x, y) / ST.var(x, 1), b0 = ST.mean(y) - b1 * ST.mean(x), r2 = ST.corr(x, y) ** 2;
+      O.push(`${c2} = ${b0.toFixed(3)} + ${b1.toFixed(3)} * ${c1}`, `R2 = ${r2.toFixed(3)}`);
+      S.push(`${low(c2)} = ${r4(b0)} + ${r4(b1)} · ${low(c1)}: per 1 unit more ${low(c1)}, ${low(c2)} ${b1 >= 0 ? 'rises' : 'falls'} by about ${r4(Math.abs(b1))} on average. R² = ${r2.toFixed(2)}, so ${Math.round(r2 * 100)} % of the variance of ${low(c2)} is explained by ${low(c1)}.`);
+    }
+  }
+
+  // tables and charts
+  if (has('cross') || has('cond')) {
+    blank();
+    L.push(`r, c = ${nm(c1)}, ${nm(c2)}  # <- Zeile, Spalte`);
+    if (has('cross')) L.push('print(pd.crosstab(data[r], data[c], margins=True))');
+    if (has('cond')) L.push("ct = pd.crosstab(data[r], data[c], normalize='index') * 100  # jede Zeile = 100 %", 'print(ct)');
+  }
+  if (has('hist2d')) { blank(); L.push(`fig = px.density_heatmap(data, x=${nm(c1)}, y=${nm(c2)},`, `                         title='${c2 || '…'} by ${c1 || '…'}')`, 'fig.show()'); }
+  const one = (scol.length ? scol : [null]).slice(0, 6);
+  if (has('box')) one.forEach(c => { blank(); L.push(`fig = px.box(data, y=${nm(c)}, title='Boxplot of ${c || '…'}')`); if (X.unit) L.push(`fig.update_layout(yaxis_title='${c || '…'} in ${X.unit}')`); L.push('fig.show()'); });
+  if (has('hist')) one.forEach(c => {
+    blank(); const cat = prof(c) && !prof(c).numeric;
+    L.push(`fig = px.histogram(data, x=${nm(c)},`, `                   title='${cat ? 'Number per ' : 'Distribution of '}${c || '…'}')`,
+      `fig.update_layout(xaxis_title='${c || '…'}${X.unit && !cat ? ' in ' + X.unit : ''}',`, "                  yaxis_title='Absolute frequency')", 'fig.show()');
+  });
+  if (has('pie')) one.forEach(c => { blank(); L.push(`fig = px.pie(data, names=${nm(c)}, title='Share per ${c || '…'}')`, 'fig.show()'); });
+  while (L.length && L[L.length - 1] === '') L.pop();
+  return {code: L, out: O, say: S};
+}
+
 function renderTask(task, cols, dataGiven) {
   const T = parseTask(task), F = taskFacts(task, T), KW = keywordIndex();
   const known = [...cols.map(c => c.name), ...F.cols];
   const U = F.unit ? ` (${F.unit})` : '';
-  const allKeys = new Set();
+  const allKeys = new Set(), needs = new Set();
+  const P = nm => { const c = nm && cols.find(c => c.name.toLowerCase() === nm.toLowerCase()); return c && c.prof; };
+  const taskCols = stepColumns(task, known);
+  const explicit = [...task.matchAll(/\b(?:attribute|column|variable)\s+`?([A-Za-z_][\w.\-]*)/gi)].map(m => known.find(k => k.toLowerCase() === m[1].toLowerCase())).filter(Boolean);
+  const valsIn = (p, t) => p.uniq.map(v => { const m = v && new RegExp('(^|[^\\w])' + reEsc(v) + (v.length > 1 ? '(s|es)?' : '') + '(?![\\w])', v.length > 1 ? 'i' : '').exec(t); return m ? [v, m.index] : null; })
+    .filter(Boolean).sort((a, b) => a[1] - b[1]).map(x => x[0]);   // in the order the task names them
   let html = '<h4>Vorgehen, Schritt für Schritt</h4>';
   const facts = [F.data && 'Datensatz: <b>' + esc(F.data) + '</b>', F.unit && 'Einheit: <b>' + esc(F.unit) + '</b>', F.n && 'n = <b>' + esc(F.n) + '</b>',
     F.alpha && 'α = <b>' + esc(F.alpha) + '</b>', F.side && '<b>' + F.side + '</b>'].filter(Boolean);
@@ -1435,29 +1742,50 @@ function renderTask(task, cols, dataGiven) {
     } else if (/from before|von vorher/i.test(task)) items.push('Datensatz aus der vorigen Aufgabe weiterverwenden');
     else items.push('Datensatz laden: <a href="#R0">R0 Start-Zelle</a>');
     const realData = !T.code.length || /read_csv|read_excel|fetch_ucirepo|openml|arff|DataFrame/.test(T.code.join(' '));
+    if (T.code.length) items.push('<!--IMP-->');
     if (realData) items.push(`<code class="i">${F.df}.head()</code> anschauen, Typ jeder Spalte klären (<a href="#R1">R1</a>, <a href="#typen">Typen</a>)`);
     else items[0] = items[0].replace('Ladezelle aus der Aufgabe kopieren und ausführen', 'Code aus der Aufgabe übernehmen');
     html += `<div class="an-step"><div class="an-n zero">0</div><div><p class="an-ins">${realData ? 'Daten laden' : 'Vorbereitung'}</p><ul class="an-do">${items.map(i => '<li>' + i + '</li>').join('')}</ul></div></div>`;
   }
   let n = 0, lastCols = [], lastActs = [];
   T.groups.forEach(gr => {
+    let said = [];
     if (gr.title) {
       const pts = gr.title.match(/\((\d+)\s*(points?|punkte|p)\)/i);
       html += `<div class="an-grp">${esc(gr.title.replace(/\s*\((\d+)\s*(points?|punkte|p)\)/i, ''))}${pts ? `<span class="pts">${pts[1]} Punkte</span>` : ''}</div>`;
     }
     gr.items.forEach(it => {
       if (it.label) { html += `<div class="an-lbl">${esc(it.label)}</div>`; return; }
-      if (it.note) { html += `<div class="an-note2">${esc(it.note)}</div>`; return; }
+      if (it.note) { const nc = stepColumns(it.note, known); if (nc.length) lastCols = nc; html += `<div class="an-note2">${esc(it.note)}</div>`; return; }
       const s = it.step; n++;
       const subText = s.subs.filter(x => x.text).map(x => x.text).join('\n');
       const text = s.text + '\n' + subText;
-      let acts = stepActions(text);
+      let acts = stepActions(text, lastActs.some(a => ['test1', 't2', 'anova', 'ftest'].includes(a.k)));
       if (/\bthe same (thing|for)\b|\bdasselbe\b/i.test(text) && lastActs.length) acts = lastActs;
       if (acts.some(a => a.tun)) lastActs = acts;
       acts.forEach(a => allKeys.add(a.k));
       let scol = stepColumns(text, known), carried = false;
+      const gh = text.match(/\b(?:the\s+)?([A-Za-z_][\w.\-]*)\s+(?:results|scores|values)\s+of\s+(?:the\s+)?different\s+([A-Za-z_][\w.\-]*)\s+groups\b/i);
+      if (!scol.length && gh) scol = [gh[1], gh[2]];
+      const TWO = ['cov', 'corr', 'scatter', 'reg', 'cross', 'cond', 'hist2d'];
+      if (scol.length === 1 && lastCols.length >= 2 && lastCols.includes(scol[0]) && acts.some(a => TWO.includes(a.k))) { scol = lastCols; }
       if (!scol.length && lastCols.length) { scol = lastCols; carried = true; }
       if (scol.length && !carried) lastCols = scol;
+      const popul = /\b(of|for) the (whole )?population\b|population (standard deviation|std|variance)/i.test(text) && !/not population/i.test(text);
+      const keysStep = new Set(acts.map(a => a.k));
+      const mi = text.match(/([A-Za-z_][\w.]*)\s*==\s*['"]?(\w+)['"]?\s+or\s+['"]?(\w+)/);
+      const X = {P, unit: F.unit, popul, alpha: F.alpha, text,
+        scale: /\b(?:measured|expressed|given)\s+in\s+(?:euro\s+)?cents?\b/i.test(text) && !/switch back/i.test(text) ? 100 : 0,
+        isin: mi && known.some(k => k.toLowerCase() === mi[1].toLowerCase()) ? [known.find(k => k.toLowerCase() === mi[1].toLowerCase()), [mi[2], mi[3]]] : null,
+        mus: keysStep.has('test1') ? [...text.replace(/\(\d+\s*(points?|punkte|p)\)/gi, '').replace(/(?:α|𝛼|alpha)\s*=?\s*\d+(?:[.,]\d+)?\s*%/gi, '')
+          .matchAll(/(?<![\w.])(\d+(?:\.\d+)?)(?!\s*%)(?![\w.])/g)].map(m => Number(m[1])) : [],
+        valFallback: () => [...explicit, ...taskCols].find(c => { const p = P(c); return p && p.numeric && p.u > 10; }),
+        groupVals: p => { for (const t of [text, task]) { const v = valsIn(p, t); if (v.length >= 2) return v.slice(0, 2); } return p.u === 2 ? p.uniq.slice(0, 2) : []; },
+        grp: v => { let best = null, sc = 0; cols.forEach(c => { if (!c.prof || c.name === v || (c.prof.numeric && c.prof.u > 10)) return;
+          for (const t of [text, task]) { const m = valsIn(c.prof, t); if (m.length >= 2) { const s = m.join('').length; if (s > sc) { sc = s; best = c.name; } break; } } }); return best; }};
+      const cell = buildCell(keysStep, scol, X);
+      const cellCode = cell.code.join('\n');
+      if (/\bpx\./.test(cellCode)) needs.add('px'); if (/\bstats\./.test(cellCode)) needs.add('stats'); if (/\bnp\./.test(cellCode)) needs.add('np');
       const pts = text.match(/\((\d+)\s*(points?|punkte|p)\)/i);
       html += `<div class="an-step"><div class="an-n">${n}</div><div><p class="an-ins">${s.tag ? '<b>' + s.tag + '</b> ' : ''}${esc(s.text.replace(/\s*\((\d+)\s*(points?|punkte|p)\)/i, ''))}${pts ? ` <span class="pts">${pts[1]} Punkte</span>` : ''}</p>`;
       if (s.subs.length) html += '<ul class="an-sub">' + s.subs.map(x => x.code ? `<li><code class="i">${esc(x.code)}</code></li>` : `<li>${esc(x.text)}</li>`).join('') + '</ul>';
@@ -1465,31 +1793,40 @@ function renderTask(task, cols, dataGiven) {
       const two = doActs.some(a => /data\[a\]|x=a/.test(a.code || ''));
       const usesX = doActs.some(a => /\bx[.,)]/.test(a.code || ''));
       const lis = [], hint = carried ? ' <small>wie im Schritt davor</small>' : '';
-      if (two) lis.push(scol.length >= 2 ? `<code class="i">a, b = '${esc(scol[0])}', '${esc(scol[1])}'</code>${hint}` : `<code class="i">a, b = '…', '…'</code> <small>Spalten einsetzen</small>`);
+      const hasCell = cell.code.length > 0;
+      if (hasCell) {}
+      else if (two) lis.push(scol.length >= 2 ? `<code class="i">a, b = '${esc(scol[0])}', '${esc(scol[1])}'</code>${hint}` : `<code class="i">a, b = '…', '…'</code> <small>Spalten einsetzen</small>`);
       else if (usesX) lis.push(`<code class="i">x = data['${scol.length === 1 ? esc(scol[0]) : '…'}'].dropna()</code>` + (scol.length === 1 ? hint : ' <small>Spalte einsetzen</small>'));
       const colName = scol.length === 1 ? `'${scol[0]}'` : "'…'";
-      const popul = /\b(of|for) the (whole )?population\b|population (standard deviation|std|variance)/i.test(text) && !/not population/i.test(text);
-      doActs.forEach(a => lis.push(`${popul ? a.tun.replace('(Stichprobe)', '(ganze Population)') : a.tun}${a.code ? ` <code class="i">${esc((popul && /ddof=1/.test(a.code) ? a.code.replace(/ddof=1/g, 'ddof=0') + '   # ganze Population' : a.code).replace(/\bcol\b/g, colName))}</code>` : ''}${a.href ? ` <a href="${a.href}">${esc(recLabel(a.href).split(' ')[0])}</a>` : ''}`));
+      doActs.forEach(a => lis.push(`${popul ? a.tun.replace('(Stichprobe)', '(ganze Population)') : a.tun}${a.code && !(hasCell && CELLKEYS.has(a.k)) ? ` <code class="i">${esc((popul && /ddof=1/.test(a.code) ? a.code.replace(/ddof=1/g, 'ddof=0') + '   # ganze Population' : a.code).replace(/\bcol\b/g, colName))}</code>` : ''}${a.href ? ` <a href="${a.href}">${esc(recLabel(a.href).split(' ')[0])}</a>` : ''}`));
       if (doActs.some(a => a.plot) && s.subs.filter(x => x.text).length > 1) lis.push('für <b>jede Zeile</b> oben ein eigenes Diagramm');
       // type of the named columns (only with data or description)
       cols.filter(c => scol.some(sc => sc.toLowerCase() === c.name.toLowerCase()) && (c.prof || c.desc)).forEach(c => {
         const Ty = TYPES[c.type];
         lis.push(`<code class="i">${esc(c.name)}</code> <span class="tb ${Ty.cls}">${Ty.label}</span> erlaubt: ${Ty.lage}${Ty.not !== 'nichts Grundsätzliches' ? ' · <span class="nope">nicht: ' + Ty.not + '</span>' : ''}`);
       });
-      if (allKeys.has('corr') && acts.some(a => a.k === 'corr')) {
+      if (allKeys.has('corr') && acts.some(a => a.k === 'corr') && !/pearson|spearman/i.test(text)) {
         const ts = cols.filter(c => scol.includes(c.name) && (c.prof || c.desc)).map(c => c.type);
         if (ts.length >= 2) lis.push('hier: ' + (ts.some(t => t === 'nominal' || t === 'id') ? '<span class="nope">keine Korrelation, nominal dabei</span> (Kreuztabelle R5)' : ts.some(t => t === 'ordinal' || t === 'unklar') ? '<b>Spearman</b>' : '<b>Pearson</b>'));
       }
-      if (acts.some(a => a.k === 't2')) {
+      if (acts.some(a => a.k === 't2') && !X.isin && !keysStep.has('anova')) {
         const grp = cols.find(c => scol.includes(c.name) && (c.type === 'nominal' || c.type === 'ordinal') && c.u);
         if (grp) lis.push(`Gruppen aus <code class="i">${esc(grp.name)}</code>: ${grp.u} verschiedene → <b>${grp.u === 2 ? 't-Test, zwei Gruppen (R11)' : 'ANOVA (R12)'}</b>`);
       }
       const keyset = new Set(acts.map(a => a.k));
       const hypRes = keyset.has('anova') || /groups|gruppen/i.test(text) ? 'H0: alle Gruppenmittel gleich (μ1 = μ2 = …), H1: mindestens eines anders' : keyset.has('t2') ? 'H0: μ1 = μ2, H1: μ1 ≠ μ2' : 'H0: μ = Wert, H1: μ ≠ Wert (als Satz und Formel)';
-      const res = [...new Set(acts.map(a => a.res === 'HYP' ? hypRes : a.res).filter(Boolean))].map(r => r.replace('mit Einheit', 'mit Einheit' + U));
-      if (acts.some(a => a.k === 'std') && acts.some(a => a.k === 'interp')) { const u = F.unit ? ' ' + esc(F.unit) : ''; res.push(`z.&nbsp;B. <q>The values deviate on average by about …${u} from the mean of …${u}.</q>`); }
+      const MEANING = '<b>„significance“ heißt hier Bedeutung</b>: kein Test, kein p-Wert. Drei Teile: was die Zahl sagt, ob sie groß oder klein ist (im Vergleich zum Mittelwert, CV), was das für die Frage heißt (<a href="#deutung-sig">Deutung 3</a>)';
+      const res = [...new Set(acts.map(a => a.res === 'HYP' ? hypRes : a.res === 'MEANING' ? MEANING : a.res).filter(Boolean))].map(r => r.replace('mit Einheit', 'mit Einheit' + U));
+      if (!cell.say.length && acts.some(a => a.k === 'std') && acts.some(a => a.k === 'interp')) { const u = F.unit ? ' ' + esc(F.unit) : ''; res.push(`z.&nbsp;B. <q>The values deviate on average by about …${u} from the mean of …${u}.</q>`); }
       if (lis.length) html += '<div class="an-row"><b>Tun</b><ul class="an-do">' + lis.map(l => '<li>' + l + '</li>').join('') + '</ul></div>';
       if (res.length) html += '<div class="an-row"><b>Ergebnis</b><ul class="an-do">' + res.map(r => '<li>' + r + (r.startsWith('Satz:') ? ' (<a href="#deutung">Deutung</a>)' : '') + '</li>').join('') + '</ul></div>';
+      if (hasCell) html += `<div class="an-row"><b>Code</b><div class="an-cell"><pre class="an-code an-py">${cell.code.map(hl).join('')}</pre><button type="button" class="copy an-copy" data-code="${encodeURIComponent(cellCode)}">Kopieren</button></div></div>`;
+      if (cell.out.length) html += `<div class="an-row"><b>Ausgabe</b><div><pre class="an-code an-outp">${esc(cell.out.join('\n'))}</pre><small class="an-mt">mit deinen Daten hier im Browser gerechnet, auf 6 Stellen gerundet. Python zeigt mehr Stellen.</small></div></div>`;
+      const sayHtml = t => esc(t).replace(/&lt;(\/?)small&gt;/g, '<$1small>');
+      let say = cell.say, from = '';
+      if (!say.length && acts.length && acts.every(a => ['interp', 'meaning'].includes(a.k)) && said.length) { say = [...new Set(said)]; from = ' <small>aus den Schritten davor</small>'; }
+      said.push(...cell.say);
+      if (say.length) html += `<div class="an-row"><b>Satz</b><div><ul class="an-do an-say">${say.map(t => '<li><q>' + sayHtml(t) + '</q></li>').join('')}</ul>${from || (cell.out.length ? '' : '<small class="an-mt">Mit Daten oben (einfügen oder Datei) setzt das Tool die Zahlen ein.</small>')}</div></div>`;
       // more from the term tables, without the recipes already linked and without shorter overlapping terms
       const own = new Set(acts.map(a => a.href));
       let hits = KW.filter(k => k.re.test(text));
@@ -1515,12 +1852,35 @@ function renderTask(task, cols, dataGiven) {
   if (has('reg')) chk.push('Regressionsformel mit Zahlen hingeschrieben');
   if (has('interp') || has('t2') || has('test1') || has('anova') || has('corr')) chk.push('Deutung in ganzen Sätzen, mit Bezug zur Frage');
   chk.push('Notebook einmal komplett neu ausführen (Kernel neu starten, alles ausführen): läuft ohne Fehler');
+  const imp = [needs.has('np') && !/import numpy/.test(T.code.join(' ')) && 'import numpy as np', needs.has('px') && !/plotly/.test(T.code.join(' ')) && 'import plotly.express as px',
+    needs.has('stats') && !/scipy/.test(T.code.join(' ')) && 'from scipy import stats'].filter(Boolean);
+  html = html.replace('<li><!--IMP--></li>', imp.length ? '<li>Dazu diese Importe, sie fehlen in der Ladezelle:<pre class="an-code">' + esc(imp.join('\n')) + '</pre></li>' : '');
   html += '<div class="an-check"><b>Am Ende prüfen</b>' + chk.map(c => `<label><input type="checkbox"> ${c}</label>`).join('') + '</div>';
   return html;
 }
 
 function run() {
-  const task = $('an-task').value, data = parseData($('an-data').value), desc = parseDesc($('an-desc').value);
+  const task = $('an-task').value, desc = parseDesc($('an-desc').value);
+  let data = parseData($('an-data').value), fromCode = false;
+  if (task.trim()) {
+    const flat = taskLines(task).join('\n'), nm = flat.match(/names\s*=\s*\[([^\]]+)\]/);
+    if (data && nm && data.cols.every(c => /^Spalte \d+$/.test(c.name))) {      // file without header: names=[...] from the load cell
+      const names = nm[1].split(',').map(s => s.trim().replace(/^['"]|['"]$/g, '')).filter(Boolean);
+      if (data.cols.length === names.length + 1) data.cols.shift();          // first column is the index
+      if (data.cols.length === names.length) data.cols.forEach((c, i) => { c.name = names[i]; });
+    }
+    if (!data) {                                                             // small data typed into the task: income = [150, 250, ...]
+      const lists = {}, re = /^\s*([A-Za-z_]\w*)\s*=\s*\[([-\d.,\s]+)\]\s*$/gm; let m;
+      while ((m = re.exec(flat))) lists[m[1]] = m[2].split(',').map(v => v.trim()).filter(Boolean);
+      const dm = flat.match(/DataFrame\(\s*\{([^}]*)\}/);
+      const cm = dm ? [...dm[1].matchAll(/['"]([^'"]+)['"]\s*:\s*(?:([A-Za-z_]\w*)|\[([-\d.,\s]+)\])/g)].map(x => [x[1], x[2] ? lists[x[2]] : x[3].split(',').map(v => v.trim()).filter(Boolean)]).filter(x => x[1])
+        : Object.entries(lists);
+      if (cm.length && cm.every(c => c[1].length === cm[0][1].length && c[1].length > 1)) {
+        data = parseData([cm.map(c => c[0]).join('\t'), ...cm[0][1].map((_, i) => cm.map(c => c[1][i]).join('\t'))].join('\n'));
+        fromCode = !!data;
+      }
+    }
+  }
   const descKeys = Object.keys(desc), lower = Object.fromEntries(descKeys.map(k => [k.toLowerCase(), k]));
   const names = data ? data.cols.map(c => c.name) : [];
   descKeys.forEach(k => { if (!names.some(n => n.toLowerCase() === k.toLowerCase())) names.push(k); });
@@ -1534,7 +1894,7 @@ function run() {
   let html = '';
   if (task.trim()) html += renderTask(task, cols, !!data);
   if (cols.length) {
-    html += `<h4>Spalten${data ? ` <small>${data.rows} Zeilen, ${data.cols.length} Spalten</small>` : ''}</h4><div style="overflow-x:auto"><table class="an-t"><tr><th>Spalte</th><th>Typ (Vorschlag)</th><th>Warum</th><th>Erlaubt</th></tr>`;
+    html += `<h4>Spalten${data ? ` <small>${data.rows} Zeilen, ${data.cols.length} Spalten${fromCode ? ', aus den Listen in der Aufgabe' : ''}</small>` : ''}</h4><div style="overflow-x:auto"><table class="an-t"><tr><th>Spalte</th><th>Typ (Vorschlag)</th><th>Warum</th><th>Erlaubt</th></tr>`;
     cols.forEach(c => {
       const T = TYPES[c.type], p = c.prof;
       const vals = p ? `<small>${p.u} verschiedene: ${esc(p.uniq.slice(0, 5).join(', '))}${p.u > 5 ? ', ...' : ''}</small>` : (c.desc ? `<small>${esc(c.desc.slice(0, 70))}</small>` : '');
@@ -1547,6 +1907,13 @@ function run() {
   $('an-out').innerHTML = html;
 }
 $('an-run').addEventListener('click', run);
+$('an-out').addEventListener('click', async e => {
+  const b = e.target.closest('.an-copy'); if (!b) return;
+  const raw = decodeURIComponent(b.dataset.code);
+  try { await navigator.clipboard.writeText(raw); }
+  catch (_) { const t = document.createElement('textarea'); t.value = raw; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  b.textContent = 'Kopiert'; b.classList.add('done'); setTimeout(() => { b.textContent = 'Kopieren'; b.classList.remove('done'); }, 1400);
+});
 $('an-clear').addEventListener('click', () => { ['an-task', 'an-data', 'an-desc'].forEach(id => $(id).value = ''); $('an-file').value = ''; $('an-out').innerHTML = ''; });
 $('an-file').addEventListener('change', e => { const f = e.target.files[0]; if (f) f.text().then(t => { $('an-data').value = t; }); });
 window.__analyze = run;
