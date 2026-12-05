@@ -6,6 +6,11 @@ Python recipes for descriptive statistics, probability, hypothesis tests and reg
 "Notfall-Analyse" (collapsed, in the help zone): rule-based, no AI, runs only in the browser. It matches the task text
 against the two term tables on the page (no second keyword list), and suggests an attribute type per column from the
 pasted data (CSV/TSV, `df.to_clipboard`) and the column descriptions. Rules live in the analyzer block of `template.html`.
+The task text becomes numbered steps (step 0 = load cell from the task; one step per instruction line, `a)` or question),
+each with what to do (German, one code line, recipe link) and what to hand in, plus a final checklist. The scenario
+above the instructions is folded away and only read for data set, unit, alpha, sides and n. Instruction words come from
+its own list (`ACT`), not only from the term tables. Test bed: the 29 green box texts of code-campus as the browser
+copies them (formulas arrive one character per line; `taskLines` glues them back).
 
 Each recipe has a collapsed "Worum geht's" block: the terms of its code-campus page in German with the English name,
 one-line explanations and the matching green box. Written from the code-campus pages themselves (read 2026-12-05),
