@@ -1646,11 +1646,11 @@ const PYR = {
   run(seed, fn) { return fn(PYR.make(seed)); },
 };
 const fnum = v => typeof v !== 'number' ? String(v) : !isFinite(v) ? String(v) : v !== 0 && (Math.abs(v) < 1e-4 || Math.abs(v) >= 1e9) ? v.toExponential(4).replace(/\.?0+e/, 'e') : String(Number(v.toPrecision(6)));
-const r4 = v => typeof v !== 'number' || !isFinite(v) ? '…' : v !== 0 && Math.abs(v) < 1e-3 ? v.toExponential(2) : Math.abs(v) >= 1000 ? String(Math.round(v)) : String(Number(v.toPrecision(4)));
+const r4 = v => typeof v !== 'number' || !isFinite(v) ? '…' : v !== 0 && Math.abs(v) < 1e-6 ? v.toExponential(2) : Math.abs(v) < 1e-3 ? String(Number(v.toPrecision(3))) : Math.abs(v) >= 1000 ? String(Math.round(v)) : String(Number(v.toPrecision(4)));
 const pfmt = p => p < 0.001 ? 'p < 0.001' : 'p = ' + r4(p);
-const pcmp = (p, a) => p < 0.001 && p < a ? `p < 0.001, so p < α = ${a}` : `${pfmt(p)} ${p < a ? '<' : '≥'} α = ${a}`;
+const pcmp = (p, a) => p < 0.001 && p < a ? `p < 0.001 < α = ${a}` : `${pfmt(p)} ${p < a ? '<' : '≥'} α = ${a}`;
 const cvf = v => v < 10 ? Number(v.toPrecision(2)) : Number(v.toFixed(1));
-const pcmpDe = (p, a) => p < 0.001 && p < a ? `p < 0.001, also p < α = ${a}` : `${pfmt(p)} ${p < a ? '<' : '≥'} α = ${a}`;
+const pcmpDe = (p, a) => p < 0.001 && p < a ? `p < 0.001 < α = ${a}` : `${pfmt(p)} ${p < a ? '<' : '≥'} α = ${a}`;
 const dz = t => t.replace(/(?<![\w.])(\d+)\.(\d+)(?!\w|\.\d)/g, '$1,$2');   // German decimal comma, numbers only
 const strengthDe = r => { const a = Math.abs(r); return a < 0.1 ? 'kein relevanter' : a < 0.3 ? 'ein schwacher' : a < 0.5 ? 'ein mittlerer' : 'ein starker'; };
 const cvWordDe = cv => cv < 1 ? 'sehr gering' : cv < 10 ? 'gering' : cv < 30 ? 'mittel' : 'groß';
@@ -1690,12 +1690,12 @@ function buildCell(keys, scol, X) {
   const locCols = (want.size || has('shape')) ? (scol.length ? scol.slice(0, 6) : [null]) : [];
   const multi = locCols.length > 1;
   const TYPESAY = {
-    nominal: c => [`${c} is nominal (categories without an order), so only the mode is meaningful.`, `${c} ist nominal (Kategorien ohne Reihenfolge), sinnvoll ist daher nur der Modus.`],
-    id: c => [`${c} is only a name or ID, so no measure of central tendency is meaningful.`, `${c} ist nur ein Name oder eine Kennung, kein Lagemaß ist sinnvoll.`],
-    ordinal: c => [`${c} is ordinal (ordered ratings, but the distances between them are not defined), so mode and median are meaningful, the mean is not.`, `${c} ist ordinal (geordnete Bewertungen, die Abstände sind nicht festgelegt), sinnvoll sind daher Modus und Median, der Mittelwert nicht.`],
-    diskret: c => [`${c} is metric (counted values), so mode, median and mean are all meaningful.`, `${c} ist metrisch (gezählte Werte), sinnvoll sind daher Modus, Median und Mittelwert.`],
-    stetig: c => [`${c} is metric (continuous measured values), so mean and median are meaningful; the mode says little because almost every value is different.`, `${c} ist metrisch stetig (gemessene Werte), sinnvoll sind daher Mittelwert und Median; der Modus sagt wenig, weil fast jeder Wert anders ist.`],
-    unklar: c => [`The type of ${c} is unclear: decide from the description whether it is a code, a rating or a count.`, `Der Typ von ${c} ist unklar: aus der Beschreibung entscheiden, ob Code, Bewertung oder Anzahl.`],
+    nominal: c => [`${c} is nominal: only the mode.`, `${c} ist nominal: nur der Modus.`],
+    id: c => [`${c} is only a name/ID: no measure makes sense.`, `${c} ist nur Name/Kennung: kein Lagemaß sinnvoll.`],
+    ordinal: c => [`${c} is ordinal: mode and median, no mean (distances not defined).`, `${c} ist ordinal: Modus und Median, kein Mittelwert (Abstände nicht festgelegt).`],
+    diskret: c => [`${c} is metric (counts): mode, median and mean.`, `${c} ist metrisch (Anzahl): Modus, Median und Mittelwert.`],
+    stetig: c => [`${c} is metric: mean and median; the mode says little.`, `${c} ist metrisch: Mittelwert und Median; der Modus sagt wenig.`],
+    unklar: c => [`Type of ${c} unclear: code, rating or count? Check the description.`, `Typ von ${c} unklar: Code, Bewertung oder Anzahl? Beschreibung prüfen.`],
   };
   locCols.forEach(c => {
     const p1 = prof(c), ty = X.T(c), cu = X.U(c) || (multi ? '' : X.unit || ''), u = cu ? ' ' + cu : '';
@@ -1706,7 +1706,7 @@ function buildCell(keys, scol, X) {
       if (p1) {
         const vals = p1.raw.filter(v => v !== '' && !MISSING.has(v.toLowerCase())), md = ST.mode(vals), cnt = vals.filter(v => v === md[0]).length;
         O.push(`Mode${multi ? ' ' + c : ''}: [` + md.map(v => p1.numeric ? v : `'${v}'`).join(', ') + ']');
-        say2(`The most frequent ${low(c)} is ${md.join(' / ')} (${cnt} of ${vals.length}, ${r4(cnt / vals.length * 100)} %).`, `Der häufigste Wert von ${D(c)} ist ${md.join(' / ')} (${cnt} von ${vals.length}, ${r4(cnt / vals.length * 100)} %).`);
+        say2(`Mode ${c}: ${md.join(' / ')} (${cnt} of ${vals.length}, ${r4(cnt / vals.length * 100)} %).`, `Modus ${D(c)}: ${md.join(' / ')} (${cnt} von ${vals.length}, ${r4(cnt / vals.length * 100)} %).`);
       }
       return;
     }
@@ -1739,15 +1739,15 @@ function buildCell(keys, scol, X) {
       order.forEach(k => O.push(`${lab(k).padEnd(w)} : ${val[k]}`));
       const u2 = cu ? ' ' + cu + '²' : '';
       const say = {
-        mode: [`The most frequent ${low(c)} is ${ST.mode(a).map(r4).join(' / ')}${u}.`, `Der häufigste Wert von ${D(c)} ist ${ST.mode(a).map(r4).join(' / ')}${u}.`],
-        median: [`Half of the ${low(c)} values are at most ${r4(q2)}${u}, the other half at least ${r4(q2)}${u}.`, `Die Hälfte der Werte von ${D(c)} liegt bei höchstens ${r4(q2)}${u}, die andere Hälfte bei mindestens ${r4(q2)}${u}.`],
-        mean: [`The average ${low(c)} is about ${r4(m)}${u}.`, `Der Mittelwert von ${D(c)} beträgt etwa ${r4(m)}${u}.`],
-        quart: [`A quarter of the ${low(c)} values lie below ${r4(q1)}${u}, half below ${r4(q2)}${u} and three quarters below ${r4(q3)}${u}.`, `Ein Viertel der Werte von ${D(c)} liegt unter ${r4(q1)}${u}, die Hälfte unter ${r4(q2)}${u}, drei Viertel unter ${r4(q3)}${u}.`],
-        range: [`The values span ${r4(mx - mn)}${u}, from ${r4(mn)}${u} to ${r4(mx)}${u}.`, `Die Spannweite beträgt ${r4(mx - mn)}${u}, die Werte reichen von ${r4(mn)}${u} bis ${r4(mx)}${u}.`],
-        iqr: [`The middle 50 % of the values lie within ${r4(q3 - q1)}${u}, between ${r4(q1)}${u} and ${r4(q3)}${u}.`, `Die mittleren 50 % der Werte liegen innerhalb von ${r4(q3 - q1)}${u}, zwischen ${r4(q1)}${u} und ${r4(q3)}${u}.`],
-        var: [`The variance is ${r4(ST.var(a, dd2))}${u2}; because its unit is squared, the standard deviation is used to interpret the spread.`, `Die Varianz beträgt ${r4(ST.var(a, dd2))}${u2}; weil ihre Einheit quadriert ist, wird die Streuung über die Standardabweichung gedeutet.`],
-        std: [`The ${low(c)} values deviate on average by about ${r4(sd)}${u} from the mean of ${r4(m)}${u}.`, `Die Werte von ${D(c)} weichen im Durchschnitt um etwa ${r4(sd)}${u} vom Mittelwert ${r4(m)}${u} ab.`],
-        cv: [`Relative to the mean, this spread is ${cvWord(cv)} (CV ≈ ${cvf(cv)} %).`, `Im Verhältnis zum Mittelwert ist diese Streuung ${cvWordDe(cv)} (Variationskoeffizient ≈ ${cvf(cv)} %).`],
+        mode: [`Mode ${c}: ${ST.mode(a).map(r4).join(' / ')}${u}.`, `Modus ${D(c)}: ${ST.mode(a).map(r4).join(' / ')}${u}.`],
+        median: [`Median ${c}: ${r4(q2)}${u}, half of the values below, half above.`, `Median ${D(c)}: ${r4(q2)}${u}, die Hälfte der Werte darunter, die Hälfte darüber.`],
+        mean: [`Mean ${c}: about ${r4(m)}${u}.`, `Mittelwert ${D(c)}: etwa ${r4(m)}${u}.`],
+        quart: [`Quartiles ${c}: ${r4(q1)}, ${r4(q2)}, ${r4(q3)}${u} (25 / 50 / 75 % of the values below).`, `Quartile ${D(c)}: ${r4(q1)}, ${r4(q2)}, ${r4(q3)}${u} (25 / 50 / 75 % der Werte darunter).`],
+        range: [`Range ${r4(mx - mn)}${u} (${r4(mn)} to ${r4(mx)}${u}).`, `Spannweite ${r4(mx - mn)}${u} (${r4(mn)} bis ${r4(mx)}${u}).`],
+        iqr: [`IQR ${r4(q3 - q1)}${u}: the middle 50 % lie between ${r4(q1)} and ${r4(q3)}${u}.`, `IQR ${r4(q3 - q1)}${u}: die mittleren 50 % liegen zwischen ${r4(q1)} und ${r4(q3)}${u}.`],
+        var: [`Variance ${r4(ST.var(a, dd2))}${u2} (squared unit, so interpret the std).`, `Varianz ${r4(ST.var(a, dd2))}${u2} (quadrierte Einheit, darum die Std deuten).`],
+        std: [`Std ${r4(sd)}${u}: on average the values deviate this much from the mean ${r4(m)}${u}.`, `Standardabweichung ${r4(sd)}${u}: so weit weichen die Werte im Schnitt vom Mittelwert ${r4(m)}${u} ab.`],
+        cv: [`CV ≈ ${cvf(cv)} %: ${cvWord(cv)} spread relative to the mean.`, `Variationskoeffizient ≈ ${cvf(cv)} %: Streuung relativ zum Mittelwert ${cvWordDe(cv)}.`],
       };
       order.filter(k => !(k === 'mean' && want.has('std')) && !(k === 'median' && order.includes('quart'))).forEach(k => say2(...say[k]));
       if (both) {
@@ -1755,12 +1755,12 @@ function buildCell(keys, scol, X) {
         O.push(`Std ddof=0 (population): ${fnum(s0)}`, `Std ddof=1 (sample)    : ${fnum(s1)}`);
         if (/stdev/.test(X.text)) O.push(`statistics.stdev       : ${fnum(s1)}`);
         O.push(`Difference             : ${fnum(s1 - s0)}`);
-        say2(`np.std uses ddof=0 by default, the population formula (divide by n): ${r4(s0)}${u}. With ddof=1, the sample formula (divide by n − 1), it is ${r4(s1)}${u}${/stdev/.test(X.text) ? '; statistics.stdev uses the sample formula too' : ''}. The sample value is larger by ${r4(s1 - s0)}${u}; with n = ${a.length} ${a.length < 30 ? 'this difference matters' : 'the difference is negligible'}. For a sample, ddof=1 is correct.`,
-          `np.std rechnet ohne Angabe mit ddof=0, der Formel für die Population (durch n teilen): ${r4(s0)}${u}. Mit ddof=1, der Formel für die Stichprobe (durch n − 1), sind es ${r4(s1)}${u}${/stdev/.test(X.text) ? '; statistics.stdev nimmt ebenfalls die Stichprobenformel' : ''}. Der Stichprobenwert ist um ${r4(s1 - s0)}${u} größer; bei n = ${a.length} ist dieser Unterschied ${a.length < 30 ? 'deutlich' : 'vernachlässigbar'}. Für eine Stichprobe ist ddof=1 richtig.`);
+        say2(`np.std default ddof=0 (population, ÷ n): ${r4(s0)}${u}; ddof=1 (sample, ÷ (n − 1)${/stdev/.test(X.text) ? ', like statistics.stdev' : ''}): ${r4(s1)}${u}. Difference ${r4(s1 - s0)}${u}, ${a.length < 30 ? 'noticeable' : 'negligible'} at n = ${a.length}. For a sample ddof=1 is correct.`,
+          `np.std ohne Angabe ddof=0 (Population, ÷ n): ${r4(s0)}${u}; ddof=1 (Stichprobe, ÷ (n − 1)${/stdev/.test(X.text) ? ', wie statistics.stdev' : ''}): ${r4(s1)}${u}. Unterschied ${r4(s1 - s0)}${u}, bei n = ${a.length} ${a.length < 30 ? 'spürbar' : 'vernachlässigbar'}. Für eine Stichprobe ist ddof=1 richtig.`);
       }
       if (has('meaning')) say2(`So the ${low(c)} is ${cv < 10 ? 'very consistent' : cv < 30 ? 'moderately spread' : 'widely spread'}, which means for the question: …`,
         `${D(c)} ist also ${cv < 10 ? 'sehr gleichmäßig' : cv < 30 ? 'mäßig gestreut' : 'stark gestreut'}; für die Frage heißt das: …`);
-    } else if (want.has('std') && !both) say2(`The ${low(c)} values deviate on average by about …${u} from the mean of …${u}.`, `Die Werte von ${D(c)} weichen im Durchschnitt um etwa …${u} vom Mittelwert …${u} ab.`);
+    } else if (want.has('std') && !both) say2(`Std …${u}: on average the values deviate this much from the mean …${u}.`, `Standardabweichung …${u}: so weit weichen die Werte im Schnitt vom Mittelwert …${u} ab.`);
     // shape of the distribution: skewness and outliers (1.5 · IQR, the boxplot whiskers)
     if (has('shape') && ty !== 'ordinal') {
       L.push("print('Mean, Median :', x.mean(), x.median())", "print('Skewness     :', x.skew())", 'q1, q3 = x.quantile([0.25, 0.75])', 'low, high = q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1)',
@@ -1769,14 +1769,14 @@ function buildCell(keys, scol, X) {
         const m = ST.mean(a), q1 = ST.q(a, 0.25), q2 = ST.q(a, 0.5), q3 = ST.q(a, 0.75), sk = ST.skew(a), lo = q1 - 1.5 * (q3 - q1), hi = q3 + 1.5 * (q3 - q1);
         const nl = a.filter(v => v < lo).length, nh = a.filter(v => v > hi).length, mn = ST.min(a), mx = ST.max(a);
         O.push(`Mean, Median : ${fnum(m)} ${fnum(q2)}`, `Skewness     : ${fnum(sk)}`, `Outliers     : ${nl} below, ${nh} above`, `Min, Max     : ${fnum(mn)} ${fnum(mx)}`);
-        const shapeEn = Math.abs(sk) < 0.5 ? 'roughly symmetric' : sk > 0 ? 'right-skewed: most values are low, a long tail reaches to high values' : 'left-skewed: most values are high, a long tail reaches to low values';
-        const shapeDe = Math.abs(sk) < 0.5 ? 'ungefähr symmetrisch' : sk > 0 ? 'rechtsschief: die meisten Werte sind klein, ein langer Ausläufer reicht zu großen Werten' : 'linksschief: die meisten Werte sind groß, ein langer Ausläufer reicht zu kleinen Werten';
+        const shapeEn = Math.abs(sk) < 0.5 ? 'roughly symmetric' : sk > 0 ? 'right-skewed (long tail to high values)' : 'left-skewed (long tail to low values)';
+        const shapeDe = Math.abs(sk) < 0.5 ? 'ungefähr symmetrisch' : sk > 0 ? 'rechtsschief (langer Ausläufer zu großen Werten)' : 'linksschief (langer Ausläufer zu kleinen Werten)';
         const out = nl + nh, side = nh && nl ? 'on both sides' : nh ? `above ${r4(hi)}${u} (up to ${r4(mx)}${u})` : `below ${r4(lo)}${u} (down to ${r4(mn)}${u})`;
         const sideDe = nh && nl ? 'auf beiden Seiten' : nh ? `über ${r4(hi)}${u} (bis ${r4(mx)}${u})` : `unter ${r4(lo)}${u} (bis ${r4(mn)}${u})`;
-        say2(`The distribution of ${low(c)} is ${shapeEn} (mean ${r4(m)}${u} ${m > q2 ? '>' : m < q2 ? '<' : '='} median ${r4(q2)}${u}, skewness ${r4(sk)}).`,
-          `Die Verteilung von ${D(c)} ist ${shapeDe} (Mittelwert ${r4(m)}${u} ${m > q2 ? '>' : m < q2 ? '<' : '='} Median ${r4(q2)}${u}, Schiefe ${r4(sk)}).`);
-        say2(`The middle 50 % lie between ${r4(q1)}${u} and ${r4(q3)}${u}; ${out ? `${out} values (${r4(out / a.length * 100)} %) are outliers ${side}` : 'there are no outliers by the 1.5 · IQR rule'}.`,
-          `Die mittleren 50 % liegen zwischen ${r4(q1)}${u} und ${r4(q3)}${u}; ${out ? `${out} Werte (${r4(out / a.length * 100)} %) sind Ausreißer ${sideDe}` : 'nach der 1,5 · IQR-Regel gibt es keine Ausreißer'}.`);
+        say2(`${c || 'The distribution'} is ${shapeEn}: mean ${r4(m)} ${m > q2 ? '>' : m < q2 ? '<' : '='} median ${r4(q2)}${u}, skewness ${r4(sk)}.`,
+          `${D(c)} ist ${shapeDe}: Mittelwert ${r4(m)} ${m > q2 ? '>' : m < q2 ? '<' : '='} Median ${r4(q2)}${u}, Schiefe ${r4(sk)}.`);
+        say2(`Middle 50 % between ${r4(q1)} and ${r4(q3)}${u}; ${out ? `${out} outliers (${r4(out / a.length * 100)} %) ${side}` : 'no outliers (1.5 · IQR rule)'}.`,
+          `Mittlere 50 % zwischen ${r4(q1)} und ${r4(q3)}${u}; ${out ? `${out} Ausreißer (${r4(out / a.length * 100)} %) ${sideDe}` : 'keine Ausreißer (1,5 · IQR-Regel)'}.`);
       }
     }
   });
@@ -1804,11 +1804,11 @@ function buildCell(keys, scol, X) {
         const n = a.length, m = ST.mean(a), t = (m - mu) / (Math.sqrt(ST.var(a, 1)) / Math.sqrt(n)), p = ST.tp(t, n - 1), rej = p < alphaV;
         if (wantDiff) { if (!O.some(o => o.startsWith('mean ='))) O.push(`mean = ${fnum(m)}`); O.push(`difference to ${mu} = ${fnum(m - mu)}`); }
         O.push(`${mus.length > 1 ? 'mu0 = ' + mu + ':  ' : ''}t = ${fnum(t)}  p = ${fnum(p)}`, rej ? 'reject H0' : 'cannot reject H0');
-        if (/important|relevant|practical|wichtig/i.test(X.text)) say2(`With n = ${n} the sample mean ${r4(m)}${u} differs from ${mu}${u} by ${r4(m - mu)}${u} (${r4(Math.abs(m - mu) / mu * 100)} %). ${rej ? (n >= 100 ? 'Even this small difference is significant, because a large sample makes the test very sensitive.' : 'The difference is significant.') : (n < 30 ? 'With so few values the test has little power, so even a real difference may not become significant.' : 'The difference is not significant.')} Significant means "probably not chance", not "large" or "important".`,
-          `Bei n = ${n} weicht der Mittelwert ${r4(m)}${u} um ${r4(m - mu)}${u} (${r4(Math.abs(m - mu) / mu * 100)} %) von ${mu}${u} ab. ${rej ? (n >= 100 ? 'Schon dieser kleine Unterschied ist signifikant, weil eine große Stichprobe den Test sehr empfindlich macht.' : 'Der Unterschied ist signifikant.') : (n < 30 ? 'Mit so wenigen Werten hat der Test wenig Trennschärfe, selbst ein echter Unterschied wird oft nicht signifikant.' : 'Der Unterschied ist nicht signifikant.')} Signifikant heißt "wahrscheinlich kein Zufall", nicht "groß" oder "wichtig".`);
-        say2(`${pcmp(p, alphaV)}: H0 (μ = ${mu}${u}) ${rej ? 'is rejected' : 'cannot be rejected'}. The mean ${low(c1)} ${rej ? 'differs significantly from' : 'does not differ significantly from'} ${mu}${u}.`,
-          `${pcmpDe(p, alphaV)}: H0 (μ = ${mu}${u}) ${rej ? 'wird verworfen' : 'kann nicht verworfen werden'}. Der Mittelwert von ${D(c1)} unterscheidet sich ${rej ? 'signifikant' : 'nicht signifikant'} von ${mu}${u}.`);
-      } else say2(`p = … < or ≥ α = ${alphaV}: H0 (μ = ${mu ?? '…'}${u}) is rejected / cannot be rejected.`, `p = … < oder ≥ α = ${alphaV}: H0 (μ = ${mu ?? '…'}${u}) wird verworfen / kann nicht verworfen werden.`);
+        if (/important|relevant|practical|wichtig/i.test(X.text)) say2(`n = ${n}: mean ${r4(m)}${u} is ${r4(m - mu)}${u} (${r4(Math.abs(m - mu) / mu * 100)} %) off ${mu}${u}. ${rej ? (n >= 100 ? 'Significant despite the tiny difference, because a large n makes the test sensitive.' : 'Significant.') : (n < 30 ? 'Not significant; with so few values the test has little power.' : 'Not significant.')} Significant ≠ important.`,
+          `n = ${n}: Mittelwert ${r4(m)}${u} weicht um ${r4(m - mu)}${u} (${r4(Math.abs(m - mu) / mu * 100)} %) von ${mu}${u} ab. ${rej ? (n >= 100 ? 'Trotz winziger Abweichung signifikant, weil großes n den Test empfindlich macht.' : 'Signifikant.') : (n < 30 ? 'Nicht signifikant; bei so wenigen Werten hat der Test wenig Trennschärfe.' : 'Nicht signifikant.')} Signifikant heißt nicht wichtig.`);
+        say2(`μ0 = ${mu}${u}: ${pcmp(p, alphaV)}, H0 ${rej ? 'rejected' : 'not rejected'}: the mean differs ${rej ? '' : 'not '}significantly from ${mu}${u}.`,
+          `μ0 = ${mu}${u}: ${pcmpDe(p, alphaV)}, H0 ${rej ? 'verworfen' : 'nicht verworfen'}: der Mittelwert weicht ${rej ? '' : 'nicht '}signifikant von ${mu}${u} ab.`);
+      } else say2(`μ0 = ${mu ?? '…'}${u}: p = … < / ≥ α = ${alphaV}, H0 rejected / not rejected.`, `μ0 = ${mu ?? '…'}${u}: p = … < / ≥ α = ${alphaV}, H0 verworfen / nicht verworfen.`);
     });
   }
 
@@ -1833,7 +1833,7 @@ function buildCell(keys, scol, X) {
       const [g, vs] = X.isin;
       L.push(`m = data[${nm(g)}].isin([${vs.map(v => pyq(v, pg)).join(', ')}])  # <- Gruppe 1`, `a = data[m][${nm(valCol)}].dropna()   # ${vs.join(' oder ')}`, `b = data[~m][${nm(valCol)}].dropna()  # alle anderen`);
       if (pg && pv && pv.numeric) { A = pv.num.filter((v, i) => !isNaN(v) && vs.includes(pg.raw[i])); B = pv.num.filter((v, i) => !isNaN(v) && !vs.includes(pg.raw[i])); }
-      la = vs.join(' or '); lb = 'the others'; X.laDe = vs.join(' oder '); X.lbDe = 'den anderen';
+      la = vs.join(' or '); lb = 'the others'; X.laDe = vs.join(' oder '); X.lbDe = 'die anderen';
     } else {
       L.push(`val, grp = ${nm(valCol)}, ${nm(grpCol)}  # <- Wert, Gruppe`);
       L.push(`a = data[data[grp] == ${la !== undefined ? pyq(la, pg) : "'…'"}][val].dropna()  # <- Gruppe 1`);
@@ -1850,8 +1850,8 @@ function buildCell(keys, scol, X) {
       const va = ST.var(A, 1), vb = ST.var(B, 1), F = va / vb, d1 = A.length - 1, d2 = B.length - 1, sf = ST.fsf(F, d1, d2);
       const pf = lev ? ST.levene([A, B]) : Math.min(1, 2 * Math.min(sf, 1 - sf)), equal = pf >= alphaV, tn = lev ? 'Levene test' : 'F-test', tnDe = lev ? 'Levene-Test' : 'F-Test';
       O.push(lev ? `Levene p = ${fnum(pf)}` : `F = ${fnum(F)}  p = ${fnum(pf)}  equal var: ${equal ? 'True' : 'False'}`);
-      say2(`${tn}: ${pcmp(pf, alphaV)}, so the variances ${equal ? 'can be treated as equal (equal_var=True, Student t-test)' : 'differ (equal_var=False, Welch t-test)'}.`,
-        `${tnDe}: ${pcmpDe(pf, alphaV)}, die Varianzen ${equal ? 'gelten also als gleich (equal_var=True, Student-t-Test)' : 'sind also verschieden (equal_var=False, Welch-t-Test)'}.`);
+      say2(`${tn}: ${pcmp(pf, alphaV)}, variances ${equal ? 'equal: Student t-test (equal_var=True)' : 'unequal: Welch t-test (equal_var=False)'}.`,
+        `${tnDe}: ${pcmpDe(pf, alphaV)}, Varianzen ${equal ? 'gleich: Student-t-Test (equal_var=True)' : 'verschieden: Welch-t-Test (equal_var=False)'}.`);
       if (has('t2')) {
         const ma = ST.mean(A), mb = ST.mean(B), na = A.length, nb = B.length;
         let t, df;
@@ -1859,11 +1859,11 @@ function buildCell(keys, scol, X) {
         else { const se = va / na + vb / nb; t = (ma - mb) / Math.sqrt(se); df = se * se / ((va / na) ** 2 / (na - 1) + (vb / nb) ** 2 / (nb - 1)); }
         const p = ST.tp(t, df), rej = p < alphaV;
         O.push(`mean a = ${fnum(ma)}  mean b = ${fnum(mb)}`, `t = ${fnum(t)}  p = ${fnum(p)}`, rej ? 'reject H0' : 'cannot reject H0');
-        say2(`${pcmp(p, alphaV)}: H0 (equal means) ${rej ? 'is rejected' : 'cannot be rejected'}. The mean ${low(vlab)} of ${la} (${r4(ma)}${u}) and ${lb} (${r4(mb)}${u}) ${rej ? 'differs significantly' : 'does not differ significantly'}.`,
-          `${pcmpDe(p, alphaV)}: H0 (gleiche Mittelwerte) ${rej ? 'wird verworfen' : 'kann nicht verworfen werden'}. Der Mittelwert ${listPair ? '' : 'von ' + D(valCol) + ' '}unterscheidet sich zwischen ${X.laDe || la} (${r4(ma)}${u}) und ${X.lbDe || lb} (${r4(mb)}${u}) ${rej ? 'signifikant' : 'nicht signifikant'}.`);
+        say2(`${pcmp(p, alphaV)}, H0 (equal means) ${rej ? 'rejected' : 'not rejected'}: ${la} (${r4(ma)}${u}) and ${lb} (${r4(mb)}${u}) differ ${rej ? '' : 'not '}significantly.`,
+          `${pcmpDe(p, alphaV)}, H0 (gleiche Mittelwerte) ${rej ? 'verworfen' : 'nicht verworfen'}: ${X.laDe || la} (${r4(ma)}${u}) und ${X.lbDe || lb} (${r4(mb)}${u}) unterscheiden sich ${rej ? '' : 'nicht '}signifikant.`);
       }
-    } else if (has('t2')) say2(`p = … < or ≥ α = ${alphaV}: H0 (equal means) is rejected / cannot be rejected. The means of the two groups differ significantly / do not differ significantly.`,
-      `p = … < oder ≥ α = ${alphaV}: H0 (gleiche Mittelwerte) wird verworfen / kann nicht verworfen werden. Die Mittelwerte der beiden Gruppen unterscheiden sich signifikant / nicht signifikant.`);
+    } else if (has('t2')) say2(`p = … < / ≥ α = ${alphaV}, H0 (equal means) rejected / not rejected: the two groups differ significantly / not significantly.`,
+      `p = … < / ≥ α = ${alphaV}, H0 (gleiche Mittelwerte) verworfen / nicht verworfen: die Gruppen unterscheiden sich signifikant / nicht signifikant.`);
   }
   if (has('anova')) {
     blank();
@@ -1881,15 +1881,15 @@ function buildCell(keys, scol, X) {
         [...G.keys()].sort().forEach(g => O.push(`${g}: ${fnum(ST.mean(G.get(g)))}`));
         if (/manual|von hand|by hand/i.test(X.text)) O.push(`SSB = ${fnum(ssb)}  SSW = ${fnum(ssw)}`);
         O.push(`F = ${fnum(F)}  p = ${fnum(p)}`);
-        say2(`${pcmp(p, alphaV)}: H0 (all group means equal) ${rej ? 'is rejected' : 'cannot be rejected'}. The mean ${low(valCol)} ${rej ? 'differs significantly between at least two' : 'does not differ significantly between the'} ${low(grpCol)} groups.`,
-          `${pcmpDe(p, alphaV)}: H0 (alle Gruppenmittelwerte gleich) ${rej ? 'wird verworfen' : 'kann nicht verworfen werden'}. Der Mittelwert von ${D(valCol)} unterscheidet sich ${rej ? 'zwischen mindestens zwei Gruppen von ' + D(grpCol) + ' signifikant' : 'zwischen den Gruppen von ' + D(grpCol) + ' nicht signifikant'}.`);
+        say2(`${pcmp(p, alphaV)}, H0 (all group means equal) ${rej ? 'rejected' : 'not rejected'}: ${valCol} differs ${rej ? 'significantly between at least two' : 'not significantly between the'} ${grpCol} groups.`,
+          `${pcmpDe(p, alphaV)}, H0 (alle Gruppenmittelwerte gleich) ${rej ? 'verworfen' : 'nicht verworfen'}: ${D(valCol)} unterscheidet sich ${rej ? 'zwischen mindestens zwei ' + D(grpCol) + '-Gruppen signifikant' : 'zwischen den ' + D(grpCol) + '-Gruppen nicht signifikant'}.`);
       }
-    } else say2(`p = … < or ≥ α = ${alphaV}: H0 (all group means equal) is rejected / cannot be rejected.`, `p = … < oder ≥ α = ${alphaV}: H0 (alle Gruppenmittelwerte gleich) wird verworfen / kann nicht verworfen werden.`);
+    } else say2(`p = … < / ≥ α = ${alphaV}, H0 (all group means equal) rejected / not rejected.`, `p = … < / ≥ α = ${alphaV}, H0 (alle Gruppenmittelwerte gleich) verworfen / nicht verworfen.`);
   }
 
   // two columns: covariance, correlation, scatter, regression
-  const corrWarn = (c, en) => { const t = X.T(c); return t === 'nominal' || t === 'id' ? (en ? `Careful: ${c} is nominal, its numbers are only codes. A correlation with it has no meaning: another coding of the same categories gives another value.`
-    : `Achtung: ${c} ist nominal, die Zahlen sind nur Codes. Eine Korrelation damit hat keine Bedeutung: eine andere Codierung derselben Kategorien gibt einen anderen Wert.`) : t === 'ordinal' ? (en ? `${c} is ordinal, so Spearman is the right measure, not Pearson.` : `${c} ist ordinal, richtig ist daher Spearman, nicht Pearson.`) : ''; };
+  const corrWarn = (c, en) => { const t = X.T(c); return t === 'nominal' || t === 'id' ? (en ? `Careful: ${c} is nominal (codes only): a correlation is meaningless, another coding gives another value.`
+    : `Achtung: ${c} ist nominal (nur Codes): Korrelation sinnlos, eine andere Codierung gibt einen anderen Wert.`) : t === 'ordinal' ? (en ? `${c} is ordinal: use Spearman, not Pearson.` : `${c} ist ordinal: Spearman statt Pearson.`) : ''; };
   const withM = X.text.match(/\bwith\s+(?:the\s+)?`?([A-Za-z_][\w.\-]*)`?/i), target = withM && scol.find(n => n.toLowerCase() === withM[1].toLowerCase());
   if (has('corr') && target && scol.length > 2) {
     const others = scol.filter(n => n !== target);
@@ -1916,25 +1916,26 @@ function buildCell(keys, scol, X) {
     if (xy && X.scale) xy[0] = xy[0].map(v => v * 100);
     if (xy) {
       const [x, y] = xy, cv = ST.cov(x, y), r = ST.corr(x, y), rs = ST.corr(ST.rank(x), ST.rank(y));
-      if (has('cov')) { O.push(`Covariance: ${fnum(cv)}`); say2(`The covariance is ${r4(cv)}${X.scale ? ' (' + low(c1) + ' in cents)' : ''}: higher ${low(c1)} tends to go with ${cv >= 0 ? 'higher' : 'lower'} ${low(c2)}. Its size depends on the units, so it says nothing about how strong the relationship is.`,
-        `Die Kovarianz beträgt ${r4(cv)}${X.scale ? ' (' + D(c1) + ' in Cent)' : ''}: ein höheres ${D(c1)} geht eher mit ${cv >= 0 ? 'höherem' : 'niedrigerem'} ${D(c2)} einher. Ihre Größe hängt von den Einheiten ab, über die Stärke des Zusammenhangs sagt sie nichts.`);
-        if (X.scale) say2('In cents the covariance is 100 times larger, although the relationship is the same. That is why the covariance cannot show how strong a relationship is.',
-          'In Cent ist die Kovarianz 100-mal so groß, obwohl der Zusammenhang gleich bleibt. Darum taugt die Kovarianz nicht als Maß für die Stärke.'); }
+      if (has('cov')) { O.push(`Covariance: ${fnum(cv)}`);
+        if (X.scale) say2(`Covariance in cents: ${r4(cv)}, 100 times larger, although the relationship stays the same: covariance is no measure of strength.`,
+          `Kovarianz in Cent: ${r4(cv)}, also 100-mal so groß, obwohl der Zusammenhang gleich bleibt: die Kovarianz taugt nicht als Maß für die Stärke.`);
+        else say2(`Covariance ${r4(cv)}: higher ${low(c1)} tends to go with ${cv >= 0 ? 'higher' : 'lower'} ${low(c2)}. Its size depends on the unit and says nothing about strength.`,
+          `Kovarianz ${r4(cv)}: höheres ${D(c1)} geht eher mit ${cv >= 0 ? 'höherem' : 'niedrigerem'} ${D(c2)} einher. Größe hängt von der Einheit ab, sagt nichts über die Stärke.`); }
       if (has('corr')) {
         O.push(`Pearson   : ${fnum(r)}`, `Spearman  : ${fnum(rs)}`);
         const dir = (v, en) => Math.abs(v) < 0.1 ? '' : en ? (v > 0 ? 'positive ' : 'negative ') : (v > 0 ? 'positiver ' : 'negativer ');
         const ord = [c1, c2].some(c => X.T(c) === 'ordinal');
-        say2(`Pearson r = ${r4(r)}: ${strength(r)} ${dir(r, 1)}linear relationship between ${low(c1)} and ${low(c2)}.`,
-          `Pearson r = ${r4(r)}: ${strengthDe(r)} ${dir(r, 0)}linearer Zusammenhang zwischen ${D(c1)} und ${D(c2)}.`);
-        if (X.scale) say2('The correlation does not change with the unit, because it has no unit itself; the interpretation stays the same.',
-          'Die Korrelation ändert sich mit der Einheit nicht, weil sie selbst keine Einheit hat; die Deutung bleibt gleich.');
-        if (ord || /spearman|rank|ordinal/i.test(X.text)) say2(`Spearman ρ = ${r4(rs)}: ${strength(rs)} ${dir(rs, 1)}monotonic relationship between ${low(c1)} and ${low(c2)}.`,
-          `Spearman ρ = ${r4(rs)}: ${strengthDe(rs)} ${dir(rs, 0)}monotoner Zusammenhang zwischen ${D(c1)} und ${D(c2)}.`);
+        const sEn = v => strength(v).replace(/^(a|an) /, ''), sDe = v => strengthDe(v).replace(/^ein /, '');
+        if (X.scale) say2(`In cents r stays ${r4(r)}: the correlation has no unit, the interpretation stays the same.`,
+          `In Cent bleibt r = ${r4(r)}: die Korrelation hat keine Einheit, die Deutung bleibt gleich.`);
+        else say2(`Pearson r = ${r4(r)}: ${sEn(r)} ${dir(r, 1)}linear relationship.`, `Pearson r = ${r4(r)}: ${sDe(r)} ${dir(r, 0)}linearer Zusammenhang.`);
+        if (ord || /spearman|rank|ordinal/i.test(X.text)) say2(`Spearman ρ = ${r4(rs)}: ${sEn(rs)} ${dir(rs, 1)}monotonic relationship.`,
+          `Spearman ρ = ${r4(rs)}: ${sDe(rs)} ${dir(rs, 0)}monotoner Zusammenhang.`);
         [c1, c2].forEach(c => { const w = corrWarn(c, 1); if (w) say2(w, corrWarn(c, 0)); });
-        if (Math.abs(r) >= 0.3) say2('Correlation does not imply causation.', 'Korrelation heißt nicht Kausalität.');
+        if (Math.abs(r) >= 0.3 && !X.scale) say2('Correlation does not imply causation.', 'Korrelation heißt nicht Kausalität.');
       }
-    } else if (has('corr')) say2(`Pearson r = …: a weak / moderate / strong positive / negative linear relationship between ${low(c1)} and ${low(c2)}.`,
-      `Pearson r = …: ein schwacher / mittlerer / starker positiver / negativer linearer Zusammenhang zwischen ${D(c1)} und ${D(c2)}.`);
+    } else if (has('corr')) say2(`Pearson r = …: weak / moderate / strong positive / negative linear relationship.`,
+      `Pearson r = …: schwacher / mittlerer / starker positiver / negativer linearer Zusammenhang.`);
   }
   if (has('reg')) {
     blank();
@@ -1957,8 +1958,8 @@ function buildCell(keys, scol, X) {
       if (!xy) return;
       const [x, y] = xy, b1 = ST.cov(x, y) / ST.var(x, 1), b0 = ST.mean(y) - b1 * ST.mean(x), r2 = ST.corr(x, y) ** 2;
       O.push(RP.length > 1 ? `${yc} = ${b0.toFixed(3)} + ${b1.toFixed(3)} * ${xc}   R2 = ${r2.toFixed(3)}` : `${yc} = ${b0.toFixed(3)} + ${b1.toFixed(3)} * ${xc}`, ...(RP.length > 1 ? [] : [`R2 = ${r2.toFixed(3)}`]));
-      say2(`${low(yc)} = ${r4(b0)} + ${r4(b1)} · ${low(xc)}: per 1 unit more ${low(xc)}, ${low(yc)} ${b1 >= 0 ? 'rises' : 'falls'} by about ${r4(Math.abs(b1))} on average. R² = ${r2.toFixed(2)}, so ${Math.round(r2 * 100)} % of the variance of ${low(yc)} is explained by ${low(xc)} (${r2 >= 0.7 ? 'a good fit' : r2 >= 0.3 ? 'a moderate fit' : 'a weak fit'}).`,
-        `${D(yc)} = ${r4(b0)} + ${r4(b1)} · ${D(xc)}: pro Einheit mehr ${D(xc)} ${b1 >= 0 ? 'steigt' : 'sinkt'} ${D(yc)} im Durchschnitt um etwa ${r4(Math.abs(b1))}. R² = ${r2.toFixed(2)}, also werden ${Math.round(r2 * 100)} % der Varianz von ${D(yc)} durch ${D(xc)} erklärt (${r2 >= 0.7 ? 'gute Anpassung' : r2 >= 0.3 ? 'mittlere Anpassung' : 'schwache Anpassung'}).`);
+      say2(`${low(yc)} = ${r4(b0)} ${b1 < 0 ? '−' : '+'} ${r4(Math.abs(b1))} · ${low(xc)}: per unit of ${low(xc)}, ${low(yc)} ${b1 >= 0 ? 'rises' : 'falls'} by about ${r4(Math.abs(b1))}. R² = ${r2.toFixed(2)}: ${Math.round(r2 * 100)} % explained, ${r2 >= 0.7 ? 'good' : r2 >= 0.3 ? 'moderate' : 'weak'} fit.`,
+        `${D(yc)} = ${r4(b0)} ${b1 < 0 ? '−' : '+'} ${r4(Math.abs(b1))} · ${D(xc)}: pro Einheit ${D(xc)} ${b1 >= 0 ? 'steigt' : 'sinkt'} ${D(yc)} um etwa ${r4(Math.abs(b1))}. R² = ${r2.toFixed(2)}: ${Math.round(r2 * 100)} % erklärt, ${r2 >= 0.7 ? 'gute' : r2 >= 0.3 ? 'mittlere' : 'schwache'} Anpassung.`);
     });
   }
 
@@ -1995,11 +1996,11 @@ function buildCell(keys, scol, X) {
       const {rl, cl, N, rs, cs, tot} = xt;
       if (has('cross')) { O.push(...table([...rl, 'All'], [...cl, 'All'], (i, j) => String(i < rl.length ? (j < cl.length ? N[i][j] : rs[i]) : (j < cl.length ? cs[j] : tot)), rc, cc), '');
         let bi = 0, bj = 0; N.forEach((r, i) => r.forEach((v, j) => { if (v > N[bi][bj]) { bi = i; bj = j; } }));
-        say2(`The most frequent combination is ${rc} = ${rl[bi]} and ${cc} = ${cl[bj]} (${N[bi][bj]} of ${tot}).`, `Die häufigste Kombination ist ${rc} = ${rl[bi]} und ${cc} = ${cl[bj]} (${N[bi][bj]} von ${tot}).`); }
+        say2(`Most frequent combination: ${rc} = ${rl[bi]}, ${cc} = ${cl[bj]} (${N[bi][bj]} of ${tot}).`, `Häufigste Kombination: ${rc} = ${rl[bi]}, ${cc} = ${cl[bj]} (${N[bi][bj]} von ${tot}).`); }
       modes.forEach(md => { if (modes.length > 1) O.push(`normalize='${md}'`);
         O.push(...table(rl, cl, (i, j) => pct(N[i][j] / (md === 'index' ? rs[i] : md === 'columns' ? cs[j] : tot) * 100), rc, cc), ''); });
       if (modes.includes('index') && modes.length === 1 && !/ratio/i.test(X.text)) rl.forEach((r, i) => { let bj = 0; N[i].forEach((v, j) => { if (v > N[i][bj]) bj = j; });
-        say2(`Within ${rc} = ${r}, the most frequent ${cc} is ${cl[bj]} (${r4(N[i][bj] / rs[i] * 100)} %).`, `Innerhalb von ${rc} = ${r} ist ${cc} = ${cl[bj]} am häufigsten (${r4(N[i][bj] / rs[i] * 100)} %).`); });
+        say2(`${rc} = ${r}: most often ${cc} = ${cl[bj]} (${r4(N[i][bj] / rs[i] * 100)} %).`, `${rc} = ${r}: am häufigsten ${cc} = ${cl[bj]} (${r4(N[i][bj] / rs[i] * 100)} %).`); });
       // "print the share ... for white and for red, and the ratio"
       if (/ratio/i.test(X.text)) {
         const cv = X.valsIn(pc, X.text), rv = X.valsIn(pr, X.text);
@@ -2009,8 +2010,8 @@ function buildCell(keys, scol, X) {
             const s1 = N[i1][j] / rs[i1] * 100, s2 = N[i2][j] / rs[i2] * 100;
             L.push(`s1 = ct.loc[${pyq(rv[0], pr)}, ${pyq(cv[0], pc)}]`, `s2 = ct.loc[${pyq(rv[1], pr)}, ${pyq(cv[0], pc)}]`, "print('Share:', s1, s2, ' ratio:', s1 / s2)");
             O.push(`Share: ${fnum(s1)} ${fnum(s2)}  ratio: ${fnum(s1 / s2)}`);
-            say2(`Within ${rv[0]} ${r4(s1)} % have ${cc} = ${cv[0]}, within ${rv[1]} ${r4(s2)} %: the share is ${r4(s1 / s2)} times as high. The absolute counts (${N[i1][j]} vs. ${N[i2][j]}, ratio ${r4(N[i1][j] / N[i2][j])}) exaggerate this, because there are ${r4(rs[i1] / rs[i2])} times as many ${rv[0]} as ${rv[1]} cases. Only the conditional shares compare the chances fairly.`,
-              `Innerhalb von ${rv[0]} haben ${r4(s1)} % ${cc} = ${cv[0]}, innerhalb von ${rv[1]} ${r4(s2)} %: der Anteil ist ${r4(s1 / s2)}-mal so hoch. Die absoluten Zahlen (${N[i1][j]} zu ${N[i2][j]}, Verhältnis ${r4(N[i1][j] / N[i2][j])}) übertreiben das, weil es ${r4(rs[i1] / rs[i2])}-mal so viele Fälle mit ${rv[0]} wie mit ${rv[1]} gibt. Fair vergleichen nur die bedingten Anteile.`);
+            say2(`${cc} = ${cv[0]}: ${r4(s1)} % of ${rv[0]} vs. ${r4(s2)} % of ${rv[1]}, ${r4(s1 / s2)} times as high. The absolute counts (ratio ${r4(N[i1][j] / N[i2][j])}) exaggerate this, because there are ${r4(rs[i1] / rs[i2])} times as many ${rv[0]}; only the shares compare fairly.`,
+              `${cc} = ${cv[0]}: ${r4(s1)} % bei ${rv[0]} gegen ${r4(s2)} % bei ${rv[1]}, also ${r4(s1 / s2)}-mal so hoch. Die absoluten Zahlen (Verhältnis ${r4(N[i1][j] / N[i2][j])}) übertreiben das, weil es ${r4(rs[i1] / rs[i2])}-mal so viele ${rv[0]} gibt; fair vergleichen nur die Anteile.`);
           }
         }
       }
@@ -2085,8 +2086,8 @@ function buildCell(keys, scol, X) {
     ds.forEach(([n, v]) => {
       const k = v.filter(x => x === side).length, pp = k / v.length, od = pp / (1 - pp), ev = ST.mean(v);
       if (has('odds')) { O.push(`${n} p = ${fnum(pp)}  odds = ${fnum(od)}`);
-        say2(`${n}: p(${side}) = ${k}/${v.length} ≈ ${r4(pp)}, odds = ${r4(od)}, i.e. 1 : ${r4((1 - pp) / pp)} (for every ${side} there are ${r4((1 - pp) / pp)} other results on average).`,
-          `${n}: p(${side}) = ${k}/${v.length} ≈ ${r4(pp)}, Odds = ${r4(od)}, also 1 : ${r4((1 - pp) / pp)} (auf eine ${side} kommen im Schnitt ${r4((1 - pp) / pp)} andere Ergebnisse).`); }
+        say2(`${n}: p(${side}) = ${k}/${v.length} ≈ ${r4(pp)}, odds = ${r4(od)} (1 : ${r4((1 - pp) / pp)}).`,
+          `${n}: p(${side}) = ${k}/${v.length} ≈ ${r4(pp)}, Odds = ${r4(od)} (1 : ${r4((1 - pp) / pp)}).`); }
       if (has('expval')) { O.push(`${n} expected value = ${fnum(ev)}`); say2(`${n}: expected value ${r4(ev)} (the mean of all sides).`, `${n}: Erwartungswert ${r4(ev)} (Mittelwert aller Seiten).`); }
     });
   }
@@ -2097,8 +2098,8 @@ function buildCell(keys, scol, X) {
       "fig.update_layout(xaxis_title='Side', yaxis_title='Relative frequency')", 'fig.show()', ''));
     pick().forEach(d => { L.push(`print(pd.Series(${listCode(d)}).value_counts(normalize=True).sort_index())  # ${d[0]}`);
       const v = d[1], u2 = [...new Set(v)].sort((a, b) => a - b); O.push(`${d[0]}: ` + u2.map(x => `${x}: ${fnum(v.filter(y => y === x).length / v.length)}`).join('  ')); });
-    say2('Each side has probability (number of times it is on the die) / (number of sides); with many rolls the relative frequencies get close to these values.',
-      'Jede Seite hat die Wahrscheinlichkeit (wie oft sie auf dem Würfel ist) / (Anzahl Seiten); bei vielen Würfen nähern sich die relativen Häufigkeiten diesen Werten.');
+    say2('P(side) = how often it is on the die / number of sides; with many rolls the relative frequencies approach these values.',
+      'P(Seite) = wie oft sie auf dem Würfel ist / Anzahl Seiten; bei vielen Würfen nähern sich die relativen Häufigkeiten diesen Werten.');
   }
   if (has('pdf') || has('pdfplot')) {
     const ms = t => { const m = t.match(/mean (?:of |= ?)?(-?\d+(?:\.\d+)?)\s*([a-z%°]*)[^.]*?standard deviation (?:of |= ?)?(\d+(?:\.\d+)?)/i) || t.match(/[μµ]\s*=\s*(-?\d+(?:\.\d+)?)\s*([a-z%°]*)[^.]*?σ\s*=\s*(\d+(?:\.\d+)?)/i); return m ? {mu: +m[1], sd: +m[3], u: m[2] && UNITWORD.test(m[2]) ? m[2] : ''} : null; };
@@ -2125,8 +2126,8 @@ function buildCell(keys, scol, X) {
       const {mu, sd} = own || base, uu = (own || base).u;
       blank(); L.push(`mu, sigma = ${mu}, ${sd}`, 'xs = np.linspace(mu - 4 * sigma, mu + 4 * sigma, 200)', `fig = px.line(x=xs, y=stats.norm.pdf(xs, mu, sigma), title='Normal distribution (μ = ${mu}, σ = ${sd})')`,
         `fig.update_layout(xaxis_title='${uu ? 'Value in ' + uu : 'Value'}', yaxis_title='Density')`, 'fig.show()');
-      say2(`The density is a bell curve with its peak at μ = ${mu}${uu ? ' ' + uu : ''}; about 68 % of the values lie between ${mu - sd} and ${mu + sd}${uu ? ' ' + uu : ''} (μ ± σ), about 95 % between ${mu - 2 * sd} and ${mu + 2 * sd}${uu ? ' ' + uu : ''}.`,
-        `Die Dichte ist eine Glockenkurve mit dem Gipfel bei μ = ${mu}${uu ? ' ' + uu : ''}; etwa 68 % der Werte liegen zwischen ${mu - sd} und ${mu + sd}${uu ? ' ' + uu : ''} (μ ± σ), etwa 95 % zwischen ${mu - 2 * sd} und ${mu + 2 * sd}${uu ? ' ' + uu : ''}.`);
+      say2(`Bell curve, peak at μ = ${mu}${uu ? ' ' + uu : ''}; about 68 % within ${mu - sd} to ${mu + sd}, 95 % within ${mu - 2 * sd} to ${mu + 2 * sd}${uu ? ' ' + uu : ''}.`,
+        `Glockenkurve, Gipfel bei μ = ${mu}${uu ? ' ' + uu : ''}; etwa 68 % zwischen ${mu - sd} und ${mu + sd}, 95 % zwischen ${mu - 2 * sd} und ${mu + 2 * sd}${uu ? ' ' + uu : ''}.`);
     }
   }
   if (has('roll') && dice.length) {
@@ -2136,15 +2137,15 @@ function buildCell(keys, scol, X) {
       L.push('random.seed(42)  # gleiche Zahlen bei jedem Lauf (ohne Seed: jedes Mal andere)', "print('randint :', random.randint(1, 6))", "print('random  :', random.random())", ...ds.map(d => `print('${d[0]}:', random.choices(${listCode(d)}, k=10))`));
       const got = PYR.run(42, r => [r.randint(1, 6), r.random(), ...ds.map(d => r.choices(d[1], 10))]);
       O.push(`randint : ${got[0]}`, `random  : ${got[1]}`, ...ds.map((d, i) => `${d[0]}: [${got[2 + i].join(', ')}]`));
-      say2('The numbers are pseudo-random: a generator computes them from a start value (seed). With random.seed(42) the same numbers come every time, which makes results reproducible; without a seed they change on every run.',
-        'Die Zahlen sind pseudozufällig: ein Generator berechnet sie aus einem Startwert (Seed). Mit random.seed(42) kommen jedes Mal dieselben Zahlen, das macht Ergebnisse nachvollziehbar; ohne Seed ändern sie sich bei jedem Lauf.');
+      say2('Pseudo-random: computed from a seed. With random.seed(42) the same numbers come every time (reproducible); without a seed they change on every run.',
+        'Pseudozufällig: aus einem Startwert (Seed) berechnet. Mit random.seed(42) jedes Mal dieselben Zahlen (nachvollziehbar), ohne Seed bei jedem Lauf andere.');
     } else {
       const ns = [...new Set([...X.text.replace(/\[[^\]]*\]/g, '').matchAll(/(?<![\w.])(\d{1,6})(?![\w.])/g)].map(m => +m[1]).filter(v => v > 1 && v !== 6))].sort((a, b) => a - b);
       const sizes = ns.length ? ns : [5, 50, 500];
       L.push(`for n in [${sizes.join(', ')}]:`, `    for name, die in [${ds.map(d => `('${d[0]}', ${listCode(d)})`).join(', ')}]:`, '        rolls = random.choices(die, k=n)',
         "        fig = px.histogram(x=rolls, title=f'{name}: {n} rolls')", "        fig.update_layout(xaxis_title='Side', yaxis_title='Absolute frequency')", '        fig.show()');
-      say2(`With only ${sizes[0]} rolls the bars are very uneven and depend on chance; with ${sizes[sizes.length - 1]} rolls the relative frequencies get close to the probabilities${ds.some(d => /biased/.test(d[0])) ? ' (fair die: about 1/6 per side; biased die: no 3 at all and the 6 about twice as often)' : ''}.`,
-        `Bei nur ${sizes[0]} Würfen sind die Balken sehr ungleich und vom Zufall abhängig; bei ${sizes[sizes.length - 1]} Würfen nähern sich die relativen Häufigkeiten den Wahrscheinlichkeiten${ds.some(d => /biased/.test(d[0])) ? ' (fairer Würfel: etwa 1/6 je Seite; gezinkter Würfel: keine 3 und die 6 etwa doppelt so oft)' : ''}.`);
+      say2(`${sizes[0]} rolls: uneven bars, pure chance; ${sizes[sizes.length - 1]} rolls: close to the probabilities${ds.some(d => /biased/.test(d[0])) ? ' (fair: about 1/6 each; biased: no 3, the 6 about twice as often)' : ''}.`,
+        `${sizes[0]} Würfe: ungleiche Balken, reiner Zufall; ${sizes[sizes.length - 1]} Würfe: nahe an den Wahrscheinlichkeiten${ds.some(d => /biased/.test(d[0])) ? ' (fair: je etwa 1/6; gezinkt: keine 3, die 6 etwa doppelt so oft)' : ''}.`);
     }
   }
   if (has('decide')) {
@@ -2157,23 +2158,23 @@ function buildCell(keys, scol, X) {
       alphas.forEach(a => ps.forEach(pv => O.push(`${a} ${Number(pv)} ${Number(pv) < a ? 'reject H0' : 'keep H0'}`)));
       alphas.forEach(a => { const rj = ps.filter(pv => Number(pv) < a).map(Number);
         say2(`With α = ${a}, H0 is rejected for ${rj.length ? 'p = ' + rj.join(', ') : 'no p-value'}${rj.length < ps.length ? ' and kept for the others' : ''}.`, `Mit α = ${a} wird H0 ${rj.length ? 'bei p = ' + rj.join(', ') + ' verworfen' : 'bei keinem p-Wert verworfen'}${rj.length < ps.length ? ', bei den anderen beibehalten' : ''}.`); });
-      if (alphas.length > 1 || (allAl.length > 1 && alphas[0] === Math.min(...allAl))) say2(`A smaller α makes it harder to reject H0: fewer false alarms (type I errors), but real effects are missed more often.`, `Ein kleineres α macht das Verwerfen schwerer: weniger falsche Alarme (Fehler 1. Art), aber echte Effekte werden öfter übersehen.`);
+      if (alphas.length > 1 || (allAl.length > 1 && alphas[0] === Math.min(...allAl))) say2(`Smaller α: harder to reject H0, fewer type I errors, but real effects are missed more often.`, `Kleineres α: H0 schwerer zu verwerfen, weniger Fehler 1. Art, aber echte Effekte werden öfter übersehen.`);
     }
   }
   if (has('replace')) {
     const bl = Object.keys(X.lists)[0] || 'balls', nb = X.lists[bl] ? X.lists[bl].length : 5, k = +(X.text.match(/k\s*=\s*(\d+)/g) || ['k=' + (nb + 1)]).map(m => +m.replace(/\D/g, '')).reduce((a, b) => Math.max(a, b));
     blank(); L.push(`print(random.choices(${bl}, k=${k}))  # mit Zurücklegen: geht`, `print(random.sample(${bl}, k=${k}))   # ohne Zurücklegen: Fehler, wenn k > ${nb}`);
     if (k > nb) O.push('[…6 Zahlen, Wiederholungen möglich…]', 'ValueError: Sample larger than population or is negative');
-    say2(`random.choices draws with replacement, so every ball can come again and it can draw ${k} times from ${nb} balls. random.sample draws without replacement: every ball at most once, so it cannot draw ${k} out of ${nb} balls and stops with "ValueError: Sample larger than population or is negative".`,
-      `random.choices zieht mit Zurücklegen, jede Kugel kann wieder kommen, darum gehen auch ${k} Züge aus ${nb} Kugeln. random.sample zieht ohne Zurücklegen, jede Kugel höchstens einmal, darum kann es nicht ${k} aus ${nb} Kugeln ziehen und bricht mit "ValueError: Sample larger than population or is negative" ab.`);
+    say2(`random.choices draws with replacement, so ${k} draws from ${nb} balls work. random.sample draws without replacement, so ${k} out of ${nb} is impossible: ValueError.`,
+      `random.choices zieht mit Zurücklegen, darum gehen ${k} Züge aus ${nb} Kugeln. random.sample zieht ohne Zurücklegen, ${k} aus ${nb} ist unmöglich: ValueError.`);
   }
   if (has('seed')) {
     const TX = X.text + '\n' + X.code;
     if (/np\.random\.seed/.test(TX) && /random\.randint/.test(TX)) {
       blank(); L.push('random.seed(1)  # passt zu random.randint; np.random.seed wirkt nur auf np.random', 'print([random.randint(1, 6) for _ in range(5)])');
       O.push('[' + PYR.run(1, r => Array.from({length: 5}, () => r.randint(1, 6))).join(', ') + ']  (jedes Mal gleich)');
-      say2('np.random.seed only fixes NumPy\'s generator (np.random...), but random.randint comes from Python\'s random module. So the seed has to be set with random.seed(1); then the same five numbers come every time.',
-        'np.random.seed legt nur den Generator von NumPy fest (np.random...), random.randint kommt aber aus Pythons Modul random. Darum muss der Seed mit random.seed(1) gesetzt werden; dann kommen jedes Mal dieselben fünf Zahlen.');
+      say2('np.random.seed only fixes NumPy\'s generator, random.randint uses Python\'s random module: set random.seed(1), then the same numbers come every time.',
+        'np.random.seed legt nur NumPys Generator fest, random.randint nutzt aber Pythons random: random.seed(1) setzen, dann kommen jedes Mal dieselben Zahlen.');
     }
     const seeds = [...X.text.matchAll(/random\.seed\(\s*(\d+)\s*\)/g)].map(m => +m[1]), sizes = [...X.text.matchAll(/(?:sample|size) of (?:size )?(\d+)/gi)].map(m => +m[1]);
     const sc = scol.find(n => nums(n)) || scol[0];
@@ -2202,8 +2203,8 @@ function buildCell(keys, scol, X) {
         `fig = px.line(x=np.arange(1, ${N + 1}), y=running, title='Running average of ${N} rolls')`, `fig.add_hline(y=${fnum(ev)})  # Erwartungswert`,
         "fig.update_layout(xaxis_title='Number of rolls', yaxis_title='Average of all rolls so far')", 'fig.show()');
       O.push(`expected value = ${fnum(ev)}`);
-      say2(`The running average jumps strongly at first and then settles at the expected value ${r4(ev)}: the more rolls, the closer the average gets to it (law of large numbers).`,
-        `Der laufende Mittelwert springt am Anfang stark und pendelt sich dann beim Erwartungswert ${r4(ev)} ein: je mehr Würfe, desto näher liegt der Mittelwert daran (Gesetz der großen Zahlen).`);
+      say2(`The running average jumps at first, then settles at the expected value ${r4(ev)} (law of large numbers).`,
+        `Der laufende Mittelwert springt anfangs und pendelt sich beim Erwartungswert ${r4(ev)} ein (Gesetz der großen Zahlen).`);
     } else {
       const c = scol.find(n => nums(n)) || c1, k = bigN(/sample of (\d[\d,.]*)/i) || 100, rep = bigN(/(\d[\d,.]*)\s*times/i) || 500, a = nums(c);
       xLine(c); L.push(`print('Population mean:', x.mean())`, `means = [np.mean(random.sample(list(x), ${k})) for _ in range(${rep})]`,
@@ -2226,15 +2227,15 @@ function buildCell(keys, scol, X) {
           "fig.update_layout(xaxis_title='Result of one roll', yaxis_title='Probability')", 'fig.show()', '', `# Student B: Mittelwert von je ${n} Würfen, ${R0}-mal`, 'means = []', `for _ in range(${R0}):`, `    means.append(np.mean(random.choices(die, k=${n})))`,
           `fig = px.histogram(x=means, histnorm='probability', title='Student B: means of ${n} rolls')`, `fig.update_layout(xaxis_title='Mean of ${n} rolls', yaxis_title='Probability')`, 'fig.show()', "print('mean =', np.mean(means), ' std =', np.std(means))");
         O.push(`mean ≈ ${fnum(ev)}  std ≈ ${fnum(sd / Math.sqrt(n))}`, '(erwartete Werte; durch den Zufall leicht anders)');
-        say2(`Student A only shows the distribution of single rolls, i.e. the die itself: not bell-shaped. Student B shows the distribution of the sample means: centred at the expected value ${r4(ev)}, narrower (std ≈ ${r4(sd)}/√${n} ≈ ${r4(sd / Math.sqrt(n))}) and close to a normal curve. Only B shows the central limit theorem.`,
-          `Student A zeigt nur die Verteilung einzelner Würfe, also den Würfel selbst: keine Glocke. Student B zeigt die Verteilung der Stichprobenmittel: um den Erwartungswert ${r4(ev)} zentriert, schmaler (Std ≈ ${r4(sd)}/√${n} ≈ ${r4(sd / Math.sqrt(n))}) und nahe an einer Normalverteilung. Nur B zeigt den zentralen Grenzwertsatz.`);
+        say2(`Student B is right: A only shows single rolls (the die itself, no bell). B shows the sample means: centred at ${r4(ev)}, narrower (std ≈ ${r4(sd / Math.sqrt(n))}), close to normal: central limit theorem.`,
+          `Student B hat recht: A zeigt nur einzelne Würfe (den Würfel selbst, keine Glocke). B zeigt die Stichprobenmittel: um ${r4(ev)} zentriert, schmaler (Std ≈ ${r4(sd / Math.sqrt(n))}), nahe an einer Normalverteilung: zentraler Grenzwertsatz.`);
       } else {
         L.push(`die = ${listCode(d)}`, `for sample_size in [${sizes.join(', ')}]:`, `    means = [np.mean(random.choices(die, k=sample_size)) for _ in range(${R0})]`,
           "    print(sample_size, 'mean =', np.mean(means), ' std =', np.std(means))", "    fig = px.histogram(x=means, histnorm='probability', title=f'Means of {sample_size} rolls')",
           "    fig.update_layout(xaxis_range=[0.5, 6.5], xaxis_title='Mean of the rolls', yaxis_title='Probability')", '    fig.show()');
         sizes.forEach(n => O.push(`${n} mean ≈ ${fnum(ev)}  std ≈ ${fnum(sd / Math.sqrt(n))}`)); O.push('(erwartete Werte; durch den Zufall leicht anders)');
-        say2(`The mean of the sample means stays at the expected value ${r4(ev)} for every sample size, while their standard deviation shrinks like σ/√n (${sizes.map(n => r4(sd / Math.sqrt(n))).join(', ')}). The histograms get narrower and more bell-shaped as the sample size grows, even though the die itself is not normally distributed: central limit theorem.`,
-          `Der Mittelwert der Stichprobenmittel bleibt bei jeder Stichprobengröße beim Erwartungswert ${r4(ev)}, ihre Standardabweichung schrumpft wie σ/√n (${sizes.map(n => r4(sd / Math.sqrt(n))).join(', ')}). Die Histogramme werden mit wachsender Stichprobe schmaler und glockenförmiger, obwohl der Würfel selbst nicht normalverteilt ist: zentraler Grenzwertsatz.`);
+        say2(`Sample means stay centred at ${r4(ev)}, their std shrinks like σ/√n (${sizes.map(n => r4(sd / Math.sqrt(n))).join(', ')}): the larger n, the narrower and more bell-shaped, although the die is not normal (central limit theorem).`,
+          `Die Stichprobenmittel bleiben um ${r4(ev)} zentriert, ihre Std schrumpft wie σ/√n (${sizes.map(n => r4(sd / Math.sqrt(n))).join(', ')}): je größer n, desto schmaler und glockenförmiger, obwohl der Würfel nicht normalverteilt ist (zentraler Grenzwertsatz).`);
       }
     }
   }
