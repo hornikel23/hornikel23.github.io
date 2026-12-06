@@ -28,6 +28,9 @@ as "meaning", not a test (`meaning` action, Deutung card 3 `#deutung-sig`).
 Extended on 2026-12-06 (exam eve):
 - File input reads CSV/TXT/TSV/DAT, `.xlsx`/`.xlsm` (own ZIP + `DecompressionStream`, first sheet, no library),
   ARFF and JSON. Old binary `.xls` is not supported.
+- Python lists (`income = [...]`, optionally with `DataFrame({...})`) work in the data field too, not only in the task;
+  step 0 then shows a ready cell that builds `data`. A numeric column named in a sentence with a unit ("measured in
+  Euro cents") counts as metric instead of "unklar".
 - Task text in lecturer notebook style is cleaned first (`cleanMd`: `**a)**`, emphasis, `$...$` LaTeX). Numbered
   bullets under a lettered part become sub-steps.
 - Every named column gets its own statistics, with type rules (nominal: mode + value_counts; ordinal: no mean/std,

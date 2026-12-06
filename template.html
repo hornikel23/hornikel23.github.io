@@ -1984,7 +1984,7 @@ function codeMaps(text, known) {
 }
 function renderTask(task, cols, dataGiven, opts = {}) {
   const T = parseTask(task), F = taskFacts(task, T), KW = keywordIndex();
-  const flatAll = taskLines(task).join('\n'), lists = taskLists(flatAll);
+  const flatAll = taskLines(task).join('\n'), lists = {...taskLists(opts.dataCode || ''), ...taskLists(flatAll)};
   const colOf = nm => nm && cols.find(c => c.name.toLowerCase() === String(nm).toLowerCase());
   const Tcol = nm => { const c = colOf(nm); return c ? c.type : null; }, Ucol = nm => { const c = colOf(nm); return c ? unitOf(c.desc) : ''; };
   const known = [...cols.map(c => c.name), ...F.cols];
@@ -2012,10 +2012,14 @@ function renderTask(task, cols, dataGiven, opts = {}) {
       + (T.ctx.length ? `<details><summary>Ausgangslage</summary><p>${esc(T.ctx.join(' '))}</p></details>` : '') + '</div>';
   }
   // step 0: load the data
-  const dataRef = T.code.length || T.load || /\bdata ?set\b|datensatz/i.test(task);
+  const listCell = !T.code.length && opts.dataCode && Object.keys(lists).length;
+  const dataRef = T.code.length || T.load || listCell || /\bdata ?set\b|datensatz/i.test(task);
   if (dataRef) {
     const items = [];
-    if (T.code.length) {
+    if (listCell) {
+      const ks = Object.keys(lists).filter(k => lists[k].length === Object.values(lists)[0].length);
+      items.push('Zelle mit den Listen als Tabelle (so heißt sie <code class="i">data</code>, wie auf dieser Seite):<pre class="an-code">' + esc(['import pandas as pd', ...ks.map(k => `${k} = [${lists[k].join(', ')}]`), `data = pd.DataFrame({${ks.map(k => `'${k}': ${k}`).join(', ')}})`, 'data'].join('\n')) + '</pre>');
+    } else if (T.code.length) {
       items.push('Ladezelle aus der Aufgabe kopieren und ausführen:<pre class="an-code">' + esc(T.code.join('\n')) + '</pre>');
       const rel = T.code.join('\n').match(/read_csv\(\s*['"](?!https?:)([^'"]+)['"]/);
       if (rel && F.url) items.push(`Ohne Download: statt <code class="i">'${esc(rel[1])}'</code> die Adresse einsetzen: <code class="i">'${esc(F.url)}'</code>`);
@@ -2167,9 +2171,10 @@ function renderTask(task, cols, dataGiven, opts = {}) {
 
 function run() {
   const task = $('an-task').value, desc = parseDesc($('an-desc').value);
-  let data = parseData($('an-data').value), fromCode = false;
-  if (task.trim()) {
-    const flat = taskLines(task).join('\n'), nm = flat.match(/names\s*=\s*\[([^\]]+)\]/);
+  const rawData = $('an-data').value, codeData = /^\s*[A-Za-z_]\w*\s*=\s*\[/m.test(rawData) || /DataFrame\s*\(/.test(rawData);   // Python lists pasted as data
+  let data = codeData ? null : parseData(rawData), fromCode = false;
+  if (task.trim() || codeData) {
+    const flat = taskLines(task).join('\n') + (codeData ? '\n' + rawData.replace(/\r/g, '') : ''), nm = flat.match(/names\s*=\s*\[([^\]]+)\]/);
     if (data && nm && data.cols.every(c => /^Spalte \d+$/.test(c.name))) {      // file without header: names=[...] from the load cell
       const names = nm[1].split(',').map(s => s.trim().replace(/^['"]|['"]$/g, '')).filter(Boolean);
       if (data.cols.length === names.length + 1) data.cols.shift();          // first column is the index
@@ -2203,13 +2208,19 @@ function run() {
   const cols = names.map(n => {
     const prof = data && data.cols.find(c => c.name === n);
     const d = desc[n] ?? desc[lower[n.toLowerCase()]];
-    return {name: n, prof, desc: d, u: prof ? prof.u : 0, ...classify(n, prof, d)};
+    const k = classify(n, prof, d);
+    if (k.type === 'unklar' && prof && prof.numeric) {      // "income is measured in Euro cents": a unit in the task makes it a measurement
+      const UNITS = /\b(euros?|eur|cents?|dollars?|usd|kg|kilograms?|grams?|cm|mm|metres?|meters?|km|seconds?|minutes?|hours?|years?|litres?|liters?|°c|lbs|pounds)\b|€|\$/i;
+      const hit = (task + '\n' + rawData).split(/(?<=[.!?])\s+|\n/).find(sent => word(n).test(sent) && UNITS.test(sent)) || (/\b(each |all )?measured in\b/i.test(task) && UNITS.test(task) ? task.match(/[^.\n]*measured in[^.\n]*/i)[0] : null);
+      if (hit) { k.type = 'stetig'; k.why = ['Aufgabe: gemessen in ' + hit.match(UNITS)[0] + ' („' + hit.trim().slice(0, 70) + '“), also metrisch (Verhältnisskala)']; }
+    }
+    return {name: n, prof, desc: d, u: prof ? prof.u : 0, ...k};
   });
   cols.sort((x, y) => word(y.name).test(task) - word(x.name).test(task));   // columns named in the task first
   let html = '';
-  if (task.trim()) html += renderTask(task, cols, !!data, {fromCode});
+  if (task.trim()) html += renderTask(task, cols, !!data, {fromCode, dataCode: codeData ? rawData.replace(/\r/g, '') : ''});
   if (cols.length) {
-    html += `<h4>Spalten${data ? ` <small>${data.rows} Zeilen, ${data.cols.length} Spalten${fromCode ? ', aus den Listen in der Aufgabe' : ''}</small>` : ''}</h4><div style="overflow-x:auto"><table class="an-t"><tr><th>Spalte</th><th>Typ (Vorschlag)</th><th>Warum</th><th>Erlaubt</th></tr>`;
+    html += `<h4>Spalten${data ? ` <small>${data.rows} Zeilen, ${data.cols.length} Spalten${fromCode ? (codeData ? ', aus den Listen im Datensatzfeld' : ', aus den Listen in der Aufgabe') : ''}</small>` : ''}</h4><div style="overflow-x:auto"><table class="an-t"><tr><th>Spalte</th><th>Typ (Vorschlag)</th><th>Warum</th><th>Erlaubt</th></tr>`;
     cols.forEach(c => {
       const T = TYPES[c.type], p = c.prof;
       const vals = p ? `<small>${p.u} verschiedene: ${esc(p.uniq.slice(0, 5).join(', '))}${p.u > 5 ? ', ...' : ''}</small>` : (c.desc ? `<small>${esc(c.desc.slice(0, 70))}</small>` : '');
