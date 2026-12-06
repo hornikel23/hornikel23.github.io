@@ -15,7 +15,9 @@ copies them (formulas arrive one character per line; `taskLines` glues them back
 Per step the analyzer also writes the complete Python cell (`buildCell`, recipe style, columns filled in, missing
 imports listed in step 0), so Tim can compare it with his own. With data it computes the printed numbers in the browser
 (`ST`: ddof=1, pandas' linear quantiles, average ranks for Spearman, t and F p-values via the regularized incomplete
-beta) and fills English answer sentences ("Satz"); an interpret-only step repeats the sentences of the steps before.
+beta) and fills answer sentences ("Antwort"), in English and in German (decimal comma), each block with its own copy
+button that copies `**question**` plus the answer as a Markdown cell; an interpret-only step repeats the sentences of
+the steps before.
 Data comes from the paste field, the file input (a header-less file gets its names from `names=[...]` in the load cell,
 first column dropped as index) or from number lists typed into the task (`income = [...]` + `DataFrame({...})`).
 Checked against pandas/scipy on 2026-12-05: Euro coins (mean, std, CV, three one-sample t-tests), Ricci (F-test,
