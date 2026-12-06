@@ -1044,11 +1044,24 @@ function whiteTable(t, name) {
   if (cut) fileNote = 'GEKÜRZTE print-Ausgabe: ' + (cutRows ? 'es fehlen Zeilen, die Zahlen stimmen so nicht' : 'es fehlen Spalten, die sichtbaren stimmen') + '. Im Notebook data.to_clipboard(index=False) und hier einfügen';
   return rows.map(r => r.join('\t')).join('\n');
 }
+// markdown table (| a | b |) as in a task or notebook cell -> tab table
+function mdTable(txt) {
+  const rows = txt.replace(/\r/g, '').split('\n').map(l => l.trim()).filter(l => /^\|.*\|$/.test(l));
+  const body = rows.filter(l => !/^\|[\s:|-]+\|$/.test(l));
+  if (body.length < 3) return null;
+  const cells = body.map(l => l.slice(1, -1).split('|').map(c => c.trim().replace(/^`|`$/g, '').replace(/^\*\*|\*\*$/g, '')));
+  const w = cells[0].length;
+  if (w < 2 || cells.filter(r => r.length === w).length < 0.9 * cells.length) return null;
+  if (cells[0].some(h => /^(description|beschreibung|meaning|bedeutung|explanation|erklärung)$/i.test(h))) return null;   // a column description, not data
+  return cells.map(r => r.join('\t')).join('\n');
+}
 function readPasted(raw) {
   fileNote = ''; parseNote = '';
   if (!raw.trim()) return null;
   let t = raw;
-  if (/^\s*@relation/im.test(t.slice(0, 2000))) t = arffToTable(t);
+  const md = raw.split('\n').filter(l => l.trim()).filter(l => /^\s*\|/.test(l)).length >= 0.6 * raw.split('\n').filter(l => l.trim()).length ? mdTable(raw) : null;
+  if (md) t = md;
+  else if (/^\s*@relation/im.test(t.slice(0, 2000))) t = arffToTable(t);
   else if (/^\s*[\[{]/.test(t)) { try { const j = JSON.parse(t), recs = Array.isArray(j) ? j : Object.values(j).find(Array.isArray) || []; if (recs.length && typeof recs[0] === 'object') { const k = Object.keys(recs[0]); t = [k.join('\t'), ...recs.map(r => k.map(x => r[x] ?? '').join('\t'))].join('\n'); } } catch (_) {} }
   else { const w = whiteTable(t, ''); if (w) t = w; }
   return parseData(t);
@@ -1098,7 +1111,7 @@ function parseDesc(txt) {
 const ORD_NAME = /(quality|rating|score|grade|rank|level|satisf|weathersit|severity|stage|stars?$)/i;
 const NOM_NAME = /(^id$|_id$|^id_|name|colou?r|^sex$|gender|race|origin|region|country|city|type|kind|categ|group|brand|^make$|season|month|mnth|weekday|workingday|holiday|status|code|marital|occupation|relationship|native|workclass|zip|species|label|^yr$|smoker|^side$)/i;
 const COUNT_NAME = /(^cnt$|count|number|^num|^n_|cylinders|children|rooms|doors|visits|casual|registered|^age$|hours|year)/i;
-const ORDER_WORDS = [['low', 'medium', 'high'], ['small', 'medium', 'large'], ['poor', 'fair', 'good', 'very good', 'excellent'],
+const ORDER_WORDS = [['low', 'normal', 'high'], ['normal', 'high'], ['cool', 'mild', 'hot'], ['cold', 'mild', 'warm', 'hot'], ['weak', 'strong'], ['low', 'medium', 'high'], ['small', 'medium', 'large'], ['poor', 'fair', 'good', 'very good', 'excellent'],
   ['never', 'rarely', 'sometimes', 'often', 'always'], ['bad', 'average', 'good'], ['xs', 's', 'm', 'l', 'xl'],
   ['strongly disagree', 'disagree', 'neutral', 'agree', 'strongly agree'], ['none', 'some', 'many'], ['niedrig', 'mittel', 'hoch'],
   ['klein', 'mittel', 'groß'], ['schlecht', 'mittel', 'gut'], ['sehr gut', 'gut', 'befriedigend', 'genügend', 'nicht genügend']];
@@ -2317,6 +2330,27 @@ function renderTask(task, cols, dataGiven, opts = {}) {
         grp: v => { let best = null, sc = 0; cols.forEach(c => { if (!c.prof || c.name === v || (c.prof.numeric && c.prof.u > 10)) return;
           for (const t of [text, task]) { const m = valsIn(c.prof, t); if (m.length >= 2) { const s = m.join('').length; if (s > sc) { sc = s; best = c.name; } break; } } }); return best; }};
       const cell = buildCell(keysStep, scol, X);
+      if (keysStep.has('types') && !cell.say.length && [...keysStep].every(k => ['types', 'interp', 'research', 'meaning', 'overview'].includes(k))) {        // "Name the types of attributes and justify": one sentence per column
+        const tc = (scol.length ? scol : cols.map(c => c.name)).map(n => cols.find(c => c.name === n)).filter(c => c && c.type).slice(0, 15);
+        const few = c => !c.prof.numeric || ['nominal', 'ordinal', 'unklar'].includes(c.type);
+        const ex = c => c.prof ? (few(c) ? c.prof.uniq.slice(0, 4).join(', ') + (c.prof.u > 4 ? ', …' : '') : `${c.prof.min} to ${c.prof.max}`) : '';
+        const exDe = c => c.prof ? (few(c) ? c.prof.uniq.slice(0, 4).join(', ') + (c.prof.u > 4 ? ', …' : '') : `${c.prof.min} bis ${c.prof.max}`) : '';
+        const ordSet = c => { const low = c.prof && !c.prof.numeric ? c.prof.uniq.map(v => v.toLowerCase()) : []; const set = ORDER_WORDS.find(st => low.length > 1 && low.every(v => st.includes(v))); return set ? set.filter(v => low.includes(v)).map(v => c.prof.uniq.find(u => u.toLowerCase() === v)) : null; };
+        const interval = c => /temp|celsius|°c|fahrenheit|year|jahr|date|datum/i.test(c.name + ' ' + (c.desc || ''));
+        tc.forEach(c => {
+          const bin = c.prof && c.prof.u === 2, o = ordSet(c), e = ex(c), ed = exDe(c);
+          const S2 = {
+            nominal: [`nominal${bin ? ', binary' : ''} (${e}: ${bin ? 'only two states' : 'categories without an order'}; only equal or not equal)`, `nominal${bin ? ', binär' : ''} (${ed}: ${bin ? 'nur zwei Zustände' : 'Kategorien ohne Reihenfolge'}; nur gleich oder ungleich)`],
+            id: [`nominal, a name or ID (nearly every value different; nothing to calculate)`, `nominal, ein Name oder eine Kennung (fast jeder Wert anders; nichts zu rechnen)`],
+            ordinal: [`ordinal (${o ? o.join(' < ') : e}: an order, but the distances between the levels are not defined)`, `ordinal (${o ? o.join(' < ') : ed}: eine Reihenfolge, aber die Abstände zwischen den Stufen sind nicht festgelegt)`],
+            diskret: [`numeric, discrete (${e}: counted whole numbers, differences are meaningful)`, `numerisch, diskret (${ed}: gezählte ganze Zahlen, Differenzen sind sinnvoll)`],
+            stetig: interval(c) ? [`numeric, interval-scaled and continuous (${e}: differences are meaningful, but 0 is not a true zero point, so ratios are not)`, `numerisch, intervallskaliert und stetig (${ed}: Differenzen sind sinnvoll, aber 0 ist kein echter Nullpunkt, Verhältnisse also nicht)`]
+              : [`numeric, ratio-scaled and continuous (${e}: measured values with a true zero, differences and ratios are meaningful)`, `numerisch, verhältnisskaliert und stetig (${ed}: Messwerte mit echtem Nullpunkt, Differenzen und Verhältnisse sind sinnvoll)`],
+            unklar: [`unclear from the data alone (${e}): code, rating or count? The description decides`, `aus den Daten allein unklar (${ed}): Code, Bewertung oder Anzahl? Die Beschreibung entscheidet`],
+          }[c.type];
+          if (S2) cell.say.push({en: `${c.name}: ${S2[0]}.`, de: dz(`${c.name}: ${S2[1]}.`)});
+        });
+      }
       // every cell carries the imports it uses (Tim copies single cells), unless the task's own load cell already has them
       if (cell.code.length) {
         const body = cell.code.join('\n'), loadCode = T.code.join('\n'), IMPS = [
@@ -2442,6 +2476,7 @@ function run() {
   const rawData = $('an-data').value, codeData = /^\s*[A-Za-z_]\w*\s*=\s*\[/m.test(rawData) || /DataFrame\s*\(/.test(rawData);   // Python lists pasted as data
   dataHint = task;
   let data = codeData ? null : readPasted(rawData), fromCode = false;
+  if (!data && !codeData && task.trim()) { const md = mdTable(task); if (md) { data = parseData(md); if (data) fileNote = 'Tabelle aus dem Aufgabentext'; } }
   if (task.trim() || codeData) {
     const flat = taskLines(task).join('\n') + (codeData ? '\n' + rawData.replace(/\r/g, '') : ''), nm = flat.match(/names\s*=\s*\[([^\]]+)\]/);
     if (data && nm && data.cols.every(c => /^Spalte \d+$/.test(c.name))) {      // file without header: names=[...] from the load cell

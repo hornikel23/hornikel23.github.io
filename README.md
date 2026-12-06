@@ -81,6 +81,11 @@ Extended on 2026-12-06 (exam eve):
 - Every cell starts with the imports it uses (`import random`, `px`, `stats`, `np`, `pd`, …) and defines the task lists it
   uses but no cell has defined yet (`die_fair` used in step 1, given in step 3), unless the task's own load cell does. Before,
   imports were listed only in step 0, which exists only when the task has a load cell (dice task: no `import random`).
+- Data Basics box "Attribute Types" (Tim's list has 25 boxes: 2 Data Basics + 23 Statistics; the test bed had only the 23):
+  markdown tables (`| a | b |`) are read in the data field and, when that is empty, from the task text (`mdTable`; a table
+  with a Description column stays a column description). Ordered words like High/Normal, cool/mild/hot are ordinal. A pure
+  type question gets one answer sentence per column (nominal/binary, ordinal with its order, discrete, continuous with
+  interval scale for temperature/year/date, else ratio).
 - Still by nature without computation: pure theory questions (hypothesis characteristics).
 
 Dark mode: CSS variables under `html[data-theme=dark]`; follows the system setting until switched with the header
