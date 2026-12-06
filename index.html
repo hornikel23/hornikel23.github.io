@@ -139,6 +139,8 @@ table.kz td:first-child{min-width:150px}
 .tb.no{background:var(--no-soft);color:var(--no)} .tb.mid{background:var(--warn-soft);color:#7a5d00} .tb.yes{background:var(--ok-soft);color:var(--ok)} .tb.unk{background:#eceff3;color:var(--muted)}
 .an-t td{font-size:13.5px} .an-t small{color:var(--muted)}
 .an-w{color:#7a5d00;font-size:12.5px;margin-top:3px}
+.an-warn{border:2px solid #c0392b;background:#fdecea;color:#7b1d12;border-radius:8px;padding:10px 12px;margin:8px 0 14px;font-size:14px}
+html[data-theme=dark] .an-warn{background:#3a1512;color:#f5b7ae;border-color:#e0574a}
 .an-ctx{font-size:13.5px;color:var(--muted);margin:4px 0 8px}
 .an-ctx b{color:var(--ink)}
 .an-ctx details{margin-top:4px}.an-ctx summary{cursor:pointer;color:var(--accent);font-weight:600}
@@ -1137,7 +1139,8 @@ document.querySelectorAll('pre > code').forEach(c => {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const word = k => new RegExp('(^|[^a-z0-9äöüß])' + reEsc(k) + '(?=$|[^a-z0-9äöüß])', 'i');
+const plural = (a, b) => a === b || a === b + 's' || a === b + 'es' || b === a + 's' || b === a + 'es';
+const word = k => new RegExp('(^|[^a-z0-9äöüß])' + (k.length >= 5 && /[a-z]$/i.test(k) ? reEsc(k.replace(/s$/i, '')) + '(?:s|es)?' : reEsc(k)) + '(?=$|[^a-z0-9äöüß])', 'i');   // "cylinder" finds the column cylinders
 const MISSING = new Set(['', 'na', 'nan', 'null', 'none', '?', 'n/a', '-']);
 
 // --- keywords from the two term tables on this page (one source, no second list) ---
@@ -1182,7 +1185,8 @@ function profile(name, vals, comma) {
   const present = vals.filter(v => !MISSING.has(v.toLowerCase()));
   const nums = present.map(v => comma ? v.replace(',', '.') : v).filter(v => /^-?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(v)).map(Number);
   const numeric = present.length > 0 && nums.length >= 0.95 * present.length;
-  const counts = new Map(); present.forEach(v => counts.set(v, (counts.get(v) || 0) + 1));
+  const key = v => { if (!numeric) return v; const t = comma ? v.replace(',', '.') : v; return /^-?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t) ? String(Number(t)) : v; };
+  const counts = new Map(); present.forEach(v => { const k = key(v); counts.set(k, (counts.get(k) || 0) + 1); });
   let uniq = [...counts.keys()];
   uniq.sort(numeric ? (a, b) => parseFloat(a.replace(',', '.')) - parseFloat(b.replace(',', '.')) : (a, b) => counts.get(b) - counts.get(a));
   const num = vals.map(v => { const t = comma ? v.replace(',', '.') : v; return MISSING.has(v.toLowerCase()) || !/^-?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t) ? NaN : Number(t); });
@@ -1190,6 +1194,7 @@ function profile(name, vals, comma) {
           ints: numeric && nums.every(Number.isInteger), u: counts.size, uniq,
           min: numeric ? nums.reduce((a, b) => Math.min(a, b)) : null, max: numeric ? nums.reduce((a, b) => Math.max(a, b)) : null};
 }
+let dataHint = '', parseNote = '';     // task text (names the data set), note for the status line
 function parseData(txt) {
   const lines = txt.replace(/\r/g, '').split('\n').filter(l => l.trim());
   if (lines.length < 2) return null;
@@ -1199,7 +1204,17 @@ function parseData(txt) {
   let head = rows[0];
   const num = v => /^-?(\d+[.,]?\d*|[.,]\d+)(e[-+]?\d+)?$/i.test(v);
   let header = true;
-  if (head.every(num)) { header = false; head = head.map((_, i) => 'Spalte ' + (i + 1)); }
+  const body = rows.slice(1, 60), isNumCol = j => { const v = body.map(r => r[j] ?? '').filter(x => !MISSING.has(x.toLowerCase())); return v.length > 0 && v.filter(num).length >= 0.9 * v.length; };
+  const looksData = head.some(num) && head.every((v, j) => MISSING.has(v.toLowerCase()) || num(v) === isNumCol(j));   // first row has numbers where the columns have numbers: no header
+  if (head.every(num) || looksData) {
+    header = false;
+    const n = head.length, lastText = /[a-z]/i.test(head[n - 1]) && !num(head[n - 1]);
+    const named = k => k.hint.test(dataHint) || k.cols.filter(c => c.length > 3 && word(c).test(dataHint)).length >= 2;   // task names the data set or two of its columns
+    const known = KNOWNCOLS.find(k => k.n === n && (!k.last || (k.last === 'text') === lastText) && named(k))
+      || KNOWNCOLS.find(k => k.n === n && k.file.source.includes('mpg') && /[a-z]/i.test(head[n - 1]) && head.slice(0, n - 1).every(v => num(v) || v === '?'));
+    head = known ? known.cols.slice() : head.map((_, i) => 'Spalte ' + (i + 1));
+    if (known) parseNote = 'Spaltennamen ergänzt: ' + known.label;
+  }
   else rows = rows.slice(1);
   if (header && head[0] === '' ) { head = head.slice(1); rows = rows.map(r => r.slice(1)); }   // index column
   const comma = sep !== ',';
@@ -1262,28 +1277,63 @@ function arffToTable(txt) {
 }
 // raw UCI files: no header, columns separated by spaces, text in quotes (auto-mpg.data), or adult.data without header
 const KNOWNCOLS = [
-  {file: /auto-?mpg/i, n: 9, cols: ['mpg', 'cylinders', 'displacement', 'horsepower', 'weight', 'acceleration', 'model_year', 'origin', 'car_name'], label: 'Auto MPG (UCI)'},
-  {file: /^adult\.(data|test)/i, n: 15, cols: ['age', 'workclass', 'fnlwgt', 'education', 'education-num', 'marital-status', 'occupation', 'relationship', 'race', 'sex', 'capital-gain', 'capital-loss', 'hours-per-week', 'native-country', 'income'], label: 'Adult (UCI)'},
+  {file: /auto-?mpg/i, n: 9, cols: ['mpg', 'cylinders', 'displacement', 'horsepower', 'weight', 'acceleration', 'model_year', 'origin', 'car_name'], label: 'Auto MPG (UCI)', hint: /auto[-+ _]?mpg|fetch_ucirepo\(\s*id\s*=\s*9\b/i},
+  {file: /^adult\.(data|test)/i, n: 15, cols: ['age', 'workclass', 'fnlwgt', 'education', 'education-num', 'marital-status', 'occupation', 'relationship', 'race', 'sex', 'capital-gain', 'capital-loss', 'hours-per-week', 'native-country', 'income'], label: 'Adult (UCI)', hint: /\badult(?:_data|\.data)?\b|census income|fetch_ucirepo\(\s*id\s*=\s*2\b/i},
+  // the course loads auto mpg with ucimlrepo: features (+ ids or target), copied without the header row
+  {file: /^$/, n: 8, last: 'text', cols: ['displacement', 'cylinders', 'horsepower', 'weight', 'acceleration', 'model_year', 'origin', 'car_name'], label: 'Auto MPG (ucimlrepo, mit car_name)', hint: /auto[-+ _]?mpg|fetch_ucirepo\(\s*id\s*=\s*9\b/i},
+  {file: /^$/, n: 8, last: 'num', cols: ['displacement', 'cylinders', 'horsepower', 'weight', 'acceleration', 'model_year', 'origin', 'mpg'], label: 'Auto MPG (ucimlrepo, mit mpg)', hint: /auto[-+ _]?mpg|fetch_ucirepo\(\s*id\s*=\s*9\b/i},
+  {file: /^$/, n: 7, cols: ['displacement', 'cylinders', 'horsepower', 'weight', 'acceleration', 'model_year', 'origin'], label: 'Auto MPG (ucimlrepo)', hint: /auto[-+ _]?mpg|fetch_ucirepo\(\s*id\s*=\s*9\b/i},
 ];
 let fileNote = '';
 function whiteTable(t, name) {
-  const lines = t.replace(/\r/g, '').split('\n').filter(l => l.trim()).filter(l => !/^\|/.test(l));
+  let lines = t.replace(/\r/g, '').split('\n').filter(l => l.trim()).filter(l => !/^\|/.test(l));
+  // print(data) output: drop the "[398 rows x 8 columns]" footer and the "..." of hidden rows and columns
+  const dotRow = l => /^\s*\.{2,}(\s+\.{2,})*\s*$/.test(l), cutRows = lines.some(dotRow), cutCols = lines.some(l => !dotRow(l) && /\s\.\.\.(\s|$)/.test(l)), cut = cutRows || cutCols;
+  if (/^\s*\[\d+ rows x \d+ columns\]\s*$/.test(lines[lines.length - 1] || '') || cut) {
+    lines = lines.filter(l => !/^\s*\[\d+ rows x \d+ columns\]\s*$/.test(l) && !dotRow(l)).map(l => l.replace(/\s\.\.\.(?=\s|$)/g, ' '));
+  }
   if (lines.length < 2) return null;
-  const known = KNOWNCOLS.find(k => k.file.test(name || ''));
-  const tok = l => (l.match(/"[^"]*"|[^\s"]+/g) || []).map(x => x.replace(/^["']|["']$/g, ''));
+  const known = KNOWNCOLS.find(k => k.file.test(name || '') && name) || (name ? null : KNOWNCOLS.find(k => k.n >= 9 && k.hint.test(dataHint)));
+  const unq = x => x.replace(/^["']|["']$/g, '');
+  // a tab ends a field; inside a field spaces separate, except quoted text or text after a tab ("chevrolet chevelle malibu")
+  const tok = l => { const parts = l.split('\t'); return parts.flatMap(p => { p = p.trim(); if (parts.length > 1 && /[a-z]/i.test(p) && !/^\S+$/.test(p) && !/ {2,}/.test(p)) return [unq(p)]; return (p.match(/"[^"]*"|'[^']*'|[^\s"]+/g) || []).map(unq); }); };
   const sample = lines.slice(0, 50), noSep = sample.every(l => !/[,;]/.test(l.replace(/"[^"]*"/g, '')));
+  const isNum = v => /^-?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(v) || v === '?' || /^nan$/i.test(v);
   let rows = null;
   if (noSep && sample.filter(l => / {2,}/.test(l.replace(/"[^"]*"/g, ''))).length >= 0.8 * sample.length) {        // space separated
-    rows = lines.map(tok); const n = rows[0].length;
+    rows = lines.map(tok);
+    const lead = r => { let i = 0; while (i < r.length && isNum(r[i])) i++; return i; };
+    const body = rows.slice(1), m = lead(body[0] || []);
+    if (rows.filter(r => r.length === rows[1 < rows.length ? 1 : 0].length).length < 0.9 * rows.length && m > 1 && body.filter(r => lead(r) === m).length >= 0.9 * body.length) {
+      rows = rows.map((r, i) => i === 0 && lead(r) < m ? r : r.length > m ? [...r.slice(0, m), r.slice(m).join(' ')] : r);   // unquoted text at the end of the line
+    }
+    if (rows.length > 2 && rows[0].length === rows[1].length - 1 && rows.slice(1).every(r => r.length === rows[1].length)) rows[0].unshift('');   // printed table: index column without a name
+    const n = rows[1 < rows.length ? 1 : 0].length;
     if (n < 2 || rows.filter(r => r.length === n).length < 0.9 * rows.length) return null;
-    rows = rows.map(r => r.map(v => v.replace(/\t/g, ' ')));
-  } else if (known) rows = lines.map(l => splitLine(l, ',').map(v => v.trim()));       // adult.data: commas, no header
+    rows = rows.filter(r => !r.every(v => v === '...' || v === '…')).map(r => r.map(v => v.replace(/\t/g, ' ')));
+  } else if (known && sample.every(l => splitLine(l, ',').length === known.n)) rows = lines.map(l => splitLine(l, ',').map(v => v.trim()));       // adult.data: commas, no header
   if (!rows) return null;
   const n = rows[0].length, numFirst = rows[0].filter(v => /^-?(\d+\.?\d*|\.\d+)$/.test(v)).length;
-  const sig = known || KNOWNCOLS.find(k => k.n === n && k.file.source.includes('mpg') && /[a-z]/i.test(rows[0][n - 1]) && numFirst === n - 1);
+  const sig = (known && known.n === n ? known : null) || KNOWNCOLS.find(k => k.n === n && k.file.source.includes('mpg') && /[a-z]/i.test(rows[0][n - 1]) && rows[0].slice(0, n - 1).every(isNum));
   if (sig && n === sig.n && !rows[0].some(v => sig.cols.includes(v))) { fileNote = `Spaltennamen ergänzt: ${sig.label}`; rows.unshift(sig.cols); }
   else fileNote = numFirst === n ? 'Keine Kopfzeile: Spalten heißen Spalte 1, 2, … Spaltennamen als erste Zeile einfügen' : '';
+  if (cut) fileNote = 'GEKÜRZTE print-Ausgabe: ' + (cutRows ? 'es fehlen Zeilen, die Zahlen stimmen so nicht' : 'es fehlen Spalten, die sichtbaren stimmen') + '. Im Notebook data.to_clipboard(index=False) und hier einfügen';
   return rows.map(r => r.join('\t')).join('\n');
+}
+function readPasted(raw) {
+  fileNote = ''; parseNote = '';
+  if (!raw.trim()) return null;
+  let t = raw;
+  if (/^\s*@relation/im.test(t.slice(0, 2000))) t = arffToTable(t);
+  else if (/^\s*[\[{]/.test(t)) { try { const j = JSON.parse(t), recs = Array.isArray(j) ? j : Object.values(j).find(Array.isArray) || []; if (recs.length && typeof recs[0] === 'object') { const k = Object.keys(recs[0]); t = [k.join('\t'), ...recs.map(r => k.map(x => r[x] ?? '').join('\t'))].join('\n'); } } catch (_) {} }
+  else { const w = whiteTable(t, ''); if (w) t = w; }
+  return parseData(t);
+}
+function dataStatus(d) {      // shows how the data was read: Tim sees at once whether the columns are right
+  if (!d) return 'keine Tabelle erkannt';
+  const names = d.cols.map(c => c.name), bad = names.filter(n => /^Spalte \d+$/.test(n) || /^-?[\d.,]+(\s+-?[\d.,]+)+$/.test(n) || n.length > 40);
+  return `erkannt: ${d.rows} Zeilen, ${d.cols.length} Spalten: ${names.slice(0, 12).join(', ')}${names.length > 12 ? ', …' : ''}` + (parseNote || fileNote ? '. ' + (parseNote || fileNote) : '')
+    + (bad.length ? '. ACHTUNG: Spaltennamen sehen nach Daten aus, Kopfzeile fehlt? Namen als erste Zeile einfügen oder names=[...] in die Aufgabe' : '');
 }
 async function readDataFile(f) {
   const ext = (f.name.match(/\.(\w+)$/) || [, ''])[1].toLowerCase();
@@ -1587,8 +1637,12 @@ function stepColumns(text, known) {
 }
 // "color (rows) and quality (columns)"
 function roles(text, known) {
-  const find = re => { const m = text.match(re); return m ? known.find(k => k.toLowerCase() === m[1].toLowerCase()) : null; };
-  return {r: find(/`?([A-Za-z_][\w.\-]*)`?\s*\((?:as\s+)?rows?\)/i), c: find(/`?([A-Za-z_][\w.\-]*)`?\s*\((?:as\s+)?columns?\)/i)};
+  const same = (k, w) => plural(k.toLowerCase(), w.toLowerCase());
+  const find = re => { const m = text.match(re); return m ? known.find(k => same(k, m[1])) : null; };
+  // "(as rows)" / "(as columns)" first; else "How is X distributed within each Y": Y = rows (groups, normalize='index'), X = columns
+  const r = find(/`?([A-Za-z_][\w.\-]*)`?\s*\((?:as\s+)?rows?\)/i) || find(/\bwithin\s+(?:each|every|the)\s+`?([A-Za-z_][\w.\-]*)/i) || find(/\bdistributed\s+(?:by|across|per|over)\s+(?:each\s+)?`?([A-Za-z_][\w.\-]*)/i);
+  const c = find(/`?([A-Za-z_][\w.\-]*)`?\s*\((?:as\s+)?columns?\)/i) || find(/`?([A-Za-z_][\w.\-]*)`?\s+(?:is\s+|are\s+)?(?:\w+\s+)?distributed\s+(?:within|by|across|per|over)\b/i);
+  return {r, c: c && c !== r ? c : null};
 }
 // unit from a column description: "alcohol content in % vol", "sugar in g/l"
 const UNITWORD = /^(%\s*vol|%|€|\$|°c|°f|g|kg|mg|cm|mm|m|km|s|sec|min|h|l|ml|eur|euros?|usd|grams?|kilograms?|cents?|years?|hours?|minutes?|seconds?|dollars?|lbs|mpg|[a-zµ]{1,3}\/[a-zµ0-9³]{1,3})$/i;
@@ -2090,7 +2144,69 @@ function buildCell(keys, scol, X) {
     } else L.push(`ct = pd.crosstab(data[${nm(rc)}], data[${nm(cc)}], normalize='all') * 100  # 'all': von allen, 'index': je Zeile, 'columns': je Spalte`, "print(ct.loc['…', '…'])");
   }
   if (has('hist2d')) { blank(); L.push(`fig = px.density_heatmap(data, x=${nm(c1)}, y=${nm(c2)},`, `                         title='${c2 || '…'} by ${c1 || '…'}')`, `fig.update_layout(xaxis_title='${c1 || '…'}', yaxis_title='${c2 || '…'}${X.U(c2) ? ' in ' + X.U(c2) : ''}')`, 'fig.show()'); }
-  const one = (scol.length ? scol : [null]).slice(0, 6);
+  // plot list, one line per chart: "Histogram | Relative Frequency | cumulated | Variable: horsepower"
+  const specs = (has('hist') || has('pie') || has('box')) ? X.text.split('\n').map(l => {
+    const kind = /\bpie\b/i.test(l) ? 'pie' : /box ?plot/i.test(l) ? 'box' : /\bbar\s*(chart|plot|diagram|graph)?\b|balken/i.test(l) ? 'bar' : /histogra?m|histrogram/i.test(l) ? 'hist' : null;
+    const cs = X.colNames.filter(n => word(n).test(l.replace(/think about[^)]*\)?/i, '')));
+    return kind && cs.length === 1 ? {kind, c: cs[0], line: l.trim(), rel: /relativ|percent|prozent|probabilit|proportion/i.test(l), cum: /cumul|kumul/i.test(l),
+      nobin: /no[- ]?binning|without binning|no bins|ohne klassen/i.test(l), bins: +((l.match(/(\d+)\s*(?:bins|classes|klassen)|nbins\s*=\s*(\d+)/i) || [])[1] || (l.match(/nbins\s*=\s*(\d+)/i) || [])[1] || 0)} : null;
+  }).filter(Boolean) : [];
+  if (specs.length < 2 && !specs.some(sp => sp.line.includes('|'))) specs.length = 0;   // a plot list only; a single sentence keeps the normal path
+  const specDone = specs.length > 0;
+  specs.forEach((sp, i) => {
+    const say2 = (en, de) => S.push({en: (specs.length > 1 ? `(${i + 1}) ` : '') + en, de: dz((specs.length > 1 ? `(${i + 1}) ` : '') + de)});
+    const c = sp.c, pp = prof(c), T = X.T(c), cat = pp ? (!pp.numeric || ['nominal', 'ordinal', 'id'].includes(T)) : ['nominal', 'ordinal', 'id'].includes(T),
+      codes = X.codes(c) || (c === 'origin' && X.colNames.includes('cylinders') && (!pp || pp.uniq.every(v => ['1', '2', '3'].includes(String(Number(v))))) ? [[1, 'USA'], [2, 'Europe'], [3, 'Japan']] : null);   // auto mpg origin codes (UCI page)
+    const yT = sp.rel ? (sp.cum ? 'Cumulative relative frequency [%]' : 'Relative frequency [%]') : (sp.cum ? 'Cumulative absolute frequency' : 'Absolute frequency');
+    let x = c;
+    blank(); L.push(`# ${i + 1}) ${sp.line.replace(/\s*\|\s*/g, ', ').replace(/^[-*•\d.)\s]+/, '')}`);
+    if (codes && (sp.kind === 'hist' || sp.kind === 'bar' || sp.kind === 'pie')) {
+      x = c + '_name';
+      L.push(`names = {${codes.map(k => `${k[0]}: '${k[1]}'`).join(', ')}}`, `data[${nm(x)}] = data[${nm(c)}].map(names)`);
+    }
+    const vals = pp ? pp.raw.filter(v => v !== '' && !MISSING.has(v.toLowerCase())) : [];
+    const lab = v => codes ? ((codes.find(k => String(k[0]) === v || Number(k[0]) === Number(v)) || [])[1] || v) : v;
+    const cnt = new Map(); vals.forEach(v => { const k = pp.numeric ? String(Number(v)) : v; cnt.set(k, (cnt.get(k) || 0) + 1); });
+    const top = [...cnt.entries()].sort((a, b) => b[1] - a[1]), N = vals.length, pc = k => r4(k / N * 100);
+    if (sp.kind === 'pie') {
+      L.push(`print(data[${nm(x)}].value_counts(normalize=True) * 100)`, `fig = px.pie(data, names=${nm(x)})`, `fig.update_traces(textinfo='${sp.rel || !/absolut/i.test(sp.line) ? 'percent' : 'value'}+label')`, `fig.update_layout(title='Share per ${c}')`, 'fig.show()');
+      if (pp) { top.slice(0, 8).forEach(([v, k]) => O.push(`${lab(v)}: ${pc(k)} %`));
+        say2(`Largest share: ${c} = ${lab(top[0][0])} with ${pc(top[0][1])} %` + (top[1] ? `, then ${lab(top[1][0])} (${pc(top[1][1])} %)` : '') + '.', `Größter Anteil: ${c} = ${lab(top[0][0])} mit ${pc(top[0][1])} %` + (top[1] ? `, danach ${lab(top[1][0])} (${pc(top[1][1])} %)` : '') + '.'); }
+      return;
+    }
+    if (sp.kind === 'box') { L.push(`fig = px.box(data, y=${nm(c)})`, `fig.update_layout(title='Boxplot of ${c}', yaxis_title='${ax(c)}')`, 'fig.show()'); return; }
+    if (sp.kind === 'bar' || (sp.nobin && !cat)) {        // no binning: one bar per value
+      const yc = sp.rel ? 'proportion' : 'count';
+      L.push(`counts = data[${nm(x)}].value_counts(${sp.rel ? 'normalize=True' : ''}).sort_index().reset_index()`);
+      if (sp.rel) L.push(`counts['proportion'] = counts['proportion'] * 100`);
+      if (sp.cum) L.push(`counts['${yc}'] = counts['${yc}'].cumsum()`);
+      L.push(`fig = px.bar(counts, x=${nm(x)}, y='${yc}')`, `fig.update_layout(title='${c}${sp.nobin ? ' without binning' : ''}', xaxis_title='${cat ? c : ax(c)}', yaxis_title='${yT}')`, 'fig.show()');
+      if (pp && !cat && cnt.size > 20) say2(`Almost every value occurs only once (${cnt.size} different values for ${N} rows), so the chart shows no pattern: a metric variable with many values needs binning.`,
+        `Fast jeder Wert kommt nur einmal vor (${cnt.size} verschiedene Werte bei ${N} Zeilen), darum zeigt das Diagramm kein Muster: eine metrische Variable mit vielen Werten braucht Klassen.`);
+      else if (pp) { top.slice(0, 8).forEach(([v, k]) => O.push(`${lab(v)}: ${sp.rel ? pc(k) + ' %' : k}`));
+        say2(`Most frequent: ${lab(top[0][0])} (${sp.rel ? pc(top[0][1]) + ' %' : top[0][1]})` + (top[1] ? `, then ${lab(top[1][0])} (${sp.rel ? pc(top[1][1]) + ' %' : top[1][1]})` : '') + '.', `Am häufigsten: ${lab(top[0][0])} (${sp.rel ? pc(top[0][1]) + ' %' : top[0][1]})` + (top[1] ? `, danach ${lab(top[1][0])} (${sp.rel ? pc(top[1][1]) + ' %' : top[1][1]})` : '') + '.'); }
+      return;
+    }
+    // histogram
+    const opt = [sp.bins ? `nbins=${sp.bins}` : '', sp.rel ? "histnorm='percent'" : '', sp.cum ? 'cumulative=True' : ''].filter(Boolean);
+    if (cat) { if (pp) L.push(`print(data[${nm(x)}].value_counts())`); }
+    L.push(`fig = px.histogram(data, x=${nm(x)}${opt.length ? ', ' + opt.join(', ') : ''}${codes ? `, category_orders={${nm(x)}: [${codes.map(k => `'${k[1]}'`).join(', ')}]}` : ''})`,
+      `fig.update_layout(title='${cat ? 'Number per ' + c : (sp.cum ? 'Cumulated ' : 'Distribution of ') + c}', xaxis_title='${cat ? c : ax(c)}', yaxis_title='${yT}')`, 'fig.show()');
+    if (!pp) return;
+    if (cat) { top.slice(0, 8).forEach(([v, k]) => O.push(`${lab(v)}: ${k}`));
+      say2(`Most frequent: ${lab(top[0][0])} (${top[0][1]})` + top.slice(1, 3).map(([v, k]) => `, then ${lab(v)} (${k})`).join('') + '.', `Am häufigsten: ${lab(top[0][0])} (${top[0][1]})` + top.slice(1, 3).map(([v, k]) => `, danach ${lab(v)} (${k})`).join('') + '.');
+      if (T === 'nominal' && !codes && pp.numeric) say2(`${c} is nominal: the numbers are codes, so the bars are categories, not a scale.`, `${c} ist nominal: die Zahlen sind Codes, die Balken sind Kategorien, keine Skala.`);
+      return; }
+    const a = pp.num.filter(v => !isNaN(v)), u = X.U(c) ? ' ' + X.U(c) : '', q = p => r4(ST.q(a, p)), miss = pp.raw.length - a.length;
+    if (sp.cum) { const below = t => r4(a.filter(v => v <= t).length / a.length * 100);
+      say2(`50 % of the values are at most ${q(.5)}${u}, 75 % at most ${q(.75)}${u} and 90 % at most ${q(.9)}${u}.${miss ? ` The ${miss} missing values are not included.` : ''}`,
+        `50 % der Werte liegen bei höchstens ${q(.5)}${u}, 75 % bei höchstens ${q(.75)}${u} und 90 % bei höchstens ${q(.9)}${u}.${miss ? ` Die ${miss} fehlenden Werte zählen nicht mit.` : ''}`); return; }
+    const sk = ST.skew(a);
+    const shape = sk > 0.5 ? ['right-skewed (long tail to large values)', 'rechtsschief (langer Ausläufer zu großen Werten)'] : sk < -0.5 ? ['left-skewed (long tail to small values)', 'linksschief (langer Ausläufer zu kleinen Werten)'] : ['roughly symmetric', 'etwa symmetrisch'];
+    say2(`The distribution is ${shape[0]}; the middle 50 % lie between ${q(.25)} and ${q(.75)}${u}, range ${r4(ST.min(a))} to ${r4(ST.max(a))}${u}.`,
+      `Die Verteilung ist ${shape[1]}; die mittleren 50 % liegen zwischen ${q(.25)} und ${q(.75)}${u}, Spannweite ${r4(ST.min(a))} bis ${r4(ST.max(a))}${u}.`);
+  });
+  const one = specDone ? [] : (scol.length ? scol : [null]).slice(0, 6);
   if (has('box')) one.forEach(c => { blank(); L.push(`fig = px.box(data, y=${nm(c)}, title='Boxplot of ${c || '…'}')`, `fig.update_layout(yaxis_title='${ax(c)}')`, 'fig.show()'); });
   if (has('hist')) one.forEach(c => {
     blank(); const pp = prof(c), cat = pp && (!pp.numeric || ['nominal', 'ordinal', 'id'].includes(X.T(c))), codes = X.codes(c);
@@ -2492,10 +2608,32 @@ function renderTask(task, cols, dataGiven, opts = {}) {
   return html;
 }
 
+// column names in the task as the lecturer typed them: "model year" -> model_year, "hoursepower" -> horsepower
+function lev(a, b) {
+  const d = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { let prev = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; } }
+  return d[b.length];
+}
+function alignNames(task, names) {
+  let t = task;
+  names.filter(n => /[_\-. ]/.test(n)).forEach(n => {
+    const re = new RegExp('(^|[^A-Za-z0-9_])(' + n.split(/[_\-. ]+/).map(reEsc).join('[ _\\-.]?') + ')(?=$|[^A-Za-z0-9_])', 'gi');
+    t = t.replace(re, (m, a, w) => w === n ? m : a + n);
+  });
+  const low = names.map(n => n.toLowerCase());
+  t = t.replace(/(^|[^A-Za-z0-9_'"`])([A-Za-z][A-Za-z_]{4,})(?=$|[^A-Za-z0-9_])/g, (m, a, w) => {
+    const lw = w.toLowerCase(); if (low.includes(lw)) return m;
+    if (names.some(n => plural(n.toLowerCase(), lw))) return m;   // plural or singular of a column: keep the lecturer's word
+    const c = names.filter(n => n.length >= 5 && n[0].toLowerCase() === lw[0] && Math.abs(n.length - w.length) <= 2 && lev(lw, n.toLowerCase()) <= (n.length >= 9 ? 2 : 1));
+    return c.length === 1 ? a + c[0] : m;
+  });
+  return t;
+}
 function run() {
-  const task = $('an-task').value, desc = parseDesc($('an-desc').value);
+  let task = $('an-task').value; const desc = parseDesc($('an-desc').value);
   const rawData = $('an-data').value, codeData = /^\s*[A-Za-z_]\w*\s*=\s*\[/m.test(rawData) || /DataFrame\s*\(/.test(rawData);   // Python lists pasted as data
-  let data = codeData ? null : parseData(rawData), fromCode = false;
+  dataHint = task;
+  let data = codeData ? null : readPasted(rawData), fromCode = false;
   if (task.trim() || codeData) {
     const flat = taskLines(task).join('\n') + (codeData ? '\n' + rawData.replace(/\r/g, '') : ''), nm = flat.match(/names\s*=\s*\[([^\]]+)\]/);
     if (data && nm && data.cols.every(c => /^Spalte \d+$/.test(c.name))) {      // file without header: names=[...] from the load cell
@@ -2525,6 +2663,17 @@ function run() {
   const descKeys = Object.keys(desc), lower = Object.fromEntries(descKeys.map(k => [k.toLowerCase(), k]));
   const names = data ? data.cols.map(c => c.name) : [];
   descKeys.forEach(k => { if (!names.some(n => n.toLowerCase() === k.toLowerCase())) names.push(k); });
+  if (names.length) task = alignNames(task, names);
+  let warnHtml = '';
+  if (data && task.trim()) {        // a column the task names but the data does not have: data read wrongly or a different version
+    const has = c => names.some(n => n.toLowerCase() === c.toLowerCase());
+    const sets = KNOWNCOLS.filter(k => k.cols.filter(has).length >= 3);
+    const miss = [...new Set(sets.flatMap(k => k.cols))].filter(k => k.length > 3 && word(k).test(task) && !has(k) && !names.some(n => word(n).test(k)));
+    const odd = data.cols.filter(c => /^Spalte \d+$/.test(c.name) || /^-?[\d.,]+(\s+-?[\d.,]+)+/.test(c.name) || c.name.length > 40);
+    const cutNote = /GEKÜRZTE/.test(fileNote) ? (/Zeilen/.test(fileNote) ? 'das ist eine gekürzte print-Ausgabe (mit „...“): es fehlen Zeilen, die Zahlen unten stimmen NICHT' : 'das ist eine print-Ausgabe mit ausgeblendeten Spalten („...“): die sichtbaren Spalten stimmen, die anderen fehlen') : '';
+    if (miss.length || odd.length || cutNote) warnHtml = '<div class="an-warn"><b>Achtung, Daten prüfen:</b> ' + [cutNote, miss.length ? 'die Aufgabe nennt ' + miss.map(esc).join(', ') + ', die Daten haben diese Spalte nicht' : '', odd.length ? 'Spaltennamen sehen nach Daten aus (' + odd.slice(0, 3).map(c => esc(c.name.slice(0, 30))).join(', ') + '): Kopfzeile fehlt' : ''].filter(Boolean).join('; ')
+      + '. Gelesen: ' + data.cols.map(c => esc(c.name)).join(', ') + '. Abhilfe: im Notebook <code class="i">data.to_clipboard(index=False)</code> und hier einfügen, oder Spaltennamen als erste Zeile.</div>';
+  }
   const NOTCOL = /^(for|in|if|else|while|def|return|import|from|true|false|none|and|or|not|print|range|len|list|lambda|with|as|histnorm|alpha|equal_var|ddof|normalize|margins|seed|k)$/i;
   const MODPFX = /^(fig|np|pd|px|stats|scipy|random|statistics|math|plt|sns|data|df|\w*_data|cars|adult|wine|coins)\./;
   if (!data) (task.match(/`([A-Za-z_][\w.\-]*)`/g) || []).map(s => s.slice(1, -1)).filter(n => !NOTCOL.test(n) && !MODPFX.test(n) && !/^\d/.test(n)).forEach(n => { if (!names.includes(n)) names.push(n); });
@@ -2540,7 +2689,7 @@ function run() {
     return {name: n, prof, desc: d, u: prof ? prof.u : 0, ...k};
   });
   cols.sort((x, y) => word(y.name).test(task) - word(x.name).test(task));   // columns named in the task first
-  let html = '';
+  let html = warnHtml;
   if (task.trim()) html += renderTask(task, cols, !!data, {fromCode, dataCode: codeData ? rawData.replace(/\r/g, '') : ''});
   if (cols.length) {
     html += `<h4>Spalten${data ? ` <small>${data.rows} Zeilen, ${data.cols.length} Spalten${fromCode ? (codeData ? ', aus den Listen im Datensatzfeld' : ', aus den Listen in der Aufgabe') : ''}</small>` : ''}</h4><div style="overflow-x:auto"><table class="an-t"><tr><th>Spalte</th><th>Typ (Vorschlag)</th><th>Warum</th><th>Erlaubt</th></tr>`;
@@ -2564,12 +2713,19 @@ $('an-out').addEventListener('click', async e => {
   b.textContent = 'Kopiert'; b.classList.add('done'); setTimeout(() => { b.textContent = 'Kopieren'; b.classList.remove('done'); }, 1400);
 });
 $('an-clear').addEventListener('click', () => { ['an-task', 'an-data', 'an-desc'].forEach(id => $(id).value = ''); $('an-file').value = ''; $('an-fstat').textContent = 'CSV, TXT, TSV, Excel (.xlsx), ARFF, JSON'; $('an-out').innerHTML = ''; });
+let pasteTimer = 0;
+$('an-data').addEventListener('input', () => { clearTimeout(pasteTimer); pasteTimer = setTimeout(() => {
+  const v = $('an-data').value, st = $('an-fstat');
+  if (!v.trim()) { st.textContent = 'CSV, TXT, TSV, Excel (.xlsx), ARFF, JSON'; return; }
+  if (/^\s*[A-Za-z_]\w*\s*=\s*\[/m.test(v) || /DataFrame\s*\(/.test(v)) { st.textContent = 'Python-Listen erkannt: werden beim Analysieren zur Tabelle'; return; }
+  dataHint = $('an-task').value; st.textContent = dataStatus(readPasted(v));
+}, 250); });
 $('an-file').addEventListener('change', async e => {
   const f = e.target.files[0], st = $('an-fstat'); if (!f) return;
   st.textContent = 'wird gelesen …';
-  try { fileNote = ''; const t = await readDataFile(f); $('an-data').value = t; const d = parseData(t);
+  try { fileNote = ''; parseNote = ''; dataHint = $('an-task').value; const t = await readDataFile(f); $('an-data').value = t; const d = parseData(t);
     if (d && !fileNote && d.cols.every(c => /^Spalte \d+$/.test(c.name))) fileNote = 'Keine Kopfzeile: Spalten heißen Spalte 1, 2, … Spaltennamen als erste Zeile einfügen (oder names=[...] in der Aufgabe)';
-    st.textContent = d ? `${f.name}: ${d.rows} Zeilen, ${d.cols.length} Spalten geladen${fileNote ? '. ' + fileNote : ''}` : `${f.name}: keine Tabelle erkannt`; }
+    st.textContent = f.name + ': ' + dataStatus(d); }
   catch (err) { st.textContent = 'Datei nicht lesbar: ' + err.message; }
 });
 window.__analyze = run; window.__PYR = PYR;

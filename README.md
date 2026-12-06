@@ -3,7 +3,9 @@
 One static page (`index.html`): a guide from exam question to recipe, attribute types, 14 tested
 Python recipes for descriptive statistics, probability, hypothesis tests and regression.
 
-"Notfall-Analyse" (collapsed, in the help zone): rule-based, no AI, runs only in the browser. It matches the task text
+"Notfall-Analyse" (collapsed, in the help zone): rule-based, no AI, runs only in the browser. Exam rule (lecturer, oral,
+2026-12-06): an own page and tool are allowed and may be as strong as Tim wants; only a chatbot window is forbidden.
+So the analyzer stays deterministic code in the page, never an LLM call. It matches the task text
 against the two term tables on the page (no second keyword list), and suggests an attribute type per column from the
 pasted data (CSV/TSV, `df.to_clipboard`) and the column descriptions. Rules live in the analyzer block of `template.html`.
 The task text becomes numbered steps (step 0 = load cell from the task; one step per instruction line, `a)` or question),
@@ -50,6 +52,21 @@ Extended on 2026-12-06 (exam eve):
   "compare" gets a sentence on trend and stripes.
 - Answer sentences are short on purpose (Tim, 2026-12-06): number, meaning, one reason; no repeated question words,
   a unit-change step (cents) replaces the base sentence instead of adding to it. Keep new sentences in that style.
+- Exam eve, second pass (2026-12-06 evening, after Tim's task 8 failed when the raw `auto-mpg.data` was PASTED):
+  - Pasted text goes through the same reader as a file (`readPasted`: whitespace tables, ARFF, JSON, known UCI names).
+    Before, only the file input knew raw UCI files, so a paste made the first data row the header.
+  - Raw whitespace files: a tab ends a field, quoted or tab-led text stays one field, unquoted text at the line end is
+    merged; `print(data)` output (index column, `...`, footer) is read and flagged as cut (rows cut = numbers wrong).
+  - Header detection: row 1 is data when its numbers sit in the numeric columns. Header-less data gets names from
+    `KNOWNCOLS` when the task names the data set (`hint`) or two of its columns (raw UCI order and the ucimlrepo orders).
+  - Live status under the data field ("erkannt: 398 Zeilen, 9 Spalten: …") and a red warning in the output when the task
+    names a column of the data set that the data lacks, or column names look like numbers.
+  - Task words are matched to columns: `model year` → `model_year`, typos (`hoursepower`), singular/plural (`word()`).
+  - Crosstab roles from "X distributed within each Y" (Y = rows, normalize='index').
+  - Plot lists ("Histogram | Relative Frequency | cumulated | Variable: horsepower", 2+ chart lines or a `|`): one chart
+    per line with its options (no binning → `px.bar` of `value_counts`, relative → `histnorm='percent'`, cumulated,
+    nbins, origin codes → names) and a numbered answer sentence each.
+  - Unique values of numeric columns counted by value (`9.5` = `9.50`).
 - Still by nature without computation: t-table look-ups and pure theory questions (hypothesis characteristics).
 
 Dark mode: CSS variables under `html[data-theme=dark]`; follows the system setting until switched with the header
