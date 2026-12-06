@@ -984,12 +984,38 @@ function arffToTable(txt) {
   });
   return [names.join('\t'), ...rows].join('\n');
 }
+// raw UCI files: no header, columns separated by spaces, text in quotes (auto-mpg.data), or adult.data without header
+const KNOWNCOLS = [
+  {file: /auto-?mpg/i, n: 9, cols: ['mpg', 'cylinders', 'displacement', 'horsepower', 'weight', 'acceleration', 'model_year', 'origin', 'car_name'], label: 'Auto MPG (UCI)'},
+  {file: /^adult\.(data|test)/i, n: 15, cols: ['age', 'workclass', 'fnlwgt', 'education', 'education-num', 'marital-status', 'occupation', 'relationship', 'race', 'sex', 'capital-gain', 'capital-loss', 'hours-per-week', 'native-country', 'income'], label: 'Adult (UCI)'},
+];
+let fileNote = '';
+function whiteTable(t, name) {
+  const lines = t.replace(/\r/g, '').split('\n').filter(l => l.trim()).filter(l => !/^\|/.test(l));
+  if (lines.length < 2) return null;
+  const known = KNOWNCOLS.find(k => k.file.test(name || ''));
+  const tok = l => (l.match(/"[^"]*"|[^\s"]+/g) || []).map(x => x.replace(/^["']|["']$/g, ''));
+  const sample = lines.slice(0, 50), noSep = sample.every(l => !/[,;]/.test(l.replace(/"[^"]*"/g, '')));
+  let rows = null;
+  if (noSep && sample.filter(l => / {2,}/.test(l.replace(/"[^"]*"/g, ''))).length >= 0.8 * sample.length) {        // space separated
+    rows = lines.map(tok); const n = rows[0].length;
+    if (n < 2 || rows.filter(r => r.length === n).length < 0.9 * rows.length) return null;
+    rows = rows.map(r => r.map(v => v.replace(/\t/g, ' ')));
+  } else if (known) rows = lines.map(l => splitLine(l, ',').map(v => v.trim()));       // adult.data: commas, no header
+  if (!rows) return null;
+  const n = rows[0].length, numFirst = rows[0].filter(v => /^-?(\d+\.?\d*|\.\d+)$/.test(v)).length;
+  const sig = known || KNOWNCOLS.find(k => k.n === n && k.file.source.includes('mpg') && /[a-z]/i.test(rows[0][n - 1]) && numFirst === n - 1);
+  if (sig && n === sig.n && !rows[0].some(v => sig.cols.includes(v))) { fileNote = `Spaltennamen ergänzt: ${sig.label}`; rows.unshift(sig.cols); }
+  else fileNote = numFirst === n ? 'Keine Kopfzeile: Spalten heißen Spalte 1, 2, … Spaltennamen als erste Zeile einfügen' : '';
+  return rows.map(r => r.join('\t')).join('\n');
+}
 async function readDataFile(f) {
   const ext = (f.name.match(/\.(\w+)$/) || [, ''])[1].toLowerCase();
   if (ext === 'xls') throw new Error('Altes Excel-Format (.xls): in Excel als .xlsx oder .csv speichern, oder im Notebook laden und data.to_clipboard(index=False) einfügen.');
   if (ext === 'xlsx' || ext === 'xlsm') return xlsxToTable(await f.arrayBuffer());
   const t = await f.text();
   if (ext === 'arff' || /^\s*@relation/im.test(t.slice(0, 2000))) return arffToTable(t);
+  if (ext !== 'json') { const w = whiteTable(t, f.name); if (w) return w; }
   if (ext === 'json') { const j = JSON.parse(t), recs = Array.isArray(j) ? j : Object.values(j).find(Array.isArray) || [];
     if (recs.length && typeof recs[0] === 'object') { const k = Object.keys(recs[0]); return [k.join('\t'), ...recs.map(r => k.map(x => r[x] ?? '').join('\t'))].join('\n'); } }
   return t;
@@ -1201,6 +1227,7 @@ function taskFacts(txt, T) {
 
 // what to do: one entry per recognised instruction, with code, result and recipe
 const ACT = [
+  ['nosense', /(?:correlation|korrelation)[^.?]*(?:no sense|not make sense|meaningless|not meaningful|sinnlos|keinen sinn)|(?:no sense|not make sense|meaningless|not meaningful|sinnlos|keinen sinn)[^.?]*(?:correlation|korrelation)/i, {tun: 'jede Spalte nach Typ prüfen: nominale Codes und Text ergeben keine sinnvolle Korrelation', res: 'Spalte(n) nennen plus Grund (Typ)', href: '#typen'}],
   ['types', /attribute types?|types of attributes|meaningful|think about attribute|scale level|attributtyp/i, {tun: 'Typ jeder Spalte bestimmen und begründen: nominal, ordinal oder metrisch', res: 'pro Spalte Typ und Grund, dazu was <b>nicht</b> erlaubt ist', href: '#typen'}],
   ['overview', /analy[sz]e the data ?set|overview|überblick|look at the data\b/i, {tun: 'Überblick: Zeilen, Spalten, Datentypen, Kennzahlen', code: 'data.info(); data.describe()', res: 'kurz notieren: wie viele Zeilen, welche Spalten, welcher Typ', href: '#R1'}],
   ['research', /do some research|look at the website|get familiar|take a closer look/i, {tun: 'nachlesen und anschauen, keine Rechnung', res: '1 bis 2 Sätze', href: ''}],
@@ -1254,9 +1281,9 @@ const SUPPRESS = {test1: ['mean', 'std', 'var'], t2: ['mean', 'std', 'var'], ano
   pdf: ['mean', 'std', 'prob'], pdfplot: ['mean', 'std', 'prob', 'pdf'], sampdist: ['sample', 'mean', 'std', 'prob'], central: ['mean', 'median', 'mode'],
   hypchar: ['hyp', 't2', 'test1', 'anova', 'ftest'], meaning: ['interp'], odds: ['prob'], expval: ['mean', 'prob'], overview: ['research'],
   cross: ['hist'], roll: ['prob', 'hist', 'sample'], lln: ['sampdist', 'roll', 'prob', 'line', 'hist', 'mean', 'sample', 'expval'], clt: ['sampdist', 'prob', 'hist', 'mean', 'std', 'sample', 'lln', 'expval', 'line', 'roll'], decide: ['hyp', 'test1', 'prob'],
-  replace: ['prob', 'sample', 'research'], seed: ['prob', 'research', 'sample'], share: ['prob'], shape: ['interp']};
+  replace: ['prob', 'sample', 'research'], seed: ['prob', 'research', 'sample'], share: ['prob'], shape: ['interp'], nosense: ['corr', 'cov', 'scatter', 'interp']};
 const CELLKEYS = new Set(['overview', 'mean', 'median', 'mode', 'quart', 'range', 'iqr', 'var', 'std', 'cv', 'disp', 'central', 'test1', 't2', 'ftest', 'anova',
-  'cov', 'corr', 'scatter', 'reg', 'cross', 'cond', 'hist2d', 'box', 'hist', 'pie', 'shape', 'share', 'decide', 'replace', 'seed', 'lln', 'clt', 'odds', 'expval', 'prob', 'sample', 'roll', 'pdf', 'pdfplot']);
+  'cov', 'corr', 'scatter', 'reg', 'cross', 'cond', 'hist2d', 'box', 'hist', 'pie', 'shape', 'share', 'decide', 'replace', 'seed', 'lln', 'clt', 'odds', 'expval', 'prob', 'sample', 'roll', 'pdf', 'pdfplot', 'nosense']);
 const PLOTVERB = /(^|[^a-z])(plot|create|draw|generate|visuali[sz]e|show|display|chart|zeichne|erstelle|darstell)/i;
 
 function stepActions(text, testBefore) {
@@ -1658,8 +1685,27 @@ function buildCell(keys, scol, X) {
         [c1, c2].forEach(c => { const w = corrWarn(c, 1); if (w) say2(w, corrWarn(c, 0)); });
         if (Math.abs(r) >= 0.3 && !X.scale) say2('Correlation does not imply causation.', 'Korrelation heißt nicht Kausalität.');
       }
+      if (has('scatter') && !has('corr')) {
+        const ux = new Set(x).size, uy = new Set(y).size, stripes = uy <= 10 ? ` ${c2} has only ${uy} values, so the points lie in horizontal stripes.` : ux <= 10 ? ` ${c1} has only ${ux} values, so the points lie in vertical stripes.` : '';
+        const stripesDe = uy <= 10 ? ` ${c2} hat nur ${uy} Werte, darum liegen die Punkte in waagrechten Streifen.` : ux <= 10 ? ` ${c1} hat nur ${ux} Werte, darum liegen die Punkte in senkrechten Streifen.` : '';
+        const sEn = v => strength(v).replace(/^(a|an) /, ''), sDe = v => strengthDe(v).replace(/^ein /, '');
+        say2(Math.abs(r) < 0.1 ? `The points form a cloud without a trend, matching r = ${r4(r)}.${stripes}` : `The points ${r > 0 ? 'rise' : 'fall'} from left to right, ${Math.abs(r) >= 0.5 ? 'closely' : 'loosely'} around a line: matches r = ${r4(r)}.${stripes}`,
+          Math.abs(r) < 0.1 ? `Die Punkte bilden eine Wolke ohne Trend, passt zu r = ${r4(r)}.${stripesDe}` : `Die Punkte ${r > 0 ? 'steigen' : 'fallen'} von links nach rechts, ${Math.abs(r) >= 0.5 ? 'eng' : 'locker'} um eine Linie: passt zu r = ${r4(r)}.${stripesDe}`);
+      }
     } else if (has('corr')) say2(`Pearson r = …: weak / moderate / strong positive / negative linear relationship.`,
       `Pearson r = …: schwacher / mittlerer / starker positiver / negativer linearer Zusammenhang.`);
+  }
+  // which variable makes a correlation meaningless: nominal codes and text
+  if (has('nosense')) {
+    blank();
+    L.push('print(data.dtypes)', 'print(data.nunique())  # wenige Werte: Code oder Stufe?');
+    const all = X.colNames.filter(n => X.T(n));
+    const bad = all.filter(n => ['nominal', 'id'].includes(X.T(n))), ord = all.filter(n => X.T(n) === 'ordinal'), ok = all.filter(n => ['stetig', 'diskret'].includes(X.T(n)));
+    if (bad.length) {
+      const why = n => { const p = prof(n), cm = X.codes(n); return X.T(n) === 'id' || (p && !p.numeric) ? ['text/name', 'Text/Name'] : cm ? [`codes ${cm.map(([k, v]) => k + ' = ' + v).join(', ')}`, `Codes ${cm.map(([k, v]) => k + ' = ' + v).join(', ')}`] : ['numbers are only codes', 'Zahlen sind nur Codes']; };
+      say2(`Yes: ${bad.map(n => `${n} (nominal, ${why(n)[0]})`).join(', ')}: a correlation is meaningless, another coding gives another value.${ord.length ? ` For ${ord.join(', ')} (ordinal) only Spearman.` : ''}${ok.length ? ` Meaningful for the metric columns (${ok.slice(0, 6).join(', ')}).` : ''}`,
+        `Ja: ${bad.map(n => `${n} (nominal, ${why(n)[1]})`).join(', ')}: eine Korrelation ist sinnlos, eine andere Codierung gibt einen anderen Wert.${ord.length ? ` Für ${ord.join(', ')} (ordinal) nur Spearman.` : ''}${ok.length ? ` Sinnvoll für die metrischen Spalten (${ok.slice(0, 6).join(', ')}).` : ''}`);
+    } else say2('Yes: … (nominal, numbers are only codes): a correlation is meaningless, another coding gives another value.', 'Ja: … (nominal, Zahlen sind nur Codes): eine Korrelation ist sinnlos, eine andere Codierung gibt einen anderen Wert.');
   }
   if (has('reg')) {
     blank();
@@ -2245,7 +2291,9 @@ $('an-clear').addEventListener('click', () => { ['an-task', 'an-data', 'an-desc'
 $('an-file').addEventListener('change', async e => {
   const f = e.target.files[0], st = $('an-fstat'); if (!f) return;
   st.textContent = 'wird gelesen …';
-  try { const t = await readDataFile(f); $('an-data').value = t; const d = parseData(t); st.textContent = d ? `${f.name}: ${d.rows} Zeilen, ${d.cols.length} Spalten geladen` : `${f.name}: keine Tabelle erkannt`; }
+  try { fileNote = ''; const t = await readDataFile(f); $('an-data').value = t; const d = parseData(t);
+    if (d && !fileNote && d.cols.every(c => /^Spalte \d+$/.test(c.name))) fileNote = 'Keine Kopfzeile: Spalten heißen Spalte 1, 2, … Spaltennamen als erste Zeile einfügen (oder names=[...] in der Aufgabe)';
+    st.textContent = d ? `${f.name}: ${d.rows} Zeilen, ${d.cols.length} Spalten geladen${fileNote ? '. ' + fileNote : ''}` : `${f.name}: keine Tabelle erkannt`; }
   catch (err) { st.textContent = 'Datei nicht lesbar: ' + err.message; }
 });
 window.__analyze = run; window.__PYR = PYR;

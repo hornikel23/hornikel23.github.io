@@ -44,6 +44,10 @@ Extended on 2026-12-06 (exam eve):
 - Test bed: the 23 code-campus green boxes plus all exercises of the lecturer's `addEx.ipynb` (ex1a-ex7b) and an
   xlsx probe, run headless with puppeteer. Numbers checked against pandas/scipy/random: correlations, crosstabs,
   stds, Levene, t-tests, seeded samples.
+- Raw UCI files: space-separated with quoted text (`auto-mpg.data`) become a table; known header-less files get their
+  column names (`KNOWNCOLS`: auto-mpg, adult). Other header-less files show a hint in the file status.
+- "Which variable makes a correlation meaningless?" (`nosense`) names the nominal/text columns; a scatter step with
+  "compare" gets a sentence on trend and stripes.
 - Answer sentences are short on purpose (Tim, 2026-12-06): number, meaning, one reason; no repeated question words,
   a unit-change step (cents) replaces the base sentence instead of adding to it. Keep new sentences in that style.
 - Still by nature without computation: t-table look-ups and pure theory questions (hypothesis characteristics).
