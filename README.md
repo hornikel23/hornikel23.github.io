@@ -25,6 +25,24 @@ Student t, isin groups, ANOVA by Race), income/expenditure (cov, Pearson, Spearm
 "interpret its significance" without a test word (hypothesis, H0, α, p-value, test, significantly different) is read
 as "meaning", not a test (`meaning` action, Deutung card 3 `#deutung-sig`).
 
+Extended on 2026-12-06 (exam eve):
+- File input reads CSV/TXT/TSV/DAT, `.xlsx`/`.xlsm` (own ZIP + `DecompressionStream`, first sheet, no library),
+  ARFF and JSON. Old binary `.xls` is not supported.
+- Task text in lecturer notebook style is cleaned first (`cleanMd`: `**a)**`, emphasis, `$...$` LaTeX). Numbered
+  bullets under a lettered part become sub-steps.
+- Every named column gets its own statistics, with type rules (nominal: mode + value_counts; ordinal: no mean/std,
+  with a reason sentence), units per column from the descriptions, a shape block (skew, 1.5·IQR outliers), axis titles
+  in all chart code.
+- Crosstabs (all/index/columns) and share questions (joint vs. conditional) are computed in the browser; correlation and
+  regression loop over several columns or "A vs. B" pairs; two-sample t-test from lists with optional Levene;
+  dice (course dice `die_fair`/`die_biased`), odds, expected value, law of large numbers, CLT, normal pdf.
+- `PYR` reproduces Python's `random` (MT19937, `seed`, `random`, `randint`, `choices`, `sample`), so seeded
+  samples print the same numbers as Python 3.12.
+- Test bed: the 23 code-campus green boxes plus all exercises of the lecturer's `addEx.ipynb` (ex1a-ex7b) and an
+  xlsx probe, run headless with puppeteer. Numbers checked against pandas/scipy/random: correlations, crosstabs,
+  stds, Levene, t-tests, seeded samples.
+- Still by nature without computation: t-table look-ups and pure theory questions (hypothesis characteristics).
+
 Dark mode: CSS variables under `html[data-theme=dark]`; follows the system setting until switched with the header
 button, the choice is kept in `localStorage` (`kb-theme`). New colours go into variables, not into rules.
 
