@@ -2593,6 +2593,20 @@ function renderTask(task, cols, dataGiven, opts = {}) {
         grp: v => { let best = null, sc = 0; cols.forEach(c => { if (!c.prof || c.name === v || (c.prof.numeric && c.prof.u > 10)) return;
           for (const t of [text, task]) { const m = valsIn(c.prof, t); if (m.length >= 2) { const s = m.join('').length; if (s > sc) { sc = s; best = c.name; } break; } } }); return best; }};
       const cell = buildCell(keysStep, scol, X);
+      // every cell carries the imports it uses (Tim copies single cells), unless the task's own load cell already has them
+      if (cell.code.length) {
+        const body = cell.code.join('\n'), loadCode = T.code.join('\n'), IMPS = [
+          [/(^|[^.\w])pd\./, 'import pandas as pd', /import pandas/], [/(^|[^.\w])np\./, 'import numpy as np', /import numpy/],
+          [/(^|[^.\w])px\./, 'import plotly.express as px', /plotly\.express/], [/(^|[^.\w])go\./, 'import plotly.graph_objects as go', /graph_objects/],
+          [/(^|[^.\w])stats\./, 'from scipy import stats', /from scipy import stats|scipy\.stats as stats/], [/(^|[^.\w])random\./, 'import random', /^\s*import\s+(?:[\w.]+\s*,\s*)*random\b/m],
+          [/(^|[^.\w])statistics\./, 'import statistics', /import statistics/], [/(^|[^.\w])math\./, 'import math', /import math/]];
+        const imp = IMPS.filter(([use, , have]) => use.test(body) && !have.test(body) && !have.test(loadCode)).map(x => x[1]);
+        // lists the cell uses but nobody defines yet (die_fair used in step 1, given in step 3): define them here
+        const defs = Object.entries(lists).filter(([k, v]) => Array.isArray(v) && v.length && new RegExp('(^|[^\\w.\'"])' + reEsc(k) + '(?![\\w\'"])').test(body)
+          && !new RegExp('^\\s*' + reEsc(k) + '\\s*=', 'm').test(body) && !new RegExp('^\\s*' + reEsc(k) + '\\s*=', 'm').test(loadCode))
+          .map(([k, v]) => `${k} = [${v.map(x => typeof x === 'number' ? x : `'${x}'`).join(', ')}]`);
+        if (imp.length || defs.length) cell.code.unshift(...imp, ...defs, '');
+      }
       const cellCode = cell.code.join('\n');
       if (/\bpx\./.test(cellCode)) needs.add('px'); if (/\bstats\./.test(cellCode)) needs.add('stats'); if (/\bnp\./.test(cellCode)) needs.add('np');
       if (/(^|[^.\w])statistics\./.test(cellCode)) needs.add('statistics'); if (/(^|[^.\w])random\./.test(cellCode)) needs.add('random'); if (/(^|[^.\w])pd\./.test(cellCode)) needs.add('pd');

@@ -78,6 +78,9 @@ Extended on 2026-12-06 (exam eve):
   - normality (`normchk`: "check whether … normally distributed", "normality", "assumptions"): histogram + skewness,
     verdict sentence; with a test also the course rule (n > 30: t-test robust) and, for "assumptions", the other ones.
   - A text without any line that starts with an instruction becomes one step when it asks something ("… Determine …?").
+- Every cell starts with the imports it uses (`import random`, `px`, `stats`, `np`, `pd`, …) and defines the task lists it
+  uses but no cell has defined yet (`die_fair` used in step 1, given in step 3), unless the task's own load cell does. Before,
+  imports were listed only in step 0, which exists only when the task has a load cell (dice task: no `import random`).
 - Still by nature without computation: pure theory questions (hypothesis characteristics).
 
 Dark mode: CSS variables under `html[data-theme=dark]`; follows the system setting until switched with the header
