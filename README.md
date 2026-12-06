@@ -67,7 +67,18 @@ Extended on 2026-12-06 (exam eve):
     per line with its options (no binning → `px.bar` of `value_counts`, relative → `histnorm='percent'`, cumulated,
     nbins, origin codes → names) and a numbered answer sentence each.
   - Unique values of numeric columns counted by value (`9.5` = `9.50`).
-- Still by nature without computation: t-table look-ups and pure theory questions (hypothesis characteristics).
+- Four answers on request only (Tim: "only what is asked, nothing beyond"); each needs its words in the task, the 47
+  old cases print the same as before:
+  - critical t value (`tcrit`: "critical value", "look up … t-table", `stats.t.ppf`): course way `stats.t.ppf(1 - alpha
+    [/ 2], df)`, one-sided only when the task says so; inside a one-sample/two-sample test (df = n − 1 / `res.df`) or on its
+    own from df, n and a given t value (also from the context lines). `ST.tcrit` inverts `ST.tp` (checked: 1.812, 1.961, 1.986).
+  - prediction (`reg` + "predict/estimate … of 3000"): `model.predict(pd.DataFrame({x: [...]}))`, ŷ per value, a note when
+    the value lies outside the data (extrapolation).
+  - outlier rows ("which … outliers", "list/name the outliers"): the rows outside 1.5·IQR, with the name column if there is one.
+  - normality (`normchk`: "check whether … normally distributed", "normality", "assumptions"): histogram + skewness,
+    verdict sentence; with a test also the course rule (n > 30: t-test robust) and, for "assumptions", the other ones.
+  - A text without any line that starts with an instruction becomes one step when it asks something ("… Determine …?").
+- Still by nature without computation: pure theory questions (hypothesis characteristics).
 
 Dark mode: CSS variables under `html[data-theme=dark]`; follows the system setting until switched with the header
 button, the choice is kept in `localStorage` (`kb-theme`). New colours go into variables, not into rules.

@@ -1241,6 +1241,10 @@ function parseTask(txt) {
     if (!cur) { if (steps) g.items.push({note: l}); else T.ctx.push(l); return; }
     if (l.length <= 60 || !/[.!?]$/.test(l)) cur.subs.push({text: l}); else g.items.push({note: l});
   });
+  // no line starts with an instruction, but the text asks something ("The sample size was 11 … Determine …"): the whole text is one step
+  if (!steps && T.ctx.length && T.ctx.some(l => /\?|\b(determine|calculate|compute|find|test|check|give|predict|describe|which|what|is there|can)\b/i.test(l))) {
+    const st = {text: T.ctx.join(' '), tag: '', subs: []}; (T.groups[T.groups.length - 1] || (group(''), g)).items.push({step: st}); T.ctx = [];
+  }
   // an instruction that only introduces the next ones ("Answer the following questions:") is a heading
   T.groups.forEach(gr => gr.items.forEach(it => { if (it.step && /:$/.test(it.step.text) && !it.step.subs.length) { it.label = it.step.text; delete it.step; } }));
   // a lettered part split into numbered steps is only their heading; its text stays as context for them
@@ -1287,6 +1291,8 @@ const ACT = [
   ['ftest', /f-test|equal variance|levene/i, {tun: 'F-Test: Varianzen der beiden Gruppen gleich?', res: 'p-Wert, dann: gleich → Student, ungleich → Welch', href: '#R11'}],
   ['anova', /anova|three or more|more than two groups|varianzanalyse/i, {tun: 'ANOVA: Mittelwerte aller Gruppen vergleichen', code: 'stats.f_oneway(*gruppen)', res: 'H0/H1, F, p, Entscheidung mit α', href: '#R12'}],
   ['t2', /ttest_ind|independent samples?|two[- ]sample|significantly different|differ significantly|signifikant unterschied|\bwelch\b|student'?s t/i, {tun: 'Gruppen vergleichen: zwei Gruppen → F-Test, dann t-Test (R11); mehr als zwei → ANOVA (R12)', code: 'stats.ttest_ind(a, b, equal_var=True)', res: 'H0/H1, t, p, Entscheidung mit α', href: '#R11'}],
+  ['tcrit', /critical (t[- ]?)?values?|kritische[rn]? (t-)?wert|stats\.t\.ppf|\b(look up|read off|find|determine|use)\b[^.?\n]{0,30}\bt[- ]?(table|tabelle)/i, {tun: 'kritischer t-Wert aus α und Freiheitsgraden (stats.t.ppf), |t| damit vergleichen', res: 't_krit mit df und Seite, Vergleich |t| > t_krit → H0 verwerfen', href: '#R10'}],
+  ['normchk', /\b(check|test|verify|examine|assess|whether|if)\b[^.?\n]{0,50}\bnormal(ly)? distribut|\bnormality\b|\bassumptions?\b|voraussetzung|normalverteilt\s*\?/i, {tun: 'Normalverteilung prüfen: Histogramm und Schiefe; ab n > 30 ist der t-Test robust (Kursregel)', res: 'Satz: n, Schiefe, Form, darf der Test verwendet werden', href: '#R10'}],
   ['reg', /regression|coefficient of determination|\br²|\br2\b|write down the formula|predict/i, {tun: 'lineare Regression: Achsenabschnitt a, Steigung b, R²', res: 'Formel ŷ = a + b·x mit Zahlen, R², ein Satz zur Steigung', href: '#R13'}],
   ['cov', /covariance|kovarianz/i, {tun: 'Kovarianz', code: 'data[a].cov(data[b])', res: 'Zahl mit Vorzeichen: Richtung des Zusammenhangs (Größe hängt von der Einheit ab)', href: '#R7'}],
   ['corr', /correlat|pearson|spearman|relationship between|korrelation/i, {tun: 'Korrelation: Pearson (beide metrisch), Spearman (ordinal dabei)', code: "data[a].corr(data[b])   # method='spearman'", res: 'r mit Richtung und Stärke (ab 0,1 schwach, 0,3 mittel, 0,5 stark)', href: '#R7'}],
@@ -1333,7 +1339,7 @@ const SUPPRESS = {test1: ['mean', 'std', 'var'], t2: ['mean', 'std', 'var'], ano
   cross: ['hist'], roll: ['prob', 'hist', 'sample'], lln: ['sampdist', 'roll', 'prob', 'line', 'hist', 'mean', 'sample', 'expval'], clt: ['sampdist', 'prob', 'hist', 'mean', 'std', 'sample', 'lln', 'expval', 'line', 'roll'], decide: ['hyp', 'test1', 'prob'],
   replace: ['prob', 'sample', 'research'], seed: ['prob', 'research', 'sample'], share: ['prob'], shape: ['interp'], nosense: ['corr', 'cov', 'scatter', 'interp']};
 const CELLKEYS = new Set(['overview', 'mean', 'median', 'mode', 'quart', 'range', 'iqr', 'var', 'std', 'cv', 'disp', 'central', 'test1', 't2', 'ftest', 'anova',
-  'cov', 'corr', 'scatter', 'reg', 'cross', 'cond', 'hist2d', 'box', 'hist', 'pie', 'shape', 'share', 'decide', 'replace', 'seed', 'lln', 'clt', 'odds', 'expval', 'prob', 'sample', 'roll', 'pdf', 'pdfplot', 'nosense']);
+  'cov', 'corr', 'scatter', 'reg', 'cross', 'cond', 'hist2d', 'box', 'hist', 'pie', 'shape', 'share', 'decide', 'replace', 'seed', 'lln', 'clt', 'odds', 'expval', 'prob', 'sample', 'roll', 'pdf', 'pdfplot', 'nosense', 'tcrit', 'normchk']);
 const PLOTVERB = /(^|[^a-z])(plot|create|draw|generate|visuali[sz]e|show|display|chart|zeichne|erstelle|darstell)/i;
 
 function stepActions(text, testBefore) {
@@ -1410,6 +1416,7 @@ const ST = {
     return x < (a + 1) / (a + b + 2) ? bt * ST.betacf(x, a, b) / a : 1 - bt * ST.betacf(1 - x, b, a) / b;
   },
   tp: (t, df) => ST.ibeta(df / (df + t * t), df / 2, 0.5),           // two-sided p of a t value
+  tcrit: (q, df) => { let lo = 0, hi = 1e3; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (ST.tp(m, df) / 2 > q) lo = m; else hi = m; } return (lo + hi) / 2; },   // stats.t.ppf(1 - q, df)
   fsf: (F, d1, d2) => ST.ibeta(d2 / (d2 + d1 * F), d2 / 2, d1 / 2),   // P(F > value)
   skew: a => { const n = a.length, m = ST.mean(a), m2 = a.reduce((s, v) => s + (v - m) ** 2, 0) / n, m3 = a.reduce((s, v) => s + (v - m) ** 3, 0) / n;
     return m2 === 0 ? 0 : Math.sqrt(n * (n - 1)) / (n - 2) * m3 / m2 ** 1.5; },              // pandas .skew()
@@ -1481,6 +1488,22 @@ function buildCell(keys, scol, X) {
   const blank = () => { if (L.length && L[L.length - 1] !== '') L.push(''); };
   const xLine = c => { const l = `x = data[${nm(c)}].dropna()` + (c ? '' : '  # <- Spalte einsetzen'); if (!L.includes(l)) L.push(l); };
   const c1 = scol[0], c2 = scol[1];
+  // critical t value: one-sided only when the task says so (course: stats.t.ppf(0.95, df=10) one-tailed)
+  const oneSided = /one[- ](sided|tailed)|einseitig/i.test(X.text) || (X.side === 'einseitig' && !/two[- ](sided|tailed)|zweiseitig/i.test(X.text));
+  const critCode = dfExpr => { L.push(`t_crit = stats.t.ppf(1 - alpha${oneSided ? '' : ' / 2'}, df=${dfExpr ?? '…'})  # ${oneSided ? 'einseitig' : 'zweiseitig: α/2 je Seite'}${dfExpr == null ? ', <- df = n - 1' : ''}`, "print('t_crit =', t_crit)"); };
+  const critSay = (t, df) => { const tc = ST.tcrit(oneSided ? alphaV : alphaV / 2, df), rej = Math.abs(t) > tc;
+    O.push(`t_crit = ${fnum(tc)}`);
+    say2(`Critical value (${oneSided ? 'one' : 'two'}-sided, α = ${alphaV}, df = ${r4(df)}): t_crit = ${r4(tc)}; |t| = ${r4(Math.abs(t))} ${rej ? '>' : '≤'} t_crit, so H0 is ${rej ? 'rejected' : 'not rejected'}.`,
+      `Kritischer Wert (${oneSided ? 'einseitig' : 'zweiseitig'}, α = ${alphaV}, df = ${r4(df)}): t_krit = ${r4(tc)}; |t| = ${r4(Math.abs(t))} ${rej ? '>' : '≤'} t_krit, also H0 ${rej ? 'verworfen' : 'nicht verworfen'}.`); };
+  // normality as a test assumption (course: approximately normal, important for small n; n > 30: t-test robust)
+  const normCode = (v, label) => L.push(`print('${label}: n =', len(${v}), ' skewness =', pd.Series(${v}).skew())`, `fig = px.histogram(x=${v}, title='Distribution of ${label}')`, `fig.update_layout(xaxis_title='${label}', yaxis_title='Absolute frequency')`, 'fig.show()');
+  const normSay = (arr, label) => { if (!arr || arr.length < 3) return; const n = arr.length, sk = ST.skew(arr), sym = Math.abs(sk) < 0.5, mod = Math.abs(sk) < 1;
+    O.push(`${label}: n = ${n}  skewness = ${fnum(sk)}`);
+    const test = has('test1') || has('t2') || has('anova');
+    say2(`${label}: skewness ${r4(sk)}, ${sym ? 'roughly symmetric, so approximately normally distributed (check the bell shape in the histogram)' : (mod ? 'moderately' : 'clearly') + ' ' + (sk > 0 ? 'right' : 'left') + '-skewed, so not normally distributed'} (n = ${n}).${test ? (n > 30 ? ' With n > 30 the t-test is robust against deviations from normality.' : sym ? ' The t-test may be used.' : ' Small n and skewed: the assumption is doubtful, interpret the test with care.') : ''}`,
+      `${label}: Schiefe ${r4(sk)}, ${sym ? 'ungefähr symmetrisch, also annähernd normalverteilt (Glockenform im Histogramm prüfen)' : (mod ? 'mäßig' : 'deutlich') + ' ' + (sk > 0 ? 'rechts' : 'links') + 'schief, also nicht normalverteilt'} (n = ${n}).${test ? (n > 30 ? ' Mit n > 30 ist der t-Test robust gegen Abweichungen von der Normalverteilung.' : sym ? ' Der t-Test darf verwendet werden.' : ' Kleines n und schief: die Annahme ist fraglich, Test vorsichtig deuten.') : ''}`); };
+  const assumeSay = two => { if (/\bassumptions?\b|voraussetzung/i.test(X.text)) say2(`Other assumptions: independent observations, metric scale${two ? ', for Student equal variances (F-test above)' : ''}.`,
+      `Weitere Voraussetzungen: unabhängige Werte, metrische Skala${two ? ', für Student gleiche Varianzen (F-Test oben)' : ''}.`); };
   const ax = c => `${c || '…'}${X.U(c) || (scol.length <= 1 && X.unit) ? ' in ' + (X.U(c) || X.unit) : ''}`;   // axis title with unit
   if (has('overview')) L.push('print(data.shape)', 'print(data.dtypes)', 'print(data.describe())');
 
@@ -1570,6 +1593,9 @@ function buildCell(keys, scol, X) {
     if (has('shape') && ty !== 'ordinal') {
       L.push("print('Mean, Median :', x.mean(), x.median())", "print('Skewness     :', x.skew())", 'q1, q3 = x.quantile([0.25, 0.75])', 'low, high = q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1)',
         "print('Outliers     :', (x < low).sum(), 'below,', (x > high).sum(), 'above')", "print('Min, Max     :', x.min(), x.max())");
+      const listOut = /\bwhich\b[^.?\n]{0,60}outliers?|\b(list|name|show|identify|print|determine)\b[^.?\n]{0,20}outliers|welche[^.?\n]{0,60}ausreißer|ausreißer[^.?\n]{0,20}(auflisten|nennen|zeigen|bestimmen)/i.test(X.text);
+      const idCol = listOut ? X.colNames.find(n => { const q = prof(n); return q && !q.numeric && q.u > 0.5 * (q.n - q.missing); }) : null;
+      if (listOut && c) L.push(`print(data[(data[${nm(c)}] < low) | (data[${nm(c)}] > high)]${idCol ? `[[${nm(idCol)}, ${nm(c)}]]` : `[${nm(c)}]`})  # die Ausreißer-Zeilen`);
       if (a && a.length > 2) {
         const m = ST.mean(a), q1 = ST.q(a, 0.25), q2 = ST.q(a, 0.5), q3 = ST.q(a, 0.75), sk = ST.skew(a), lo = q1 - 1.5 * (q3 - q1), hi = q3 + 1.5 * (q3 - q1);
         const nl = a.filter(v => v < lo).length, nh = a.filter(v => v > hi).length, mn = ST.min(a), mx = ST.max(a);
@@ -1580,6 +1606,12 @@ function buildCell(keys, scol, X) {
         const sideDe = nh && nl ? 'auf beiden Seiten' : nh ? `über ${r4(hi)}${u} (bis ${r4(mx)}${u})` : `unter ${r4(lo)}${u} (bis ${r4(mn)}${u})`;
         say2(`${c || 'The distribution'} is ${shapeEn}: mean ${r4(m)} ${m > q2 ? '>' : m < q2 ? '<' : '='} median ${r4(q2)}${u}, skewness ${r4(sk)}.`,
           `${D(c)} ist ${shapeDe}: Mittelwert ${r4(m)} ${m > q2 ? '>' : m < q2 ? '<' : '='} Median ${r4(q2)}${u}, Schiefe ${r4(sk)}.`);
+        if (listOut && out && prof(c)) { const pc = prof(c), pi = idCol ? prof(idCol) : null, rows = [];
+          pc.num.forEach((v, i) => { if (!isNaN(v) && (v < lo || v > hi)) rows.push([v, pi ? pi.raw[i] : null]); });
+          rows.sort((p1, p2) => p2[0] - p1[0]);
+          const lst = rows.slice(0, 12).map(([v, nmv]) => nmv ? `${nmv} (${r4(v)}${u})` : `${r4(v)}${u}`).join(', ') + (rows.length > 12 ? `, … (${rows.length} in total)` : '');
+          rows.slice(0, 12).forEach(([v, nmv]) => O.push(`${nmv ? nmv + '  ' : ''}${fnum(v)}`));
+          say2(`Outliers (outside ${r4(lo)} to ${r4(hi)}${u}): ${lst}.`, `Ausreißer (außerhalb ${r4(lo)} bis ${r4(hi)}${u}): ${lst}.`); }
         say2(`Middle 50 % between ${r4(q1)} and ${r4(q3)}${u}; ${out ? `${out} outliers (${r4(out / a.length * 100)} %) ${side}` : 'no outliers (1.5 · IQR rule)'}.`,
           `Mittlere 50 % zwischen ${r4(q1)} und ${r4(q3)}${u}; ${out ? `${out} Ausreißer (${r4(out / a.length * 100)} %) ${sideDe}` : 'keine Ausreißer (1,5 · IQR-Regel)'}.`);
       }
@@ -1605,8 +1637,10 @@ function buildCell(keys, scol, X) {
       L.push(`res = stats.ttest_1samp(x, popmean=${mu ?? '…'})  # two-sided${mu === null ? ', <- Wert einsetzen' : ''}`);
       L.push(`print(${mus.length > 1 ? `'mu0 = ${mu}: ', ` : ''}'t =', res.statistic, ' p =', res.pvalue)`);
       L.push("print('reject H0' if res.pvalue < alpha else 'cannot reject H0')");
+      if (has('tcrit')) critCode('len(x) - 1');
       if (a && a.length > 1 && mu !== null) {
         const n = a.length, m = ST.mean(a), t = (m - mu) / (Math.sqrt(ST.var(a, 1)) / Math.sqrt(n)), p = ST.tp(t, n - 1), rej = p < alphaV;
+        if (has('tcrit')) X._crit = [t, n - 1];
         if (wantDiff) { if (!O.some(o => o.startsWith('mean ='))) O.push(`mean = ${fnum(m)}`); O.push(`difference to ${mu} = ${fnum(m - mu)}`); }
         O.push(`${mus.length > 1 ? 'mu0 = ' + mu + ':  ' : ''}t = ${fnum(t)}  p = ${fnum(p)}`, rej ? 'reject H0' : 'cannot reject H0');
         if (/important|relevant|practical|wichtig/i.test(X.text)) say2(`n = ${n}: mean ${r4(m)}${u} is ${r4(m - mu)}${u} (${r4(Math.abs(m - mu) / mu * 100)} %) off ${mu}${u}. ${rej ? (n >= 100 ? 'Significant despite the tiny difference, because a large n makes the test sensitive.' : 'Significant.') : (n < 30 ? 'Not significant; with so few values the test has little power.' : 'Not significant.')} Significant ≠ important.`,
@@ -1614,7 +1648,9 @@ function buildCell(keys, scol, X) {
         say2(`μ0 = ${mu}${u}: ${pcmp(p, alphaV)}, H0 ${rej ? 'rejected' : 'not rejected'}: the mean differs ${rej ? '' : 'not '}significantly from ${mu}${u}.`,
           `μ0 = ${mu}${u}: ${pcmpDe(p, alphaV)}, H0 ${rej ? 'verworfen' : 'nicht verworfen'}: der Mittelwert weicht ${rej ? '' : 'nicht '}signifikant von ${mu}${u} ab.`);
       } else say2(`μ0 = ${mu ?? '…'}${u}: p = … < / ≥ α = ${alphaV}, H0 rejected / not rejected.`, `μ0 = ${mu ?? '…'}${u}: p = … < / ≥ α = ${alphaV}, H0 verworfen / nicht verworfen.`);
+      if (X._crit) { critSay(...X._crit); X._crit = null; }
     });
+    if (has('normchk')) { blank(); L.push('# Voraussetzung: ungefähr normalverteilt?'); normCode('x', c1 || 'x'); normSay(a, c1 || 'x'); assumeSay(false); }
   }
 
   // two groups (F-test, then Student or Welch) and ANOVA
@@ -1664,12 +1700,31 @@ function buildCell(keys, scol, X) {
         else { const se = va / na + vb / nb; t = (ma - mb) / Math.sqrt(se); df = se * se / ((va / na) ** 2 / (na - 1) + (vb / nb) ** 2 / (nb - 1)); }
         const p = ST.tp(t, df), rej = p < alphaV;
         O.push(`mean a = ${fnum(ma)}  mean b = ${fnum(mb)}`, `t = ${fnum(t)}  p = ${fnum(p)}`, rej ? 'reject H0' : 'cannot reject H0');
+        X._crit = [t, df];
         say2(`${pcmp(p, alphaV)}, H0 (equal means) ${rej ? 'rejected' : 'not rejected'}: ${la} (${r4(ma)}${u}) and ${lb} (${r4(mb)}${u}) differ ${rej ? '' : 'not '}significantly.`,
           `${pcmpDe(p, alphaV)}, H0 (gleiche Mittelwerte) ${rej ? 'verworfen' : 'nicht verworfen'}: ${X.laDe || la} (${r4(ma)}${u}) und ${X.lbDe || lb} (${r4(mb)}${u}) unterscheiden sich ${rej ? '' : 'nicht '}signifikant.`);
       }
     } else if (has('t2')) say2(`p = … < / ≥ α = ${alphaV}, H0 (equal means) rejected / not rejected: the two groups differ significantly / not significantly.`,
       `p = … < / ≥ α = ${alphaV}, H0 (gleiche Mittelwerte) verworfen / nicht verworfen: die Gruppen unterscheiden sich signifikant / nicht signifikant.`);
+    if (has('t2') && has('tcrit')) { critCode('res.df'); if (X._crit) critSay(...X._crit); }
+    X._crit = null;
+    if (has('normchk')) { blank(); L.push('# Voraussetzung: beide Gruppen ungefähr normalverteilt?'); normCode('a', String(la ?? 'a')); normCode('b', String(lb ?? 'b'));
+      normSay(A, String(la ?? 'a')); normSay(B, String(lb ?? 'b')); assumeSay(true); }
   }
+  // critical value on its own: "critical t-value for n = 11 (df = 10), α = 5 %, one-tailed", optional given t value
+  if (has('tcrit') && !has('test1') && !has('t2')) {
+    const src = /\bdf\b|degrees? of freedom|freiheitsgrad|\bn\s*=|sample size|stichprobengröße/i.test(X.text) ? X.text : X.task || X.text;
+    const dfM = src.match(/\bdf\s*=\s*(\d+)|(\d+)\s*degrees? of freedom|degrees? of freedom[^\d\n]{0,15}(\d+)|freiheitsgrade[^\d\n]{0,15}(\d+)/i), nM = src.match(/\bn\s*=\s*(\d+)|sample size[^\d\n]{0,15}(\d+)|stichprobengröße[^\d\n]{0,15}(\d+)/i);
+    const df = dfM ? +(dfM[1] || dfM[2] || dfM[3] || dfM[4]) : nM ? +(nM[1] || nM[2] || nM[3]) - 1 : null;
+    const tM = (/t[- ]?(?:value|wert)[^\d\n-]{0,12}-?\d|\bt\s*=\s*-?\d/i.test(X.text) ? X.text : X.task || X.text).replace(/critical t[- ]?(value|wert)/gi, '').match(/t[- ]?(?:value|wert)[^\d\n-]{0,12}(-?\d+(?:[.,]\d+)?)|\bt\s*=\s*(-?\d+(?:[.,]\d+)?)/i), tv = tM ? parseFloat((tM[1] || tM[2]).replace(',', '.')) : null;
+    blank(); alphaLine(); critCode(df);
+    if (df) { const tc = ST.tcrit(oneSided ? alphaV : alphaV / 2, df);
+      if (tv !== null) critSay(tv, df);
+      else { O.push(`t_crit = ${fnum(tc)}`); say2(`Critical value (${oneSided ? 'one' : 'two'}-sided, α = ${alphaV}, df = ${df}): t_crit = ${r4(tc)}. A sample t-value beyond ${oneSided ? '' : '±'}${r4(tc)} rejects H0.`,
+        `Kritischer Wert (${oneSided ? 'einseitig' : 'zweiseitig'}, α = ${alphaV}, df = ${df}): t_krit = ${r4(tc)}. Ein t-Wert jenseits von ${oneSided ? '' : '±'}${r4(tc)} verwirft H0.`); } }
+  }
+  // normality asked without a test in the step: per named column
+  if (has('normchk') && !has('test1') && !has('t2')) scol.filter(n => nums(n)).slice(0, 4).forEach(c => { blank(); xLine(c); normCode('x', c); normSay(nums(c), c); });
   if (has('anova')) {
     blank();
     L.push(`val, grp = ${nm(valCol)}, ${nm(grpCol)}  # <- Wert, Gruppe`, 'd = data[[val, grp]].dropna()', 'groups = [g[val] for _, g in d.groupby(grp)]', '',
@@ -1777,6 +1832,20 @@ function buildCell(keys, scol, X) {
       if (plot) L.push('', "fig = px.scatter(d, x=xc, y=yc, title=f'{yc} vs. {xc}')", 'xs = np.linspace(d[xc].min(), d[xc].max(), 100)',
         "fig.add_scatter(x=xs, y=b0 + b1 * xs, mode='lines', name='Regression line')", `fig.update_layout(xaxis_title='${ax(RP[0][0])}', yaxis_title='${ax(RP[0][1])}')`, 'fig.show()');
     }
+    // "predict the mpg of a car with a weight of 3000": x value from the sentence that asks for the prediction
+    const predS = X.text.split(/(?<=[.?!])\s+|\n/).find(t => /predict|prognos|vorhersag|estimate[sd]?\b|expected value of|what (value|\w+) (would|will|does)/i.test(t) && /\d/.test(t));
+    const xNew = predS ? [...predS.matchAll(/(?:=|\bof|\bwith|\bfor|\bat|\bis|\bvon|\bbei|\bmit)\s*(?:a |an |the )?(?:\w+\s+){0,2}?(-?\d+(?:[.,]\d+)?)/gi)].map(m => parseFloat(m[1].replace(',', '.'))) : [];
+    const predict = () => { if (!xNew.length) return;
+      const pr = RP.find(([x]) => x && word(x).test(predS)) || RP[0];
+      blank(); L.push('# Vorhersage für einen gegebenen x-Wert');
+      if (RP.length > 1) L.push(`d = data[[${nm(pr[0])}, ${nm(pr[1])}]].dropna()`, `model = LinearRegression().fit(d[[${nm(pr[0])}]], d[${nm(pr[1])}])`);
+      L.push(`x_new = pd.DataFrame({${nm(pr[0])}: [${xNew.join(', ')}]})  # <- x-Wert(e) aus der Aufgabe`, "print(model.predict(x_new))");
+      const xy = pairs(pr[0], pr[1]);
+      if (xy) { const [x, y] = xy, b1 = ST.cov(x, y) / ST.var(x, 1), b0 = ST.mean(y) - b1 * ST.mean(x), mn = ST.min(x), mx = ST.max(x);
+        xNew.forEach(v => { const yh = b0 + b1 * v, out = v < mn || v > mx; O.push(`${pr[1]}(${v}) = ${fnum(yh)}`);
+          say2(`Prediction: for ${low(pr[0])} = ${v}, ${low(pr[1])} ≈ ${r4(b0)} ${b1 < 0 ? '−' : '+'} ${r4(Math.abs(b1))} · ${v} = ${r4(yh)}${X.U(pr[1]) ? ' ' + X.U(pr[1]) : ''}.${out ? ` ${v} lies outside the data (${r4(mn)} to ${r4(mx)}): extrapolation, unreliable.` : ''}`,
+            `Vorhersage: für ${D(pr[0])} = ${v} ist ${D(pr[1])} ≈ ${r4(b0)} ${b1 < 0 ? '−' : '+'} ${r4(Math.abs(b1))} · ${v} = ${r4(yh)}${X.U(pr[1]) ? ' ' + X.U(pr[1]) : ''}.${out ? ` ${v} liegt außerhalb der Daten (${r4(mn)} bis ${r4(mx)}): Extrapolation, unsicher.` : ''}`); }); }
+    };
     RP.forEach(([xc, yc]) => {
       const xy = pairs(xc, yc);
       if (!xy) return;
@@ -1785,6 +1854,7 @@ function buildCell(keys, scol, X) {
       say2(`${low(yc)} = ${r4(b0)} ${b1 < 0 ? '−' : '+'} ${r4(Math.abs(b1))} · ${low(xc)}: per unit of ${low(xc)}, ${low(yc)} ${b1 >= 0 ? 'rises' : 'falls'} by about ${r4(Math.abs(b1))}. R² = ${r2.toFixed(2)}: ${Math.round(r2 * 100)} % explained, ${r2 >= 0.7 ? 'good' : r2 >= 0.3 ? 'moderate' : 'weak'} fit.`,
         `${D(yc)} = ${r4(b0)} ${b1 < 0 ? '−' : '+'} ${r4(Math.abs(b1))} · ${D(xc)}: pro Einheit ${D(xc)} ${b1 >= 0 ? 'steigt' : 'sinkt'} ${D(yc)} um etwa ${r4(Math.abs(b1))}. R² = ${r2.toFixed(2)}: ${Math.round(r2 * 100)} % erklärt, ${r2 >= 0.7 ? 'gute' : r2 >= 0.3 ? 'mittlere' : 'schwache'} Anpassung.`);
     });
+    predict();
   }
 
   // tables and charts
@@ -2234,7 +2304,7 @@ function renderTask(task, cols, dataGiven, opts = {}) {
       const ctxT = s.parent && s.parent.ctxText ? s.parent.ctxText : '';
       const vsPairs = [...text.matchAll(/([A-Za-z_][\w.\-]*)\s+vs\.?\s+([A-Za-z_][\w.\-]*)/gi)].map(m => [known.find(k => k.toLowerCase() === m[1].toLowerCase()), known.find(k => k.toLowerCase() === m[2].replace(/[.,;:]+$/, '').toLowerCase())]).filter(p => p[0] && p[1]);
       if (vsPairs.length) lastPairs = vsPairs;
-      const X = {P, unit: F.unit, popul, alpha: F.alpha, text: text + (ctxT ? '\n' + ctxT : ''), task: flatAll, code: s.subs.filter(x => x.code).map(x => x.code).join('\n'),
+      const X = {P, unit: F.unit, popul, alpha: F.alpha, side: F.side, text: text + (ctxT ? '\n' + ctxT : ''), task: flatAll, code: s.subs.filter(x => x.code).map(x => x.code).join('\n'),
         T: Tcol, U: Ucol, lists, fromLists: !!opts.fromCode, roles: rolesAll, codes: c => c && codes[c] ? codes[c] : (c && codes[Object.keys(codes).find(k => k.toLowerCase() === c.toLowerCase())]) || null,
         valsIn: (p, t, n) => valsCtx(p, t, n), colNames: cols.map(c => c.name), regPairs: vsPairs.length ? vsPairs : lastPairs,
         scale: /\b(?:measured|expressed|given)\s+in\s+(?:euro\s+)?cents?\b/i.test(text) && !/switch back/i.test(text) ? 100 : 0,
